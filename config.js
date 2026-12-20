@@ -1,9 +1,11 @@
-/* Paylaşım ayarı.
-   1) supabase.com adresinde ücretsiz bir proje açın.
-   2) Project Settings > API bölümünden "Project URL" ve "anon public" anahtarını aşağıya yazın.
-   3) README.md içindeki SQL'i Supabase SQL Editor'da çalıştırın.
-   Boş bırakırsanız uygulama çalışır, ama veriler yalnızca bu tarayıcıda kalır. */
+/* Ayarlar.
+   1) Paylaşım: supabase.com'da proje açın, Project Settings > API bölümünden URL ve anon anahtarını aşağıya yazın.
+      Boş bırakırsanız veriler yalnızca bu tarayıcıda kalır.
+   2) Geliştirici ibaresi: developer alanına yazdığınız metin her sayfanın altında görünür.
+      Boş bırakırsanız görünmez. developerUrl isteğe bağlıdır (örn. web sitesi). */
 window.HDO_CONFIG = {
   supabaseUrl: "",
-  supabaseKey: ""
+  supabaseKey: "",
+  developer: "Geliştirici: Emre ÇELİK - DSİ",
+  developerUrl: ""
 };

@@ -38,3 +38,18 @@ create policy "silme" on istasyonlar for delete using (true);
 - Limnigraf defterindeki anlık okumalar yalnızca o telefonda kalır, sunucuya gönderilmez.
 - Eski sürümde (havza-debi-olcumu-v9) bu tarayıcıda kayıtlı istasyonlar varsa ilk açılışta bir kez sunucuya aktarılır.
 - Güvenlik: anon anahtarı sayfa kaynağında herkese açıktır ve bu kurulumda herkes veri ekleyebilir, değiştirebilir veya silebilir. Yalnızca tanıdığınız kişilerle paylaşın. Daha sıkı kontrol için ileride giriş (Supabase Auth) eklenebilir.
+
+## 3. Telefona yükleme
+
+Önce sitenin adresini (https://...github.io/...) telefonda açın, sonra:
+
+- **Android (Chrome):** sağ üstteki üç nokta > "Uygulamayı yükle" veya "Ana ekrana ekle".
+- **iPhone (Safari):** Paylaş simgesi > "Ana Ekrana Ekle".
+
+Ana ekranda "Hidrometri" simgesi çıkar. Açtığınızda uygulama gibi tam ekran çalışır. Önceden açılmış sayfalar internet yokken de görünür, ancak veri kaydı için internet gerekir.
+
+**iPhone notu:** Limnigraf USB/seri bağlantısı iPhone'da çalışmaz. Limnigraf okuması için Android Chrome kullanın.
+
+## Yayın sonrası
+
+Yeni bir sürüm yüklediğinizde telefondaki uygulama bir sonraki açılışta güncellenir. Hemen görmek için tarayıcıda sayfayı yenileyin.
