@@ -67,6 +67,11 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 <label>Muline tipi<input id="mt" autocomplete="off"></label>
 <label>Muline no<input id="mno" autocomplete="off"></label>
 </div>
+<div id="fotoAlan" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)">
+<div style="font-size:13px;color:var(--mu);margin-bottom:8px">İstasyon fotoğrafı <b>(ilk kayıtta zorunlu)</b></div>
+<img id="kayitOnizleme" alt="Seçilen fotoğraf" hidden style="display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:var(--bg);border:1px solid var(--bd);margin-bottom:8px">
+<label style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--ac);color:var(--ac);cursor:pointer">Fotoğraf seç / çek<input id="kayitFoto" type="file" accept="image/*" style="display:none"></label>
+</div>
 <div class="dugmeler">
 <button class="ana" id="kaydet">Kaydet</button>
 <button id="temizle">Yeni</button>
@@ -103,27 +108,60 @@ function liste(){
   }).join(""):'<li class="bos-liste">'+(anahtarlar.length?"Aramayla eşleşen istasyon yok.":"Henüz istasyon yok. Yukarıdan ilk istasyonu ekleyin.")+'</li>';
 }
 function duzenle(k){
-  duz=k;var s=tum[k]||{};
+  duz=k;$("fotoAlan").hidden=true;var s=tum[k]||{};
   $("kod").value=k;$("kod").disabled=true;
   ALANLAR.forEach(function(f){$(f).value=s[f]||""});
   $("baslik").textContent="İstasyonu düzenle";$("sil").hidden=false;
   mesaj("");liste();$("ad").focus();
 }
 function yeni(){
-  duz=null;$("kod").disabled=false;
+  duz=null;fotoSifirla();$("fotoAlan").hidden=false;$("kod").disabled=false;
   ["kod"].concat(ALANLAR).forEach(function(f){$(f).value=""});
   $("baslik").textContent="Yeni istasyon";$("sil").hidden=true;liste();
 }
+function kucult(d){
+  return new Promise(function(res,rej){
+    var img=new Image(),url=URL.createObjectURL(d);
+    img.onload=function(){
+      var r=Math.min(1,1280/Math.max(img.width,img.height));
+      var c=document.createElement("canvas");
+      c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){b?res(b):rej(new Error("Görsel işlenemedi"))},"image/jpeg",0.8);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("Dosya bir görsel değil"))};
+    img.src=url;
+  });
+}
+function fotoSifirla(){
+  $("kayitFoto").value="";
+  $("kayitOnizleme").hidden=true;
+  $("kayitOnizleme").removeAttribute("src");
+}
+$("kayitFoto").addEventListener("change",function(){
+  var f=this.files[0];
+  if(!f){$("kayitOnizleme").hidden=true;return}
+  $("kayitOnizleme").src=URL.createObjectURL(f);
+  $("kayitOnizleme").hidden=false;
+});
 function kaydet(){
   var kod=$("kod").value.trim();
   if(!kod){mesaj("İstasyon kodu gerekli.",true);$("kod").focus();return}
   if(!duz&&tum[kod]){mesaj("Bu kodda bir istasyon zaten var. Listeden seçip düzenleyin.",true);return}
+  var yeniKayit=!duz;
+  var dosya=$("kayitFoto").files[0];
+  if(yeniKayit&&!dosya){mesaj("Yeni istasyon için bir fotoğraf eklemeniz gerekli.",true);return}
   var o=tum[kod]||{ol:[]};
   o.kod=kod;ALANLAR.forEach(function(f){o[f]=$(f).value.trim()});
-  tum[kod]=o;
   mesaj("Kaydediliyor…");
-  Store.put(kod,o).then(function(){mesaj(kod+" kaydedildi.");yeni()},function(e){
-    mesaj("Sunucuya kaydedilemedi: "+hata(e)+". Bağlantıyı kontrol edip tekrar deneyin.",true);
+  var adim=yeniKayit?kucult(dosya).then(function(blob){
+    return Store.olcumKaydet({kod:kod,tarih:null,not:null,blob:blob});
+  }):Promise.resolve();
+  adim.then(function(){tum[kod]=o;return Store.put(kod,o)}).then(function(){
+    mesaj(kod+" kaydedildi.");yeni();
+  },function(e){
+    mesaj("Kaydedilemedi: "+hata(e)+". Bağlantıyı kontrol edip tekrar deneyin.",true);
   });
 }
 function sil(){
