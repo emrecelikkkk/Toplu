@@ -4,8 +4,8 @@
    2) Geliştirici ibaresi: developer alanına yazdığınız metin her sayfanın altında görünür.
       Boş bırakırsanız görünmez. developerUrl isteğe bağlıdır (örn. web sitesi). */
 window.HDO_CONFIG = {
-  supabaseUrl: "https://knenfwnmfkppjfafqvbz.supabase.co",
-  supabaseKey: "sb_publishable_FQXurPiTLrsH_qOQdhsGow_FqH_1DFH",
+  supabaseUrl: "https://fqubozngrdsmwsvjjptc.supabase.co/rest/v1/",
+  supabaseKey: "sb_publishable_SLhexyF9-C3K5ARVhG2uyw_LGVDDYsR",
   developer: "Geliştirici: Emre ÇELİK - DSİ",
   developerUrl: ""
 };
