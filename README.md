@@ -95,3 +95,14 @@ create policy "olcum_ekleme" on olcum_fotolari for insert to authenticated
 ```
 
 Kayıt ekleyen kişi, yalnızca kendi giriş yaptığı e-posta adına kayıt yapabilir. Bölüm 4'teki fotoğraf klasörü SQL'i de bu özellik için gereklidir.
+
+## 6. Ölçüm ekleri ve yol tarifi (bir kez çalıştırın)
+
+Fotoğraflar artık doğrudan ölçüme bağlanır. SQL Editor'da şunu çalıştırın:
+
+```sql
+alter table olcum_fotolari add column if not exists tur text;
+alter table olcum_fotolari add column if not exists olcum_id text;
+```
+
+Yol tarifi istasyon kaydında tutulur, ek bir SQL gerektirmez.

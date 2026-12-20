@@ -193,7 +193,7 @@
       } catch (e) { return ""; }
     },
     olcumKaydet: function (o) {
-      // o: { kod, tarih ("YYYY-MM-DD"), not, blob (isteğe bağlı) }
+      // o: { kod, tur ("kayit" | "olcum" | "adcp"), olcum_id, tarih, not, blob (isteğe bağlı) }
       if (!UZAK) return Promise.reject(new Error(BULUT));
       var id = uuid(), dosya = null, email = window.Store.yukleyen();
       var ilk = Promise.resolve();
@@ -209,7 +209,7 @@
         return fetch(OLCUM, {
           method: "POST",
           headers: baslik({ Prefer: "return=minimal" }),
-          body: JSON.stringify({ id: id, kod: o.kod, dosya: dosya, olcum_tarihi: o.tarih || null, not_metni: o.not || null, yukleyen: email })
+          body: JSON.stringify({ id: id, kod: o.kod, dosya: dosya, tur: o.tur || null, olcum_id: o.olcum_id || null, olcum_tarihi: o.tarih || null, not_metni: o.not || null, yukleyen: email })
         });
       }).then(function (r) { if (!r.ok) return hata(r); });
     },

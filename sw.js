@@ -1,5 +1,5 @@
 /* Çevrimdışı önbellek. Sayfalar ve dosyalar telefonda saklanır; veri istekleri (Supabase) her zaman ağdan geçer. */
-const V = "hidrometri-v9";
+const V = "hidrometri-v10";
 const KABUK = ["./", "index.html", "havza.html", "limnigraf.html", "store.js", "config.js",
                "pwa.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 

@@ -67,6 +67,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 <label>Muline tipi<input id="mt" autocomplete="off"></label>
 <label>Muline no<input id="mno" autocomplete="off"></label>
 </div>
+<label style="display:flex;flex-direction:column;font-size:12.5px;color:var(--mu);gap:4px;margin-top:10px">Yol tarifi<textarea id="yol" rows="3" style="font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:10px;width:100%" placeholder="İstasyona nasıl ulaşılır: köy, yol, yön, dikkat edilecekler…"></textarea></label>
 <div id="fotoAlan" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)">
 <div style="font-size:13px;color:var(--mu);margin-bottom:8px">İstasyon fotoğrafı <b>(ilk kayıtta zorunlu)</b></div>
 <img id="kayitOnizleme" alt="Seçilen fotoğraf" hidden style="display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:var(--bg);border:1px solid var(--bd);margin-bottom:8px">
@@ -90,7 +91,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var ALANLAR=["ad","hav","ark","mt","mno"];
+var ALANLAR=["ad","hav","ark","mt","mno","yol"];
 var tum={},duz=null;
 
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -156,7 +157,7 @@ function kaydet(){
   o.kod=kod;ALANLAR.forEach(function(f){o[f]=$(f).value.trim()});
   mesaj("Kaydediliyor…");
   var adim=yeniKayit?kucult(dosya).then(function(blob){
-    return Store.olcumKaydet({kod:kod,tarih:null,not:null,blob:blob});
+    return Store.olcumKaydet({kod:kod,tur:"kayit",tarih:null,not:null,blob:blob});
   }):Promise.resolve();
   adim.then(function(){tum[kod]=o;return Store.put(kod,o)}).then(function(){
     mesaj(kod+" kaydedildi.");yeni();

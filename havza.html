@@ -84,23 +84,23 @@ td.r{font-variant-numeric:tabular-nums;color:var(--mu);font-size:13px;white-spac
   <button class="b" id="add">+ Dikey ekle</button><button class="b" id="smp">Örnek veri</button><button class="b" id="clr">Temizle</button>
   <div class="n">Kıyı noktalarını derinlik 0 olarak ekleyin (ilk ve son satır). Hesap orta kesit yöntemiyle yapılır. Derinlik 0,40 m ve üzeriyse İkinci hız kutusu açılır (Tab/Enter ile geçilir), iki hızın ortalaması alınır; altında tek hız kullanılır.</div>
  </div>
- <div class="card res"><h2>Sonuç</h2><div class="q" id="Q">–</div><div class="k" id="K"></div><div class="n w" id="W"></div><div class="n" id="cmp"></div><button class="b p" id="m_save">Ölçümü kaydet</button><button class="b" id="m_shr">Sonucu paylaş</button><textarea id="shr" readonly rows="8" style="display:none;width:100%;margin-top:8px;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:13px"></textarea><div class="n" id="m_msg"></div></div>
+ <div class="card res"><h2>Sonuç</h2><div class="q" id="Q">–</div><div class="k" id="K"></div><div class="n w" id="W"></div><div class="n" id="cmp"></div><div id="ek" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd,#ccc)">
+<div id="ek_istasyon" style="margin-bottom:10px"></div>
+<div class="n" style="font-weight:600;margin-bottom:6px">Bu ölçüme eklenecekler</div>
+<div class="g"><div><label>ADCP debisi (m³/s)</label><input id="ek_adcp" type="number" step="any"></div><div></div></div>
+<label style="display:block;margin-top:8px">Not</label>
+<textarea id="ek_not" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd,#ccc);background:var(--bg);color:var(--tx);font:inherit" placeholder="Gözlemler, su ve hava durumu…"></textarea>
+<div class="dugmeler" style="margin-top:8px">
+<label class="b" style="cursor:pointer">Ölçüm fotoğrafı ekle<input id="ek_foto" type="file" accept="image/*" multiple style="display:none"></label>
+<label class="b" style="cursor:pointer">ADCP fotoğrafı ekle<input id="ek_adcpF" type="file" accept="image/*" multiple style="display:none"></label>
+</div>
+<div class="n" id="ek_ozet" style="margin-top:6px"></div>
+<div class="n" id="ek_msg" style="margin-top:6px"></div>
+<div id="ek_kayitli" style="margin-top:10px"></div>
+</div>
+<button class="b p" id="m_save">Ölçümü kaydet</button><button class="b" id="m_shr">Sonucu paylaş</button><textarea id="shr" readonly rows="8" style="display:none;width:100%;margin-top:8px;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:13px"></textarea><div class="n" id="m_msg"></div></div>
  <details class="card" id="stp"><summary style="font-weight:600;cursor:pointer">Adım adım hesap (föyle karşılaştırın)</summary><div class="sc" style="margin-top:8px"><table style="min-width:430px"><thead><tr><th>Mesafe</th><th>Derinlik</th><th>Hız</th><th>Genişlik w</th><th>Alan d·w</th><th>q (m³/s)</th></tr></thead><tbody id="stp_b"></tbody></table></div><div class="n">Genişlik w = (sonraki mesafe − önceki mesafe) / 2 (RASAT gibi 2 ondalığa yuvarlanır; ayar kutusundan kapatılabilir). Kıyı satırları (derinlik 0) debiye katkı vermez ama komşu dikeylerin genişliğini belirler.</div></details>
  <div class="card"><h2>Ölçüm geçmişi ve anahtar eğrisi</h2><div id="ch"></div><div class="n" id="fi"></div><div class="sc"><table style="min-width:400px"><thead><tr><th>Tarih</th><th>Eşel (m)</th><th>Q (m³/s)</th><th>Alan (m²)</th><th>Hız (m/s)</th><th></th></tr></thead><tbody id="hist"></tbody></table></div><button class="b" id="m_csv">CSV indir</button><button class="b" id="m_imp">CSV yükle</button><input id="m_file" type="file" accept=".csv,.txt,text/csv" style="display:none"><div class="n">Kayıtlar bu telefonda ve tarayıcıda saklanır. Telefon ya da tarayıcı değişirse kaybolur; düzenli olarak CSV indirip yedekleyin. «CSV yükle» ile bu uygulamanın yedeği ya da eski ölçüm listeleri (CSV) içeri alınır.</div></div>
-<div class="card" id="of_kart"><h2>Ölçüm fotoğrafı ve notu</h2>
-<div class="n" id="of_not0">Fotoğraf ve not eklemek için önce bir istasyon seçin.</div>
-<div id="of_form" style="display:none">
-<div class="g"><div><label>Ölçüm tarihi</label><input id="of_tar" type="date"></div><div></div></div>
-<label style="display:block;margin-top:8px">Not</label>
-<textarea id="of_not" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd,#ccc);background:var(--bg);color:var(--tx);font:inherit" placeholder="Ölçüm sırasındaki gözlemler, su ve hava durumu…"></textarea>
-<div class="dugmeler" style="margin-top:8px"><label class="b" style="cursor:pointer">Fotoğraf seç / çek<input id="of_dosya" type="file" accept="image/*" style="display:none"></label><button class="b p" id="of_kaydet">Kaydet</button></div>
-<div class="n" id="of_msg"></div>
-</div>
-<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px"><h2 style="margin:0">Kayıtlar</h2><button class="b" id="of_tum" type="button" hidden style="padding:5px 9px">Tüm ölçüm kayıtlarını göster</button></div>
-<div id="of_liste"></div>
-</div>
-</div>
-
 <div id="p2" class="hide">
  <div class="card"><h2>Kanal bilgileri (trapez kesit)</h2>
   <div class="g">
@@ -303,11 +303,10 @@ $("m_save").onclick=function(){var s=S();if(window.photoPending&&!$("pchk").chec
  if(!cur||!(cur.Q>0)){msg("Önce ölçüm verilerini girin.");return}
  var h=hCur();if(!isFinite(h)){msg("Eşel başı ve eşel sonu girilmeli.");return}
  var dt=$("m_dt").value;if(!dt){msg("Tarih girin.");return}
- s.ol.push({id:Date.now(),t:dt,hb:num($("m_hb").value),hs:num($("m_hs").value),H:h,Q:cur.Q,A:cur.A,V:cur.V,r:rows.map(function(r){return r.slice()})});
- dbSave();window.photoPending=false;msg("Ölçüm kaydedildi.");drawAll()};
+ window.olcumEkKaydet(s,{id:Date.now(),t:dt,hb:num($("m_hb").value),hs:num($("m_hs").value),H:h,Q:cur.Q,A:cur.A,V:cur.V,r:rows.map(function(r){return r.slice()})})};
 $("hist").addEventListener("click",function(e){var t=e.target,s=S();if(!s)return;
  if(t.dataset.x){if(!confirm("Bu ölçüm silinsin mi?"))return;s.ol=s.ol.filter(function(m){return String(m.id)!==t.dataset.x});dbSave();drawAll()}
- else if(t.dataset.o){var m=s.ol.filter(function(m){return String(m.id)===t.dataset.o})[0];if(!m)return;
+ else if(t.dataset.o){var m=s.ol.filter(function(m){return String(m.id)===t.dataset.o})[0];if(!m)return;window.olcumAc&&window.olcumAc(m);
   if(!m.r||!m.r.length){msg("Bu kayıtta ölçüm satırı yok.");return}
   rows=m.r.map(function(r){return r.slice()});$("yon").value="dr";$("m_dt").value=m.t;$("m_hb").value=m.hb;$("m_hs").value=m.hs;render();window.scrollTo(0,0)}});
 ["m_hb","m_hs"].forEach(function(i){$(i).addEventListener("input",drawAll)});
@@ -467,16 +466,16 @@ try{localStorage.setItem("hdo_t","1");localStorage.removeItem("hdo_t")}catch(e){
 Store.ready.then(function(r){dbLoad();fillSel();fillFields();showM();drawRas();(function(){var d=new Date();$("m_dt").value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)})();drawAll();if(r.error)msg("Sunucuya bağlanılamadı ("+r.error+"). Değişiklikler kaydedilmeyebilir.");else if(r.mode!=="sunucu")msg("Paylaşım kapalı: config.js içine Supabase bilgileri girilmemiş. Veriler yalnızca bu tarayıcıda kalır.");});
 
 </script>
+</body>
+</html>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var urls=[],son="",hepsi=false;
-function oMsg(t,h){$("of_msg").textContent=t;$("of_msg").style.color=h?"#b03a2e":""}
+var urls=[],son="",seq=0;
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function temizle(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[]}
-function bugun(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function tarihYaz(t){var p=String(t||"").split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:"–"}
 function zamanYaz(t){try{return new Date(t).toLocaleString("tr-TR",{dateStyle:"short",timeStyle:"short"})}catch(e){return ""}}
+function ekMsg(t,h){$("ek_msg").textContent=t;$("ek_msg").style.color=h?"#b03a2e":""}
+function temizle(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[]}
 function kucult(d){
   return new Promise(function(res,rej){
     var img=new Image(),url=URL.createObjectURL(d);
@@ -492,70 +491,89 @@ function kucult(d){
     img.src=url;
   });
 }
-function kart(r,baslik){
-  return '<div class="card" style="margin:8px 0;padding:10px">'+
-    '<div style="font-weight:600">'+esc(baslik)+'</div>'+
-    '<div class="n" style="font-size:12.5px">Yükleyen: '+esc(r.yukleyen)+' · '+esc(zamanYaz(r.yuklenme))+'</div>'+
-    (r.not_metni?'<div style="white-space:pre-wrap;margin-top:6px">'+esc(r.not_metni)+'</div>':'')+
-    (r.dosya?'<img data-d="'+esc(r.dosya)+'" alt="Fotoğraf" style="display:block;width:100%;max-height:320px;object-fit:contain;margin-top:8px;border-radius:8px;background:var(--bg)">':'')+
-    '</div>';
+function baslikTur(r){return r.tur==="kayit"?"İstasyon kayıt fotoğrafı":r.tur==="adcp"?"ADCP fotoğrafı":"Ölçüm fotoğrafı"}
+function fotoKart(r){
+  return '<div style="margin-top:8px"><img data-d="'+esc(r.dosya)+'" alt="Fotoğraf" style="display:block;width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:var(--bg)"><div class="n" style="font-size:12px;margin-top:3px">'+esc(baslikTur(r))+' · '+esc(r.yukleyen)+' · '+esc(zamanYaz(r.yuklenme))+'</div></div>';
 }
-function yenile(){
-  temizle();
-  var k=DB.sel;
-  $("of_form").style.display=k?"":"none";
-  $("of_not0").style.display=k?"none":"";
-  $("of_tum").hidden=!k;
-  $("of_liste").innerHTML="";
-  if(!k)return;
-  var tar=$("m_dt").value||bugun();
-  $("of_tar").value=tar;
-  $("of_liste").innerHTML='<div class="n">Yükleniyor…</div>';
-  Store.olcumListe(k).then(function(rows){
-    if(DB.sel!==k)return;
-    var reg=rows.filter(function(r){return !r.olcum_tarihi&&r.dosya});
-    var olc=rows.filter(function(r){return !!r.olcum_tarihi});
-    var secili=hepsi?olc:olc.filter(function(r){return r.olcum_tarihi===tar});
-    var html=reg.map(function(r){return kart(r,"İstasyon kayıt fotoğrafı")}).join("");
-    html+=secili.map(function(r){return kart(r,"Ölçüm tarihi: "+tarihYaz(r.olcum_tarihi))}).join("");
-    if(!secili.length){
-      html+='<div class="n">'+(hepsi?"Bu istasyon için ölçüm fotoğrafı veya notu yok.":"Bu tarihte ("+tarihYaz(tar)+") kayıtlı fotoğraf veya not yok. Tüm kayıtları görmek için düğmeye basın.")+'</div>';
-    }
-    if(!reg.length&&!olc.length) html='<div class="n">Bu istasyon için henüz fotoğraf veya not yok.</div>';
-    $("of_liste").innerHTML=html;
-    $("of_tum").textContent=hepsi?"Yalnızca seçili tarihi göster":"Tüm ölçüm kayıtlarını göster";
-    $("of_liste").querySelectorAll("img[data-d]").forEach(function(img){
-      Store.dosyaGetir(img.getAttribute("data-d")).then(function(u){
-        if(DB.sel!==k){URL.revokeObjectURL(u);return}
-        urls.push(u);img.src=u;
-      }).catch(function(){img.alt="Fotoğraf yüklenemedi"});
-    });
-  }).catch(function(e){
-    $("of_liste").innerHTML='<div class="n" style="color:#b03a2e">Liste yüklenemedi: '+esc(e.message||e)+'</div>';
+function resimleriDoldur(kok,k){
+  kok.querySelectorAll("img[data-d]").forEach(function(img){
+    Store.dosyaGetir(img.getAttribute("data-d")).then(function(u){
+      if(DB.sel!==k){URL.revokeObjectURL(u);return}
+      urls.push(u);img.src=u;
+    }).catch(function(){img.alt="Fotoğraf yüklenemedi"});
   });
 }
-$("of_kaydet").onclick=function(){
-  var k=DB.sel;
-  if(!k){oMsg("Önce istasyon seçin.",1);return}
-  var not=$("of_not").value.trim(),f=$("of_dosya").files[0],tar=$("of_tar").value;
-  if(!f&&!not){oMsg("Fotoğraf seçin veya not yazın.",1);return}
-  if(!tar){oMsg("Ölçüm tarihini girin.",1);return}
-  var b=$("of_kaydet");b.disabled=true;oMsg("Kaydediliyor…");
-  (f?kucult(f):Promise.resolve(null)).then(function(blob){
-    return Store.olcumKaydet({kod:k,tarih:tar,not:not,blob:blob});
-  }).then(function(){
-    $("of_not").value="";$("of_dosya").value="";
-    oMsg("Kaydedildi.");yenile();
+function ekTemizle(){
+  $("ek_not").value="";$("ek_adcp").value="";$("ek_foto").value="";$("ek_adcpF").value="";
+  $("ek_ozet").textContent="";$("ek_kayitli").innerHTML="";ekMsg("");
+}
+function istasyonBilgisi(){
+  var k=DB.sel,kutu=$("ek_istasyon");
+  temizle();
+  if(!k){kutu.innerHTML="";return}
+  var st=DB.st[k]||{};
+  kutu.innerHTML='<div style="font-weight:600">İstasyon bilgisi</div>'+
+    (st.yol?'<div style="white-space:pre-wrap;margin-top:4px">'+esc(st.yol)+'</div>':'<div class="n">Yol tarifi girilmemiş.</div>')+
+    '<div id="ek_kayitfoto"></div>';
+  Store.olcumListe(k).then(function(rows){
+    if(DB.sel!==k)return;
+    var reg=rows.filter(function(r){return r.dosya&&(r.tur==="kayit"||(!r.tur&&!r.olcum_tarihi))});
+    $("ek_kayitfoto").innerHTML=reg.map(fotoKart).join("");
+    resimleriDoldur($("ek_kayitfoto"),k);
+  }).catch(function(){});
+}
+/* Kayıtlı bir ölçüm açıldığında (Aç) o ölçümün fotoğrafları ve notu gelir */
+window.olcumAc=function(m){
+  var k=DB.sel,my=++seq;
+  $("ek_not").value=m.not||"";
+  $("ek_adcp").value=(m.adcp!=null&&isFinite(m.adcp))?String(m.adcp):"";
+  $("ek_foto").value="";$("ek_adcpF").value="";ekMsg("");
+  $("ek_kayitli").innerHTML='<div class="n">Kayıtlı fotoğraflar yükleniyor…</div>';
+  Store.olcumListe(k).then(function(rows){
+    if(my!==seq||DB.sel!==k)return;
+    var ilgili=rows.filter(function(r){return r.dosya&&r.olcum_id===String(m.id)});
+    $("ek_kayitli").innerHTML=ilgili.length
+      ?'<div style="font-weight:600;margin-bottom:2px">Bu ölçümün kayıtlı fotoğrafları</div>'+ilgili.map(fotoKart).join("")
+      :'<div class="n">Bu ölçüme kayıtlı fotoğraf yok.</div>';
+    resimleriDoldur($("ek_kayitli"),k);
   }).catch(function(e){
-    oMsg("Kaydedilemedi: "+(e.message||e),1);
-  }).then(function(){b.disabled=false});
+    $("ek_kayitli").innerHTML='<div class="n" style="color:#b03a2e">Fotoğraflar yüklenemedi: '+esc(e.message||e)+'</div>';
+  });
 };
-$("of_tar").addEventListener("change",function(){$("m_dt").value=this.value;yenile()});
-$("of_tum").onclick=function(){hepsi=!hepsi;yenile()};
-// Ölçüm açıldığında (Aç) ya da istasyon/tarih değiştiğinde listeyi yenile
+/* Ölçümü kaydeder: ölçüm + not + ADCP değeri + fotoğraflar tek seferde */
+window.olcumEkKaydet=function(s,ol){
+  var k=DB.sel;
+  var a=parseFloat(String($("ek_adcp").value).replace(",","."));
+  ol.not=$("ek_not").value.trim()||null;
+  ol.adcp=isFinite(a)?a:null;
+  var id=String(ol.id);
+  var isler=[];
+  Array.prototype.forEach.call($("ek_foto").files,function(f){isler.push({tur:"olcum",f:f})});
+  Array.prototype.forEach.call($("ek_adcpF").files,function(f){isler.push({tur:"adcp",f:f})});
+  ekMsg("Kaydediliyor…");
+  $("m_save").disabled=true;
+  Promise.all(isler.map(function(i){
+    return kucult(i.f).then(function(b){
+      return Store.olcumKaydet({kod:k,tur:i.tur,olcum_id:id,tarih:ol.t,blob:b});
+    });
+  })).then(function(){
+    s.ol.push(ol);
+    dbSave();
+    window.photoPending=false;
+    msg("Ölçüm kaydedildi.");
+    drawAll();
+    ekTemizle();
+  }).catch(function(e){
+    ekMsg("Kaydedilemedi, ölçüm kaydedilmedi: "+(e.message||e)+". Tekrar deneyin.",1);
+  }).then(function(){$("m_save").disabled=false});
+};
+// Ölçüm eklerindeki fotoğraf sayısını göster
+$("ek_foto").addEventListener("change",function(){var n=this.files.length;$("ek_ozet").textContent=n?n+" ölçüm fotoğrafı seçildi":""});
+$("ek_adcpF").addEventListener("change",function(){var n=this.files.length;$("ek_ozet").textContent=n?n+" ADCP fotoğrafı seçildi":""});
+// İstasyon değişince bilgileri yenile
 setInterval(function(){
-  var k=DB.sel||"",t=$("m_dt").value||"";
-  if(k+"|"+t!==son){son=k+"|"+t;yenile()}
+  var k=DB.sel||"";
+  if(k!==son){son=k;ekTemizle();istasyonBilgisi()}
 },700);
 })();
 </script>
