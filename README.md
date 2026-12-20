@@ -1,12 +1,12 @@
 # Hidrometri paneli: kurulum
 
 Sayfalar: `index.html` (İstasyonlar), `havza.html` (Debi ölçümü), `limnigraf.html` (Limnigraf defteri).
-Yardımcı dosyalar: `store.js` (paylaşılan veri), `config.js` (Supabase bilgileri).
+Yardımcı dosyalar: `store.js` (veri ve giriş), `config.js` (ayarlar), `pwa.js`, `sw.js`, `manifest.webmanifest`, simgeler.
 
-## 1. Paylaşımlı veri tabanı (Supabase, ücretsiz)
+## 1. Supabase (veri ve giriş)
 
 1. supabase.com üzerinde yeni bir proje açın.
-2. SQL Editor'da şunu çalıştırın:
+2. **SQL Editor** içinde şunu çalıştırın:
 
 ```sql
 create table if not exists istasyonlar (
@@ -15,41 +15,44 @@ create table if not exists istasyonlar (
   guncellendi timestamptz not null default now()
 );
 alter table istasyonlar enable row level security;
-create policy "okuma" on istasyonlar for select using (true);
-create policy "ekleme" on istasyonlar for insert with check (true);
-create policy "guncelleme" on istasyonlar for update using (true) with check (true);
-create policy "silme" on istasyonlar for delete using (true);
+
+-- Eski (herkese açık) kuralları kaldır, yalnızca giriş yapanlara izin ver
+drop policy if exists "okuma" on istasyonlar;
+drop policy if exists "ekleme" on istasyonlar;
+drop policy if exists "guncelleme" on istasyonlar;
+drop policy if exists "silme" on istasyonlar;
+
+create policy "giris_okuma" on istasyonlar for select to authenticated using (true);
+create policy "giris_ekleme" on istasyonlar for insert to authenticated with check (true);
+create policy "giris_guncelleme" on istasyonlar for update to authenticated using (true) with check (true);
+create policy "giris_silme" on istasyonlar for delete to authenticated using (true);
 ```
 
-3. Project Settings > API bölümünden **Project URL** ve **anon public** anahtarını alın.
-4. `config.js` dosyasını açın, bu iki değeri `supabaseUrl` ve `supabaseKey` alanlarına yazın.
+3. **Authentication > Sign In / Providers > Email** bölümünde "Allow new users to sign up" seçeneğini **kapatın**. Böylece kimse kendi kendine hesap açamaz.
+4. **Authentication > Users > Add user** ile kullanıcıları siz oluşturun: e-posta ve parola girin, "Auto Confirm User" kutusunu işaretleyin. Her kişi için ayrı hesap açabilirsiniz; ya da tüm ekip için tek bir ortak hesap da olur.
+5. **Project Settings > API** bölümünden **Project URL** ve **anon public** anahtarını alın.
+6. `config.js` dosyasında `supabaseUrl` ve `supabaseKey` alanlarına bu iki değeri yazın.
 
 ## 2. GitHub Pages
 
-1. GitHub'da yeni bir depo açın (ücretsiz Pages için depo herkese açık olmalı).
-2. Bu klasördeki dosyaların hepsini depoya yükleyin.
-3. Settings > Pages bölümünde Source: "Deploy from a branch", Branch: `main`, klasör: `/ (root)`.
-4. Birkaç dakika sonra adres şöyle olur: `https://kullaniciadi.github.io/depo-adi/`
+1. Yeni bir depo açın ve tüm dosyaları yükleyin (dosyalar tek tek ayrı satır olarak görünmeli).
+2. Settings > Pages bölümünde Source: "Deploy from a branch", Branch: `main`, klasör: `/ (root)`.
+3. Adres: `https://kullaniciadi.github.io/depo-adi/`
 
-## Notlar
-
-- Seri port (Limnigraf ve kablolu okuma) yalnızca Chrome veya Edge'de çalışır. Telefonda Android Chrome'u kullanın.
-- Debi ölçümü ve istasyon kayıtları paylaşımlı veri tabanına yazılır, herkes görür.
-- Limnigraf defterindeki anlık okumalar yalnızca o telefonda kalır, sunucuya gönderilmez.
-- Eski sürümde (havza-debi-olcumu-v9) bu tarayıcıda kayıtlı istasyonlar varsa ilk açılışta bir kez sunucuya aktarılır.
-- Güvenlik: anon anahtarı sayfa kaynağında herkese açıktır ve bu kurulumda herkes veri ekleyebilir, değiştirebilir veya silebilir. Yalnızca tanıdığınız kişilerle paylaşın. Daha sıkı kontrol için ileride giriş (Supabase Auth) eklenebilir.
+Not: GitHub Pages kodu herkese açık yayınlar, ama veri Supabase'de yalnızca giriş yapanlara açıktır. Anon anahtar kodda görünmesi normal; tek başına veriye erişim sağlamaz.
 
 ## 3. Telefona yükleme
 
-Önce sitenin adresini (https://...github.io/...) telefonda açın, sonra:
+Adresi telefonda açın, sonra:
 
-- **Android (Chrome):** sağ üstteki üç nokta > "Uygulamayı yükle" veya "Ana ekrana ekle".
-- **iPhone (Safari):** Paylaş simgesi > "Ana Ekrana Ekle".
+- **Android (Chrome):** üç nokta > "Uygulamayı yükle" veya "Ana ekrana ekle".
+- **iPhone (Safari):** Paylaş > "Ana Ekrana Ekle".
 
-Ana ekranda "Hidrometri" simgesi çıkar. Açtığınızda uygulama gibi tam ekran çalışır. Önceden açılmış sayfalar internet yokken de görünür, ancak veri kaydı için internet gerekir.
+**iPhone notu:** Limnigraf USB/seri bağlantısı iPhone'da çalışmaz. Limnigraf için Android Chrome kullanın.
 
-**iPhone notu:** Limnigraf USB/seri bağlantısı iPhone'da çalışmaz. Limnigraf okuması için Android Chrome kullanın.
+## Notlar
 
-## Yayın sonrası
-
-Yeni bir sürüm yüklediğinizde telefondaki uygulama bir sonraki açılışta güncellenir. Hemen görmek için tarayıcıda sayfayı yenileyin.
+- Limnigraf defterindeki anlık okumalar yalnızca o telefonda kalır.
+- Eski sürümde bu tarayıcıda kayıtlı istasyonlar varsa ilk girişte bir kez sunucuya aktarılır.
+- Bir kişinin erişimini kapatmak için Authentication > Users bölümünden hesabını silin veya devre dışı bırakın.
+- Yeni sürüm yüklediğinizde telefondaki uygulama bir sonraki açılışta güncellenir; hemen görmek için sayfayı yenileyin.

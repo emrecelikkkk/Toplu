@@ -140,7 +140,7 @@ Store.ready.then(function(r){
   tum=Store.cached();
   var d=$("durum");
   if(r.error){d.textContent="Sunucuya bağlanılamadı";d.className="durum hata";mesaj("Liste yüklenemedi: "+r.error+". Değişiklikler kaydedilmeyebilir.",true)}
-  else if(r.mode==="sunucu"){d.textContent="Paylaşımlı · herkes aynı listeyi görür";d.className="durum tamam"}
+  else if(r.mode==="sunucu"){d.textContent="Paylaşımlı · yalnızca giriş yapanlar görür";d.className="durum tamam"}
   else{d.textContent="Yalnızca bu tarayıcıda";d.className="durum uyari";mesaj("Paylaşım kapalı: config.js dosyasına Supabase bilgileri girilmemiş. Veriler bu tarayıcıda kalır.")}
   liste();
 });

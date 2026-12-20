@@ -1,6 +1,8 @@
-/* Paylaşılan istasyon deposu.
-   config.js içinde Supabase bilgileri varsa veriler sunucuda tutulur ve herkes aynı listeyi görür.
-   Yoksa her şey yalnızca bu tarayıcıda kalır. */
+/* Paylaşılan istasyon deposu ve giriş.
+   config.js içinde Supabase bilgileri varsa:
+     - Giriş ekranı çıkar (e-posta ve parola). Hesapları yalnızca siz Supabase'den açarsınız.
+     - Veriler sunucuda tutulur; yalnızca giriş yapmış kullanıcılar okuyup yazabilir.
+   Bilgiler boşsa her şey yalnızca bu tarayıcıda kalır ve giriş istenmez. */
 (function () {
   var C = window.HDO_CONFIG || {};
   var BASE = (C.supabaseUrl || "").replace(/\/+$/, "");
@@ -8,25 +10,98 @@
   var UZAK = !!(BASE && KEY);
   var TABLO = BASE + "/rest/v1/istasyonlar";
   var YEREL = "hdo_yerel";
+  var OTURUM = "hdo_oturum";
   var onbellek = {};
+  var token = null;
 
   function kopya(x) { return JSON.parse(JSON.stringify(x)); }
+  function oturumOku() { try { return JSON.parse(localStorage.getItem(OTURUM) || "null"); } catch (e) { return null; } }
+  function oturumYaz(s) { try { if (s) localStorage.setItem(OTURUM, JSON.stringify(s)); else localStorage.removeItem(OTURUM); } catch (e) {} }
   function baslik(ek) {
-    var h = { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" };
+    var h = { apikey: KEY, Authorization: "Bearer " + (token || KEY), "Content-Type": "application/json" };
     for (var k in ek) h[k] = ek[k];
     return h;
   }
   function hata(r) {
+    if (r.status === 401) { oturumYaz(null); location.reload(); return new Promise(function () {}); }
     return r.text().then(function (t) {
       throw new Error("sunucu " + r.status + (t ? " - " + t.slice(0, 140) : ""));
     });
   }
-  function yerelOku() {
-    try { return JSON.parse(localStorage.getItem(YEREL) || "{}") || {}; } catch (e) { return {}; }
+  function yerelOku() { try { return JSON.parse(localStorage.getItem(YEREL) || "{}") || {}; } catch (e) { return {}; } }
+  function yerelYaz() { try { localStorage.setItem(YEREL, JSON.stringify(onbellek)); } catch (e) {} }
+
+  /* ---- giriş ---- */
+  function tokenKaydet(s) {
+    s.expires_at = Math.floor(Date.now() / 1000) + (s.expires_in || 3600);
+    token = s.access_token; oturumYaz(s); return s;
   }
-  function yerelYaz() {
-    try { localStorage.setItem(YEREL, JSON.stringify(onbellek)); } catch (e) {}
+  function istekJson(yol, govde) {
+    return fetch(BASE + yol, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(govde) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Giriş başarısız");
+          return j;
+        });
+      });
   }
+  function girisYap(eposta, sifre) {
+    return istekJson("/auth/v1/token?grant_type=password", { email: eposta, password: sifre }).then(tokenKaydet);
+  }
+  function oturumHazirla() {
+    var s = oturumOku();
+    if (!s || !s.refresh_token) return Promise.reject(new Error("giris"));
+    if (s.expires_at && s.expires_at - 60 > Date.now() / 1000) { token = s.access_token; return Promise.resolve(s); }
+    return istekJson("/auth/v1/token?grant_type=refresh_token", { refresh_token: s.refresh_token }).then(tokenKaydet);
+  }
+  function girisEkrani() {
+    return new Promise(function (coz) {
+      function kur() {
+        var o = document.createElement("div");
+        o.setAttribute("style", "position:fixed;inset:0;z-index:9999;background:#f4f7f9;display:flex;align-items:center;justify-content:center;padding:20px;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#12303d");
+        o.innerHTML =
+          '<form id="hdoGiris" style="width:100%;max-width:360px;background:#fff;border:1px solid #d5e0e6;border-radius:14px;padding:22px">' +
+          '<h1 style="font-size:20px;margin:0 0 4px">Hidrometri Paneli</h1>' +
+          '<p style="margin:0 0 16px;color:#5b7482;font-size:14px">Devam etmek için hesabınızla giriş yapın.</p>' +
+          '<label style="display:block;font-size:13px;color:#5b7482;margin-bottom:10px">E-posta<input id="hdoE" type="email" required autocomplete="username" style="display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #d5e0e6;border-radius:9px;font:inherit;min-height:44px"></label>' +
+          '<label style="display:block;font-size:13px;color:#5b7482;margin-bottom:10px">Parola<input id="hdoP" type="password" required autocomplete="current-password" style="display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #d5e0e6;border-radius:9px;font:inherit;min-height:44px"></label>' +
+          '<button id="hdoB" type="submit" style="width:100%;min-height:46px;border-radius:9px;border:0;background:#0b7a9e;color:#fff;font:inherit;font-weight:600;cursor:pointer">Giriş yap</button>' +
+          '<div id="hdoH" style="min-height:20px;margin-top:10px;font-size:13.5px;color:#b03a2e"></div>' +
+          '</form>';
+        document.body.appendChild(o);
+        var f = document.getElementById("hdoGiris");
+        f.onsubmit = function (e) {
+          e.preventDefault();
+          var b = document.getElementById("hdoB");
+          b.disabled = true; b.textContent = "Giriş yapılıyor…";
+          document.getElementById("hdoH").textContent = "";
+          girisYap(document.getElementById("hdoE").value.trim(), document.getElementById("hdoP").value).then(function () {
+            o.remove(); coz();
+          }, function (err) {
+            document.getElementById("hdoH").textContent = err.message === "Invalid login credentials" ? "E-posta veya parola hatalı." : err.message;
+            b.disabled = false; b.textContent = "Giriş yap";
+          });
+        };
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();
+    });
+  }
+  function cikisDugmesi() {
+    function kur() {
+      var b = document.createElement("button");
+      b.textContent = "Çıkış yap";
+      b.setAttribute("style", "position:fixed;left:10px;bottom:10px;z-index:50;font:13px system-ui,sans-serif;padding:6px 10px;border-radius:8px;border:1px solid #8fa8b4;background:#fff;color:#12303d;opacity:.85;cursor:pointer");
+      b.onclick = function () {
+        fetch(BASE + "/auth/v1/logout", { method: "POST", headers: baslik() }).catch(function () {}).then(function () {
+          oturumYaz(null); location.reload();
+        });
+      };
+      document.body.appendChild(b);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();
+  }
+
+  /* ---- veri ---- */
   function cek() {
     if (!UZAK) return Promise.resolve(yerelOku());
     return fetch(TABLO + "?select=kod,veri", { headers: baslik() }).then(function (r) {
@@ -58,7 +133,10 @@
     }).then(function (r) { if (!r.ok) return hata(r); });
   }
 
-  var hazir = cek().then(function (o) {
+  var giris = !UZAK ? Promise.resolve() :
+    oturumHazirla().catch(function () { return girisEkrani(); });
+
+  var hazir = giris.then(function () { return cek(); }).then(function (o) {
     var goc = eskiVeri(o);
     if (!goc) return o;
     Object.keys(goc).forEach(function (k) { o[k] = goc[k]; });
@@ -68,6 +146,7 @@
     });
   }).then(function (o) {
     onbellek = o; yerelYaz();
+    if (UZAK) cikisDugmesi();
     return { mode: UZAK ? "sunucu" : "yerel", error: null };
   }, function (e) {
     onbellek = yerelOku();
