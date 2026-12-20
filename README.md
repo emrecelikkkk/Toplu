@@ -56,3 +56,19 @@ Adresi telefonda açın, sonra:
 - Eski sürümde bu tarayıcıda kayıtlı istasyonlar varsa ilk girişte bir kez sunucuya aktarılır.
 - Bir kişinin erişimini kapatmak için Authentication > Users bölümünden hesabını silin veya devre dışı bırakın.
 - Yeni sürüm yüklediğinizde telefondaki uygulama bir sonraki açılışta güncellenir; hemen görmek için sayfayı yenileyin.
+
+## 4. İstasyon fotoğrafları (bir kez çalıştırın)
+
+Fotoğraflar Supabase Storage içinde, herkese açık olmayan bir klasörde tutulur. SQL Editor'da şunu çalıştırın:
+
+```sql
+insert into storage.buckets (id, name, public) values ('istasyon-foto', 'istasyon-foto', false)
+on conflict (id) do nothing;
+
+create policy "foto_okuma" on storage.objects for select to authenticated using (bucket_id = 'istasyon-foto');
+create policy "foto_ekleme" on storage.objects for insert to authenticated with check (bucket_id = 'istasyon-foto');
+create policy "foto_guncelleme" on storage.objects for update to authenticated using (bucket_id = 'istasyon-foto') with check (bucket_id = 'istasyon-foto');
+create policy "foto_silme" on storage.objects for delete to authenticated using (bucket_id = 'istasyon-foto');
+```
+
+Fotoğraflar telefonda küçültülerek yüklenir (en çok 1280 px, yaklaşık birkaç yüz KB). Her istasyonun bir fotoğrafı olur; yeni fotoğraf seçilince eskisinin yerine geçer.

@@ -168,4 +168,37 @@
         .then(function (r) { if (!r.ok) return hata(r); });
     }
   };
+
+  /* ---- fotoğraflar (özel Storage klasörü, yalnızca giriş yapanlar) ---- */
+  var FOTO = "istasyon-foto";
+  function fotoYol(kod) {
+    var b = new TextEncoder().encode(kod), s = "";
+    for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
+    return s + ".jpg";
+  }
+  var YOK = "Fotoğraf için Supabase bağlantısı gerekir.";
+  Object.assign(window.Store, {
+    fotoYukle: function (kod, blob) {
+      if (!UZAK) return Promise.reject(new Error(YOK));
+      return fetch(BASE + "/storage/v1/object/" + FOTO + "/" + fotoYol(kod), {
+        method: "POST",
+        headers: baslik({ "Content-Type": "image/jpeg", "x-upsert": "true" }),
+        body: blob
+      }).then(function (r) { if (!r.ok) return hata(r); });
+    },
+    fotoGetir: function (kod) {
+      if (!UZAK) return Promise.reject(new Error(YOK));
+      return fetch(BASE + "/storage/v1/object/authenticated/" + FOTO + "/" + fotoYol(kod), { headers: baslik() })
+        .then(function (r) { if (!r.ok) return hata(r); return r.blob(); })
+        .then(function (b) { return URL.createObjectURL(b); });
+    },
+    fotoSil: function (kod) {
+      if (!UZAK) return Promise.resolve();
+      return fetch(BASE + "/storage/v1/object/" + FOTO, {
+        method: "DELETE",
+        headers: baslik(),
+        body: JSON.stringify({ prefixes: [fotoYol(kod)] })
+      }).then(function (r) { if (!r.ok) return hata(r); });
+    }
+  });
 })();
