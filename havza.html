@@ -102,6 +102,65 @@ td.r{font-variant-numeric:tabular-nums;color:var(--mu);font-size:13px;white-spac
 <div id="p2" class="hide">
  <div class="card"><h2>Kanal bilgileri (trapez kesit)</h2>
   <div class="g">
+   <div><label>Taban genişliği b (m)</label><input id="mb2" type="number" step="any" value="3"></div>
+   <div><label>Yan şev m (yatay/düşey)</label><input id="mm" type="number" step="any" value="1.5"></div>
+   <div><label>Su derinliği y (m)</label><input id="my" type="number" step="any" value="0.8"></div>
+   <div><label>Taban eğimi S (m/m)</label><input id="ms" type="number" step="any" value="0.001"></div>
+   <div><label>Manning n</label><input id="mn" type="number" step="any" value="0.035"></div>
+   <div><label>Hazır n değeri</label><select id="nsel"><option value="">Seç…</option><option>0.022</option><option>0.030</option><option>0.035</option><option>0.045</option><option>0.060</option></select></div>
+  </div>
+  <div class="n">n örnekleri: 0,022 düzgün toprak kanal · 0,030 temiz doğal dere · 0,035 otlu dere · 0,045 taşlı · 0,060 sık bitki örtülü. Dikdörtgen kesit için m = 0.</div>
+ </div>
+ <div class="card res"><h2>Sonuç</h2><div class="q" id="Q2">–</div><div class="k" id="K2"></div></div>
+</div>
+<div id="p3" class="hide">
+ <div class="card"><h2>Yöntem</h2><select id="fl_m"><option value="ras">Rasyonel yöntem (Q = 0,278·C·i·A)</option><option value="frq">Frekans analizi (yıllık maksimum debiler)</option></select></div>
+ <div id="fl_freq" style="display:none">
+ <div class="card"><h2>Yıllık maksimum debi serisi</h2><div class="n" id="fl_st"></div>
+  <div class="sc"><table style="min-width:260px"><thead><tr><th>Yıl</th><th>Q maks (m³/s)</th><th></th></tr></thead><tbody id="fl_tb"></tbody></table></div>
+  <button class="b" id="fl_add">+ Yıl ekle</button><button class="b" id="fl_clr">Temizle</button>
+  <label style="margin-top:10px">Excel'den yapıştır (her satırda yıl ve debi)</label>
+  <textarea id="fl_ta" rows="4" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:14px"></textarea>
+  <button class="b p" id="fl_paste">Yapıştırdan ekle</button><button class="b" id="fl_lim">Limnigraf maksimumlarından Q üret</button><div class="n" id="fl_msg"></div>
+ </div>
+ <div class="card res"><h2>Taşkın debileri</h2><div id="fl_res"></div></div>
+ <div class="card"><h2>Frekans grafiği</h2><div id="fl_ch"></div></div>
+ </div>
+ <div id="fl_ras">
+  <div class="card"><h2>Havza bilgileri</h2><div class="g">
+   <div><label>Havza alanı A (km²)</label><input id="r_A" type="number" step="any"></div>
+   <div><label>Akış katsayısı C (0–1)</label><input id="r_C" type="number" step="any"></div>
+   <div><label>Ana kol uzunluğu L (km)</label><input id="r_L" type="number" step="any"></div>
+   <div><label>Kot farkı H (m)</label><input id="r_H" type="number" step="any"></div></div>
+   <div class="n" id="r_tc"></div>
+   <label style="margin-top:10px"><input id="r_cf" type="checkbox" style="width:auto;margin-right:6px">Frekans düzeltme katsayısı uygula (T ≥ 25 yılda C artırılır, en çok 1)</label>
+   <div class="n">C için yaklaşık aralıklar: kayalık/çıplak 0,6–0,9 · tarım 0,2–0,5 · orman 0,1–0,3 · yerleşim 0,5–0,9. Eğime, toprağa ve T'ye göre değişir; DSİ tablosunu esas alın.</div></div>
+  <div class="card res"><h2>Yağış şiddeti ve taşkın debisi</h2><div class="n" style="margin:0 0 8px">Her T için, Tc süresine karşılık gelen yağış şiddetini (mm/saat) şiddet-süre-frekans eğrisinden okuyup girin.</div>
+   <div class="sc"><table style="min-width:300px"><thead><tr><th>T (yıl)</th><th>i (mm/sa)</th><th>C</th><th>Q (m³/s)</th></tr></thead><tbody id="r_tb"></tbody></table></div><div class="n w" id="r_w"></div></div>
+ </div>
+</div>
+
+<div id="p5" class="hide">
+ <div class="card"><h2>ADCP ölçümü</h2>
+  <div class="n" id="ad_st">Önce Debi ölçümü sekmesinden bir istasyon seçin.</div>
+  <div id="ad_form" style="display:none">
+   <div class="g">
+    <div><label>Tarih</label><input id="ad_t" type="date"></div>
+    <div><label>ADCP debisi (m³/s)</label><input id="ad_q" type="number" step="any" placeholder="örn. 1.615"></div>
+   </div>
+   <label style="display:block;margin-top:8px">Not</label>
+   <textarea id="ad_not" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd,#ccc);background:var(--bg);color:var(--tx);font:inherit" placeholder="ADCP ölçümü hakkında notlar…"></textarea>
+   <div class="dugmeler" style="margin-top:8px">
+    <label class="b" style="cursor:pointer">ADCP fotoğrafı ekle<input id="ad_foto" type="file" accept="image/*" multiple style="display:none"></label>
+   </div>
+   <div class="n" id="ad_ozet" style="margin-top:6px"></div>
+   <div style="margin-top:10px"><button class="b p" id="ad_kaydet">ADCP ölçümünü kaydet</button></div>
+   <div class="n" id="ad_msg" style="margin-top:6px"></div>
+  </div>
+ </div>
+ <div class="card"><h2>Kayıtlı ADCP ölçümleri</h2><div id="ad_liste"></div></div>
+</div>
+
 <div id="p4" class="hide">
  <div class="card"><h2>Limnigraf verisini istasyona aktar</h2>
   <div class="n" style="margin:0 0 8px">Aşağıdaki araçla cihazdan indirdiğiniz TXT dosyasını seçin. Günlük maksimum eşeller seçili istasyona kaydedilir (istasyon seçili değilse dosyadaki istasyon numarasıyla açılır).</div>
