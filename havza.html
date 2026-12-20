@@ -55,7 +55,7 @@ td.r{font-variant-numeric:tabular-nums;color:var(--mu);font-size:13px;white-spac
 <div id="sw" class="card" style="display:none;border-color:#c0392b"><b class="w">⚠ Kayıt saklanamıyor.</b> <span class="n">Dosya WhatsApp üzerinden doğrudan açılmış olabilir. Dosyayı indirip «Dosyalar» uygulamasından Chrome ile açın; aksi halde istasyon ve geçmiş kayıtları kapanınca kaybolur.</span></div>
 <div class="tabs" aria-label="Debi araçları"><button id="t1" class="on">Hız-Alan</button><button id="t2">Manning</button><button id="t3">Taşkın</button><button id="t4">Limnigraf</button><button id="t5">ADCP</button><a href="harita.html" class="map-tab">Harita</a></div>
 
-<div id="p1">
+<div id="p1" style="display:block">
  <div class="card"><h2>İstasyon</h2><select id="st_sel"></select>
   <div class="g" style="margin-top:8px">
    <div><label>İstasyon kodu</label><input id="st_kod"></div><div><label>İstasyon adı</label><input id="st_ad"></div>
@@ -651,29 +651,6 @@ setInterval(function(){
 })();
 </script>
 
-<script>
-/* Hidrometri arayüz iyileştirmeleri: hesap motoruna dokunmadan geçmişi öne alır. */
-(function(){
-  var $=function(id){return document.getElementById(id)};
-  function kur(){
-    var p=$("p1");if(!p)return;
-    var cards=Array.prototype.slice.call(p.children),station=cards.find(function(x){return x.querySelector("#st_sel")}),hist=cards.find(function(x){var h=x.querySelector("h2");return h&&h.textContent.indexOf("Ölçüm geçmişi")>=0});
-    if(!station||!hist)return;
-    var info=cards.find(function(x){var h=x.querySelector("h2");return h&&h.textContent.trim()==="Ölçüm bilgisi"});
-    var flow=cards.slice(cards.indexOf(station)+1,cards.indexOf(hist));
-    if(info&&hist.parentNode===p){p.insertBefore(hist,info);}
-    flow.forEach(function(x){x.classList.add("hdo-flow-item");x.dataset.hdoDisplay=x.style.display||"";x.style.display="none"});
-    var intro=document.createElement("div");intro.className="n";intro.id="hdoHistoryIntro";intro.style.margin="8px 0";intro.textContent="Önce seçili istasyonun geçmiş ölçümlerini inceleyin. Yeni ölçüme başlamak için aşağıdaki düğmeyi kullanın.";
-    var go=document.createElement("button");go.className="b p";go.id="hdoStartMeasurement";go.textContent="＋ Yeni ölçüm başlat";go.style.marginTop="10px";
-    hist.insertBefore(go,hist.children[1]||null);hist.insertBefore(intro,go);
-    function sync(){var has=!!$("st_sel").value;go.disabled=!has;intro.textContent=has?"Seçili istasyonun geçmiş kayıtları aşağıda. Eski ölçümü Aç ile yükleyebilir veya yeni ölçüm başlatabilirsiniz.":"Önce istasyon kartından bir istasyon seçin ya da kaydedin. Geçmiş kayıtlar burada listelenecek.";}
-    $("st_sel").addEventListener("change",sync);$("st_save").addEventListener("click",function(){setTimeout(sync,100)});$("st_new").addEventListener("click",function(){setTimeout(sync,100)});$("st_demo").addEventListener("click",function(){setTimeout(sync,100)});
-    go.onclick=function(){flow.forEach(function(x){x.style.display=x.dataset.hdoDisplay||""});var target=info||flow[0];if(target)target.scrollIntoView({behavior:"smooth",block:"start"})};
-    hist.addEventListener("click",function(e){if(e.target&&e.target.dataset&&e.target.dataset.o){flow.forEach(function(x){x.style.display=x.dataset.hdoDisplay||""});setTimeout(function(){if(info)info.scrollIntoView({behavior:"smooth",block:"start"})},60)}});
-    sync();
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",kur);else kur();
-})();
-</script>
+
 </body>
 </html>

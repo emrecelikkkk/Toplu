@@ -32,3 +32,9 @@ Paket içindeki HTML/JavaScript sözdizimi, yinelenen HTML kimlikleri, manifest 
 ## Harita servisleri
 
 Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi yükler. Harita katmanı erişilemezse koordinatlar elle girilebilir ve kayıtlı istasyonların Google Maps bağlantıları koordinat mevcut olduğu sürece kullanılabilir.
+
+
+## Acil düzeltme v13
+- Debi ölçümü sayfasında hesaplama kartlarını gizleyen geçmiş-öncelikli arayüz betiği kaldırıldı.
+- Hız-Alan hesaplama ekranı varsayılan olarak görünür bırakıldı.
+- Service worker önbellek sürümü v13 yapıldı; eski gizlenmiş sayfa önbelleğinin yenilenmesi sağlandı.
