@@ -1,6 +1,6 @@
 # Hidrometri paneli: kurulum
 
-Sayfalar: `index.html` (İstasyonlar), `havza.html` (Debi ölçümü), `harita.html` (İstasyon haritası ve navigasyon), `limnigraf.html` (Limnigraf defteri).
+Sayfalar: `index.html` (İstasyonlar), `havza.html` (Debi ölçümü), `limnigraf.html` (Limnigraf defteri).
 Yardımcı dosyalar: `store.js` (veri ve giriş), `config.js` (ayarlar), `pwa.js`, `sw.js`, `manifest.webmanifest`, simgeler.
 
 ## 1. Supabase (veri ve giriş)
@@ -16,15 +16,11 @@ create table if not exists istasyonlar (
 );
 alter table istasyonlar enable row level security;
 
--- Önce aynı isimli politikaları da kaldır: SQL güvenle tekrar çalıştırılabilir.
+-- Eski (herkese açık) kuralları kaldır, yalnızca giriş yapanlara izin ver
 drop policy if exists "okuma" on istasyonlar;
 drop policy if exists "ekleme" on istasyonlar;
 drop policy if exists "guncelleme" on istasyonlar;
 drop policy if exists "silme" on istasyonlar;
-drop policy if exists "giris_okuma" on istasyonlar;
-drop policy if exists "giris_ekleme" on istasyonlar;
-drop policy if exists "giris_guncelleme" on istasyonlar;
-drop policy if exists "giris_silme" on istasyonlar;
 
 create policy "giris_okuma" on istasyonlar for select to authenticated using (true);
 create policy "giris_ekleme" on istasyonlar for insert to authenticated with check (true);
@@ -69,10 +65,6 @@ Fotoğraflar Supabase Storage içinde, herkese açık olmayan bir klasörde tutu
 insert into storage.buckets (id, name, public) values ('istasyon-foto', 'istasyon-foto', false)
 on conflict (id) do nothing;
 
-drop policy if exists "foto_okuma" on storage.objects;
-drop policy if exists "foto_ekleme" on storage.objects;
-drop policy if exists "foto_guncelleme" on storage.objects;
-drop policy if exists "foto_silme" on storage.objects;
 create policy "foto_okuma" on storage.objects for select to authenticated using (bucket_id = 'istasyon-foto');
 create policy "foto_ekleme" on storage.objects for insert to authenticated with check (bucket_id = 'istasyon-foto');
 create policy "foto_guncelleme" on storage.objects for update to authenticated using (bucket_id = 'istasyon-foto') with check (bucket_id = 'istasyon-foto');
@@ -95,11 +87,7 @@ create table if not exists olcum_fotolari (
   yukleyen text not null,
   yuklenme timestamptz not null default now()
 );
-alter table olcum_fotolari add column if not exists tur text;
-alter table olcum_fotolari add column if not exists olcum_id text;
 alter table olcum_fotolari enable row level security;
-drop policy if exists "olcum_okuma" on olcum_fotolari;
-drop policy if exists "olcum_ekleme" on olcum_fotolari;
 
 create policy "olcum_okuma" on olcum_fotolari for select to authenticated using (true);
 create policy "olcum_ekleme" on olcum_fotolari for insert to authenticated
@@ -117,6 +105,4 @@ alter table olcum_fotolari add column if not exists tur text;
 alter table olcum_fotolari add column if not exists olcum_id text;
 ```
 
-Aynı SQL'i tekrar çalıştırmanız gerekirse politika çakışmasını önlemek için önce mevcut politikalar kaldırılır. İki hata için ayrıca `SUPABASE_DUZELTME.sql` dosyasını kullanabilirsiniz.
-
-Yol tarifi ve koordinatlar istasyon JSON verisinde tutulur, ek bir SQL gerektirmez. İstasyonlar sayfasında haritaya dokunarak veya mevcut konumdan koordinat kaydedebilirsiniz. Harita sayfası kayıtlı koordinatları gösterir ve Google Maps navigasyon bağlantısı üretir.
+Yol tarifi istasyon kaydında tutulur, ek bir SQL gerektirmez.

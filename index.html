@@ -11,8 +11,6 @@
 <script src="config.js"></script>
 <script src="store.js"></script>
 <script src="pwa.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
 :root{--bg:#f4f7f9;--card:#fff;--tx:#12303d;--mu:#5b7482;--ac:#0b7a9e;--ac2:#e3f3f8;--bd:#d5e0e6;--bad:#b03a2e;--ok:#0a7f4f;color-scheme:light;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1a20;--card:#16262e;--tx:#e6f1f5;--mu:#8fa8b4;--ac:#4cc3e6;--ac2:#18353f;--bd:#27404b;--bad:#ff8a7a;--ok:#4fd18f;color-scheme:dark}}
@@ -48,16 +46,12 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .satir .ad{font-size:15px}
 .satir small{color:var(--mu);font-size:12.5px}
 .bos-liste{color:var(--mu);font-size:14px;padding:12px 2px}
-#stationMap{height:260px;border-radius:12px;border:1px solid var(--bd);overflow:hidden;margin-top:10px}
-.konum-dugmeleri{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.konum-dugmeleri button{flex:1}
-@media(max-width:600px){main{padding:0 12px 100px}.sekme{position:sticky;top:0;z-index:1000;border-radius:0 0 14px 14px}.kart{padding:14px}.dugmeler button{flex:1}}
 @media (max-width:480px){.alan{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <style>.sekme{display:flex;gap:6px;background:#083d57;padding:10px;margin:0 0 14px;border-radius:0 0 14px 14px}.sekme a{flex:1;text-align:center;color:#cfe6ef;text-decoration:none;padding:9px 4px;border-radius:9px;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}.sekme a.on{background:#fff;color:#083d57}.sekme a:focus-visible{outline:3px solid #4cc3e6}</style>
-<nav class="sekme" aria-label="Sayfalar"><a href="index.html" class="on">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="harita.html">Harita</a><a href="limnigraf.html">Limnigraf</a></nav>
+<nav class="sekme" aria-label="Sayfalar"><a href="index.html" class="on">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="limnigraf.html">Limnigraf</a></nav>
 <main>
 <h1>İstasyonlar</h1>
 <p class="lead">İstasyonları bir kez kaydedin. Fotoğraf ve notlar Debi ölçümü sayfasında, ölçüm hesabının altında eklenir.</p>
@@ -72,10 +66,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 <label>Akarsu<input id="ark" autocomplete="off"></label>
 <label>Muline tipi<input id="mt" autocomplete="off"></label>
 <label>Muline no<input id="mno" autocomplete="off"></label>
-<label>Enlem<input id="enlem" type="number" step="any" inputmode="decimal" placeholder="Örn. 37.5750"></label>
-<label>Boylam<input id="boylam" type="number" step="any" inputmode="decimal" placeholder="Örn. 36.9220"></label>
 </div>
-<div class="kart" style="margin-top:12px;background:var(--bg)"><h2>İstasyon konumu</h2><div class="konum-dugmeleri"><button type="button" id="konumAl">Mevcut konumumu al</button><button type="button" id="haritaSifirla">Haritayı sıfırla</button></div><div id="stationMap" aria-label="Haritadan istasyon konumu seçin"></div><p class="lead" style="margin:8px 0 0">Haritaya dokunarak istasyon koordinatını seçebilir veya enlem-boylamı elle girebilirsiniz.</p></div>
 <label style="display:flex;flex-direction:column;font-size:12.5px;color:var(--mu);gap:4px;margin-top:10px">Yol tarifi<textarea id="yol" rows="3" style="font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:10px;width:100%" placeholder="İstasyona nasıl ulaşılır: köy, yol, yön, dikkat edilecekler…"></textarea></label>
 <div id="fotoAlan" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)">
 <div style="font-size:13px;color:var(--mu);margin-bottom:8px">İstasyon fotoğrafı <b>(ilk kayıtta zorunlu)</b></div>
@@ -100,10 +91,8 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var ALANLAR=["ad","hav","ark","mt","mno","yol","enlem","boylam"];
-var tum={},duz=null,stMap=null,stMarker=null;
-function koordinatYaz(lat,lon){$("enlem").value=Number(lat).toFixed(6);$("boylam").value=Number(lon).toFixed(6);if(stMap&&window.L){var ll=[Number(lat),Number(lon)];if(stMarker)stMarker.setLatLng(ll);else stMarker=L.marker(ll).addTo(stMap);stMap.setView(ll,14)}}
-function haritaKur(){if(!window.L||stMap)return;stMap=L.map("stationMap").setView([39.0,35.0],6);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(stMap);stMap.on("click",function(e){koordinatYaz(e.latlng.lat,e.latlng.lng)});setTimeout(function(){stMap.invalidateSize()},250)}
+var ALANLAR=["ad","hav","ark","mt","mno","yol"];
+var tum={},duz=null;
 
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function mesaj(t,hata){$("mesaj").textContent=t;$("mesaj").className="mesaj"+(hata?" hata":"")}
@@ -123,14 +112,12 @@ function duzenle(k){
   duz=k;$("fotoAlan").hidden=true;var s=tum[k]||{};
   $("kod").value=k;$("kod").disabled=true;
   ALANLAR.forEach(function(f){$(f).value=s[f]||""});
-  if(s.enlem&&s.boylam)koordinatYaz(s.enlem,s.boylam);else if(stMarker){stMap.removeLayer(stMarker);stMarker=null}
   $("baslik").textContent="İstasyonu düzenle";$("sil").hidden=false;
   mesaj("");liste();$("ad").focus();
 }
 function yeni(){
   duz=null;fotoSifirla();$("fotoAlan").hidden=false;$("kod").disabled=false;
   ["kod"].concat(ALANLAR).forEach(function(f){$(f).value=""});
-  if(stMarker){stMap.removeLayer(stMarker);stMarker=null}if(stMap)stMap.setView([39,35],6);
   $("baslik").textContent="Yeni istasyon";$("sil").hidden=true;liste();
 }
 function kucult(d){
@@ -193,10 +180,6 @@ $("temizle").onclick=function(){yeni();mesaj("")};
 $("sil").onclick=sil;
 $("kod").addEventListener("keydown",function(e){if(e.key==="Enter")kaydet()});
 
-if(window.L){haritaKur()}else{$("stationMap").innerHTML='<div style="padding:16px;color:var(--mu)">Harita yüklenemedi. Enlem ve boylamı elle girebilirsiniz.</div>'}
-$("konumAl").onclick=function(){if(!navigator.geolocation){mesaj("Bu cihaz konum özelliğini desteklemiyor.",true);return}mesaj("Konum alınıyor…");navigator.geolocation.getCurrentPosition(function(p){koordinatYaz(p.coords.latitude,p.coords.longitude);mesaj("Konum alındı. Haritaya dokunarak düzeltebilirsiniz.")},function(e){mesaj("Konum alınamadı: "+(e.message||"izin verilmedi"),true)},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
-$("haritaSifirla").onclick=function(){if(stMarker&&stMap){stMap.removeLayer(stMarker);stMarker=null}$("enlem").value="";$("boylam").value="";if(stMap)stMap.setView([39,35],6)};
-["enlem","boylam"].forEach(function(id){$(id).addEventListener("change",function(){var a=parseFloat($("enlem").value),b=parseFloat($("boylam").value);if(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180)koordinatYaz(a,b)})});
 Store.ready.then(function(r){
   tum=Store.cached();
   var d=$("durum");
