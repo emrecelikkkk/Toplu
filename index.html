@@ -3,477 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Limnigraf Defteri</title>
-<meta name="theme-color" content="#0a5d91">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12%202C12%202%205%2010.5%205%2015a7%207%200%200014%200c0-4.5-7-13-7-13z' fill='%230a5d91'/%3E%3C/svg%3E">
+<title>İstasyonlar · Hidrometri</title>
+<meta name="theme-color" content="#083d57">
+<script src="config.js"></script>
+<script src="store.js"></script>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---kagit:#eaf3f9;--cizgi:#c5dbe9;--murekkep:#10263a;--soluk:#52687c;--kalem:#0a5d91;--pas:#14a0c8;--yesil:#1f7a4d;--kutu:#ffffff;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--kagit:#0b1823;--cizgi:#25405a;--murekkep:#e6f1f8;--soluk:#97b0c4;--kalem:#7cc4f2;--pas:#35bde0;--yesil:#6fd1a0;--kutu:#122434;color-scheme:dark}}
-:root[data-theme="dark"]{--kagit:#0b1823;--cizgi:#25405a;--murekkep:#e6f1f8;--soluk:#97b0c4;--kalem:#7cc4f2;--pas:#35bde0;--yesil:#6fd1a0;--kutu:#122434;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background-color:var(--kagit);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='%231e88c7' fill-opacity='.09'%3E%3Cpath d='M30 14c0 0-14 17-14 26a14 14 0 0 0 28 0c0-9-14-26-14-26z'/%3E%3Cpath transform='translate(78 70) scale(.7)' d='M30 14c0 0-14 17-14 26a14 14 0 0 0 28 0c0-9-14-26-14-26z'/%3E%3C/g%3E%3C/svg%3E");color:var(--murekkep);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
-.ust{display:flex;gap:12px;align-items:center;margin:4px 0 14px}
-.logo{width:46px;height:46px;color:var(--kalem);flex:none}
-h1{font:700 1.55rem/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:var(--kalem)}
-.selam{color:var(--soluk);margin:2px 0 0;font-size:.95rem}
-section{background:var(--kutu);border:1px solid var(--cizgi);border-left:4px solid var(--pas);border-radius:10px;padding:12px 14px;margin-bottom:14px}
-h2{font:700 1.05rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0 0 8px}
-h2 span{color:var(--pas);margin-right:6px}
-button{font:inherit;min-height:46px;padding:0 14px;border-radius:8px;border:1.5px solid var(--kalem);background:transparent;color:var(--kalem);cursor:pointer}
-button.ana{background:var(--kalem);border-color:var(--kalem);color:var(--kutu);font-weight:600}
-button:disabled{opacity:.4;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--pas);outline-offset:2px}
-.sira{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.muhur{display:inline-block;border:1.5px solid var(--soluk);color:var(--soluk);padding:2px 12px;border-radius:999px;font-weight:700;font-size:.8rem}
-.muhur.acik{border-color:var(--yesil);color:var(--yesil)}
-.not{font-size:.88rem;color:var(--soluk);margin:8px 0 0}
-#seviye{font:700 3rem/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--kalem);margin:6px 0 2px;word-break:break-all}
-#detay{font:.85rem/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;color:var(--soluk)}
-label.c{display:flex;align-items:center;gap:8px;min-height:44px}
-label.c input{width:22px;height:22px}
-.kap{max-height:340px;overflow:auto;border:1px solid var(--cizgi);border-radius:8px;background:var(--kagit);margin-top:8px}
-table{border-collapse:collapse;width:100%;font-size:.9rem}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--cizgi);white-space:nowrap}
-th{position:sticky;top:0;background:var(--kutu)}
-td:nth-child(4){color:var(--kalem);font-weight:600}
-details summary{cursor:pointer;font-weight:700;font-size:1.05rem;min-height:44px;display:flex;align-items:center}
-.alan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
-.alan label{display:flex;flex-direction:column;font-size:.82rem;color:var(--soluk);gap:3px}
-.alan .tam{grid-column:1/-1}
-input[type=text],input[type=number],select{font:inherit;color:var(--murekkep);background:var(--kagit);border:1px solid var(--soluk);border-radius:6px;padding:9px 8px;min-height:44px;width:100%}
-#ham{max-height:180px;overflow:auto;font:.75rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:var(--kagit);border:1px solid var(--cizgi);border-radius:6px;padding:6px;margin-top:8px}
-footer{color:var(--soluk);font-size:.82rem;text-align:center;line-height:1.7;margin-top:8px;padding-top:12px;border-top:1px solid var(--cizgi)}
+:root{--bg:#f4f7f9;--card:#fff;--tx:#12303d;--mu:#5b7482;--ac:#0b7a9e;--ac2:#e3f3f8;--bd:#d5e0e6;--bad:#b03a2e;--ok:#0a7f4f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a20;--card:#16262e;--tx:#e6f1f5;--mu:#8fa8b4;--ac:#4cc3e6;--ac2:#18353f;--bd:#27404b;--bad:#ff8a7a;--ok:#4fd18f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:0 14px 40px}
+h1{font-size:22px;margin:4px 0 4px}
+.lead{margin:0 0 12px;color:var(--mu);font-size:14px}
+.durum{display:inline-block;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);margin-bottom:12px}
+.durum.tamam{color:var(--ok);border-color:var(--ok)}
+.durum.uyari{color:var(--ac);border-color:var(--ac)}
+.durum.hata{color:var(--bad);border-color:var(--bad)}
+.kart{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.kart h2{font-size:13px;margin:0 0 10px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.alan{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.alan label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mu);gap:4px}
+input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:10px;min-height:44px;width:100%}
+input:disabled{opacity:.6}
+input:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--ac);background:transparent;color:var(--ac);cursor:pointer}
+button.ana{background:var(--ac);color:#fff;font-weight:600}
+button.tehlike{border-color:var(--bad);color:var(--bad)}
+button[hidden]{display:none}
+.mesaj{min-height:20px;font-size:13.5px;color:var(--mu);margin-top:10px}
+.mesaj.hata{color:var(--bad)}
+.ara{margin-bottom:10px}
+.sayi{font-size:13px;color:var(--mu);margin:4px 2px 6px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.satir{width:100%;text-align:left;min-height:0;padding:12px;display:grid;gap:2px;border-color:var(--bd);color:var(--tx);background:var(--card)}
+.satir.on{border-color:var(--ac);background:var(--ac2)}
+.satir b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.satir .ad{font-size:15px}
+.satir small{color:var(--mu);font-size:12.5px}
+.bos{color:var(--mu);font-size:14px;padding:12px 2px}
+@media (max-width:480px){.alan{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <style>.sekme{display:flex;gap:6px;background:#083d57;padding:10px;margin:0 0 14px;border-radius:0 0 14px 14px}.sekme a{flex:1;text-align:center;color:#cfe6ef;text-decoration:none;padding:9px 4px;border-radius:9px;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}.sekme a.on{background:#fff;color:#083d57}.sekme a:focus-visible{outline:3px solid #4cc3e6}</style>
-<nav class="sekme" aria-label="Sayfalar"><a href="index.html">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="limnigraf.html" class="on">Limnigraf</a></nav>
+<nav class="sekme" aria-label="Sayfalar"><a href="index.html" class="on">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="limnigraf.html">Limnigraf</a></nav>
 <main>
-  <div class="ust">
-    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 5 10.5 5 15a7 7 0 0014 0c0-4.5-7-13-7-13z" fill="currentColor"/><path d="M8.6 15.4a3.4 3.4 0 003.4 3.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg>
-    <div><h1 id="baslik">Limnigraf Defteri</h1><p class="selam" id="selam"></p></div>
-  </div>
+<h1>İstasyonlar</h1>
+<p class="lead">Ölçüm yaptığınız istasyonların adlarını burada kaydedin. Kaydettiğiniz istasyonlar Debi ölçümü sayfasında seçilebilir.</p>
+<span id="durum" class="durum">Yükleniyor…</span>
 
-  <section id="uyari" style="display:none;border-left-color:#c0392b">
-    <strong>Bu sayfa bir önizleme içinde açık.</strong>
-    <p class="not">Burada USB ve seri port izni verilmez, bağlantı kurulamaz. Sayfayı kendi github.io adresinden aç.</p>
-  </section>
+<section class="kart">
+<h2 id="baslik">Yeni istasyon</h2>
+<div class="alan">
+<label>İstasyon kodu *<input id="kod" autocomplete="off"></label>
+<label>İstasyon adı<input id="ad" autocomplete="off"></label>
+<label>Havza<input id="hav" autocomplete="off"></label>
+<label>Akarsu<input id="ark" autocomplete="off"></label>
+<label>Muline tipi<input id="mt" autocomplete="off"></label>
+<label>Muline no<input id="mno" autocomplete="off"></label>
+</div>
+<div class="dugmeler">
+<button class="ana" id="kaydet">Kaydet</button>
+<button id="temizle">Yeni</button>
+<button class="tehlike" id="sil" hidden>Sil</button>
+</div>
+<div class="mesaj" id="mesaj" role="status"></div>
+</section>
 
-  <section>
-    <h2><span>1.</span>Kabloyu bağla</h2>
-    <div class="sira">
-      <button id="bUsb" class="ana">USB ile bağlan (FTDI)</button>
-      <button id="bCom">COM / seri port</button>
-      <button id="bKes" disabled>Kes</button>
-      <span id="muhur" class="muhur">Bağlı değil</span>
-    </div>
-    <p class="not" id="durum">Kabloyu taktıysan ve cihaz açıksa bağlanabiliriz. Telefonda “USB ile bağlan”, laptopta “COM / seri port” işini görür.</p>
-  </section>
-
-  <section>
-    <h2><span>2.</span>Cihazdaki geçmiş verileri çek</h2>
-    <div class="sira">
-      <button id="bGec" class="ana" disabled>Tüm geçmiş verileri çek</button>
-    </div>
-    <label class="c"><input id="gOto" type="checkbox" checked> Bitince Excel ve TXT’yi otomatik indir</label>
-    <progress id="gIlerle" max="100" value="0" style="width:100%;display:none"></progress>
-    <p class="not" id="gdurum" style="white-space:pre-wrap">Cihazın hafızasındaki tüm kayıtları Akım programının “Veri Aktar” sırasıyla çeker, sonra TXT ve Excel olarak kaydeder. Kayıt miktarına göre bir iki dakika sürebilir. Telefon ekranı açık kalır. Çekerken kabloyu çıkarma.</p>
-    <div class="sira"><button id="gX" class="ana" disabled>Excel indir</button><button id="gT" disabled>TXT indir</button><button id="gB" disabled>Ham veri (.bin)</button></div>
-    <div id="gOnizle" class="kap" style="padding:6px;font:.8rem/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre"></div>
-    <details>
-      <summary>Gerekirse zaman düzeltme</summary>
-      <div class="alan"><label class="tam">İlk kayıt zamanı<input id="gT0" type="datetime-local"></label></div>
-      <div class="sira"><button id="gYeni" disabled>Yeniden çözümle</button><button id="gUydur" disabled>Son kayıt saatine uydur</button></div>
-      <label class="c"><input id="gRing" type="checkbox"> Hafıza başa sarmış (256 blok oku)</label>
-    </details>
-  </section>
-
-  <section>
-    <h2><span>3.</span>Anlık okuma</h2>
-    <div class="sira">
-      <button id="bOku" class="ana" disabled>Oku</button>
-      <label class="c"><input id="yaz" type="checkbox" checked> Deftere yaz</label>
-      <label class="c"><input id="oto" type="checkbox"> Kendiliğinden oku</label>
-    </div>
-    <div id="seviye">—</div>
-    <div id="detay">Henüz okuma yok.</div>
-  </section>
-
-  <section>
-    <h2><span>4.</span>Anlık okuma defteri <small id="sayac" style="font-weight:400;color:var(--soluk)"></small></h2>
-    <div class="sira">
-      <button id="bXlsx" class="ana">Excel (.xlsx) indir</button>
-      <button id="bTxt">TXT indir</button>
-      <button id="bSil">Defteri temizle</button>
-    </div>
-    <div class="kap" id="kap"><table><thead><tr><th>No</th><th>Tarih</th><th>Saat</th><th>Veri</th></tr></thead><tbody id="tb"></tbody></table></div>
-    <p class="not">Kayıtlar yalnızca bu telefonda saklanır, hiçbir yere gönderilmez. Excel ve TXT dosyaları Akım programının kayıt satırıyla aynı biçimdedir. Tarih ve saat varsayılan olarak cihazın saatinden alınır.</p>
-  </section>
-
-  <section>
-    <details id="ayarlar">
-      <summary>Ayarlar</summary>
-      <div class="alan">
-        <label>Adın<input id="aAd" type="text" placeholder="Selamlamada görünür"></label>
-        <label>Defter başlığı<input id="aBaslik" type="text"></label>
-        <label class="tam">İstasyon adı<input id="aIst" type="text" placeholder="Excel dosya adına da girer"></label>
-        <label>Birim<input id="aBirim" type="text" placeholder="m, cm, mm"></label>
-        <label>Saat kaynağı<select id="aSaat"><option value="cihaz">Cihazın saati</option><option value="telefon">Telefonun saati</option></select></label>
-        <label>Kendiliğinden okuma (sn)<input id="aAralik" type="number" min="2" max="3600"></label>
-        <label>Baud<select id="aBaud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label>
-      </div>
-      <div class="sira"><button id="aKaydet" class="ana">Kaydet</button><button id="aSifirla">Varsayılana dön</button></div>
-      <p class="not">Veri, Akım programının kayıt dosyasıyla aynı biçimde yazılır: cihazdan gelen sayı 100’e bölünür (68 → 0.68), iki ondalıkla. Bu bir ayar değil, programın kendi kuralıdır. Birim yalnızca ekrandaki ve Excel başlığındaki bir etikettir.</p>
-    </details>
-  </section>
-
-  <section>
-    <details>
-      <summary>Ham kayıt (sorun olursa)</summary>
-      <div class="sira"><button id="bKop">Kopyala</button></div>
-      <div id="ham"></div>
-    </details>
-  </section>
-
-  <footer id="alt">Geliştirici: <strong>Emre Çelik</strong><br>© 2026 Emre Çelik · Tüm hakları saklıdır.<br>Sürüm 1.1 · Sahada kullanılmak üzere.</footer>
+<section class="kart">
+<h2>Kayıtlı istasyonlar</h2>
+<div class="ara"><input id="ara" type="search" placeholder="Kod, ad, havza ara"></div>
+<div class="sayi" id="sayi"></div>
+<ul id="liste"></ul>
+</section>
 </main>
-
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var DEF={ad:"",baslik:"Limnigraf Defteri",ist:"",birim:"",saat:"cihaz",aralik:10,baud:19200};
-var S=Object.assign({},DEF), satir=[];
-function yukle(k,v){try{var x=localStorage.getItem(k);return x?JSON.parse(x):v}catch(e){return v}}
-function sakla(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-S=Object.assign(S,yukle("limdefter.ayar",{})); satir=yukle("limdefter.satir",[]);
-function depola(){sakla("limdefter.satir",satir)}
-
-var W=null,kapat=null,keep=false,rxq=[],rd=null,usb=null,pkt=64,mesgul=false,otoT=null,hamLog=[];
-function pad(n,l){return String(n).padStart(l||2,"0")}
-function tarih(d){return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()}
-function saat(d){return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())}
-function dk(d){return pad(d.getHours())+":"+pad(d.getMinutes())}
-function hex(a){return Array.prototype.map.call(a,function(b){return b.toString(16).padStart(2,"0").toUpperCase()}).join(" ")}
-function gost(v){return Number(v).toFixed(2)+(S.birim?" "+S.birim:"")}
-function log(t,a){var s=saat(new Date())+" "+t+" ("+a.length+") "+hex(a);hamLog.push(s);if(hamLog.length>200)hamLog.shift();$("ham").textContent=hamLog.join("\n")}
-function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-
-function ha(e){return /permissions policy/i.test(e&&e.message||"")?"Bu adreste izin verilmiyor. Sayfayı kendi github.io adresinden aç.":(e&&e.message||String(e))}
-try{if(window.top!==window.self||/claude\.ai|claudeusercontent/.test(location.hostname))document.getElementById("uyari").style.display="block"}catch(e){document.getElementById("uyari").style.display="block"}
-function baslikKur(){
-  var h=new Date().getHours(), s=h<6?"İyi geceler":h<12?"Günaydın":h<18?"İyi günler":"İyi akşamlar";
-  $("baslik").textContent=S.baslik||DEF.baslik; document.title=S.baslik||DEF.baslik;
-  $("selam").textContent=s+(S.ad?", "+S.ad:"")+(S.ist?" · "+S.ist:"");
+var ALANLAR=["ad","hav","ark","mt","mno"];
+var tum={},duz=null;
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function mesaj(t,hata){$("mesaj").textContent=t;$("mesaj").className="mesaj"+(hata?" hata":"")}
+function liste(){
+  var q=$("ara").value.trim().toLowerCase();
+  var anahtarlar=Object.keys(tum).sort(function(a,b){return a.localeCompare(b,"tr")});
+  var g=anahtarlar.filter(function(k){var s=tum[k]||{};return !q||[k,s.ad,s.hav,s.ark,s.mt,s.mno].join(" ").toLowerCase().indexOf(q)>=0});
+  $("sayi").textContent=anahtarlar.length?anahtarlar.length+" istasyon":"";
+  $("liste").innerHTML=g.length?g.map(function(k){
+    var s=tum[k]||{},n=(s.ol||[]).length,yer=[s.hav,s.ark,[s.mt,s.mno].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
+    return '<li><button class="satir'+(duz===k?' on':'')+'" data-k="'+esc(k)+'"><b>'+esc(k)+'</b><span class="ad">'+esc(s.ad||"Ad girilmemiş")+'</span><small>'+esc(yer||"Konum bilgisi yok")+' · '+n+' ölçüm</small></button></li>';
+  }).join(""):'<li class="bos">'+(anahtarlar.length?"Aramayla eşleşen istasyon yok.":"Henüz istasyon yok. Yukarıdan ilk istasyonu ekleyin.")+'</li>';
 }
-function durum(t,acik){$("durum").textContent=t;var m=$("muhur");m.textContent=acik?"Bağlı":"Bağlı değil";m.className="muhur"+(acik?" acik":"")}
-function ui(on){$("bUsb").disabled=on;$("bCom").disabled=on;$("bKes").disabled=!on;$("bOku").disabled=!on;$("bGec").disabled=!on}
-
-/* ---- bağlantı: COM (Web Serial) ---- */
-async function bagCom(){
-  if(!navigator.serial){durum("Bu tarayıcı seri portu desteklemiyor. Telefonda “USB ile bağlan” düğmesini dene.",false);return}
-  try{
-    var p=await navigator.serial.requestPort();
-    await p.open({baudRate:S.baud,dataBits:8,parity:"none",stopBits:1,flowControl:"none"});
-    try{await p.setSignals({dataTerminalReady:true,requestToSend:true})}catch(e){}
-    var wr=p.writable.getWriter(); W=function(b){return wr.write(b)};
-    keep=true;
-    (async function(){while(p.readable&&keep){rd=p.readable.getReader();try{for(;;){var x=await rd.read();if(x.done)break;for(var i=0;i<x.value.length;i++)rxq.push(x.value[i])}}catch(e){}finally{try{rd.releaseLock()}catch(e){}}}})();
-    kapat=async function(){keep=false;try{await rd.cancel()}catch(e){}try{wr.releaseLock()}catch(e){}try{await p.close()}catch(e){}};
-    ui(true);durum("COM bağlandı, "+S.baud+" baud. Şimdi okuyabilirsin.",true);
-  }catch(e){durum(e&&e.name==="NotFoundError"?"Port seçilmedi.":"Bağlanılamadı: "+ha(e),false)}
+function duzenle(k){
+  duz=k;var s=tum[k]||{};
+  $("kod").value=k;$("kod").disabled=true;
+  ALANLAR.forEach(function(f){$(f).value=s[f]||""});
+  $("baslik").textContent="İstasyonu düzenle";$("sil").hidden=false;
+  mesaj("");liste();$("ad").focus();
 }
-
-/* ---- bağlantı: WebUSB + FTDI ---- */
-async function ctl(req,val,idx){
-  var r=await usb.controlTransferOut({requestType:"vendor",recipient:"device",request:req,value:val,index:idx});
-  if(r.status!=="ok")throw new Error("USB komutu olmadı (istek "+req+")");
+function yeni(){
+  duz=null;$("kod").disabled=false;
+  ["kod"].concat(ALANLAR).forEach(function(f){$(f).value=""});
+  $("baslik").textContent="Yeni istasyon";$("sil").hidden=true;liste();
 }
-function ftdiBaud(b){var f=[0,3,2,4,1,5,6,7],d=Math.round(24000000/b),c=f[d&7];return[((d>>3)&0x3FFF)|((c&3)<<14),(c>>2)&1]}
-async function bagUsb(){
-  if(!navigator.usb){durum("Bu tarayıcı WebUSB desteklemiyor.",false);return}
-  try{
-    var d=await navigator.usb.requestDevice({filters:[{vendorId:0x0403}]});
-    await d.open(); if(d.configuration===null)await d.selectConfiguration(1);
-    await d.claimInterface(0); usb=d;
-    var ei=1,eo=2;
-    try{d.configuration.interfaces[0].alternates[0].endpoints.forEach(function(e){if(e.direction==="in"){ei=e.endpointNumber;pkt=e.packetSize}else eo=e.endpointNumber})}catch(e){}
-    var bv=ftdiBaud(S.baud);
-    await ctl(0,0,1); await ctl(3,bv[0],bv[1]); await ctl(4,8,1); await ctl(2,0,1); await ctl(1,0x0303,1);
-    W=function(b){return usb.transferOut(eo,b).then(function(r){if(r.status!=="ok")throw new Error("yazma hatası: "+r.status)})};
-    keep=true;
-    (async function(){while(usb&&keep){try{
-      var r=await usb.transferIn(ei,pkt*8);
-      if(r.status==="ok"&&r.data&&r.data.byteLength>2){var u=new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength);
-        for(var o=0;o<u.length;o+=pkt){var e=Math.min(o+pkt,u.length);for(var i=o+2;i<e;i++)rxq.push(u[i])}}
-      else if(r.status==="stall")await usb.clearHalt("in",ei);
-    }catch(e){break}}})();
-    kapat=async function(){keep=false;try{await usb.releaseInterface(0)}catch(e){}try{await usb.close()}catch(e){}usb=null};
-    ui(true);durum("USB bağlandı (FTDI), "+S.baud+" baud. Şimdi okuyabilirsin.",true);
-  }catch(e){
-    try{if(usb)await usb.close()}catch(x){}usb=null;
-    var ms=String(e&&e.message||e),m=e&&e.name==="NotFoundError"?"Aygıt seçilmedi.":"USB bağlanılamadı ("+(e&&e.name||"hata")+"): "+ms;
-    if(/permissions policy/i.test(ms))m+="\nSayfa claude.ai içinde açık görünüyor. github.io adresinden aç.";
-    else if(e&&(e.name==="NetworkError"||/claim|denied|busy/i.test(ms)))m+="\nKablo başka bir uygulamada açık olabilir. Kabloyu çıkarıp tak, diğer USB uygulamalarını kapat.";
-    hamLog.push(saat(new Date())+" USB hata: "+m.replace(/\n/g," | "));$("ham").textContent=hamLog.join("\n");
-    durum(m,false);
-  }
-}
-async function kes(){
-  oto(false); $("oto").checked=false;
-  try{if(kapat)await kapat()}catch(e){}
-  W=null;kapat=null;ui(false);durum("Bağlantı kesildi.",false);
-}
-
-/* ---- okuma (Akım programının Limnigraf Oku sırası) ---- */
-async function oku(n,ms){
-  var t=Date.now();
-  while(rxq.length<n){if(Date.now()-t>ms)throw new Error("Cihazdan cevap gelmedi ("+rxq.length+"/"+n+" bayt)");await sleep(8)}
-  var o=rxq.splice(0,n);log("RX",o);return o;
-}
-async function yaz(a){await W(new Uint8Array(a));log("TX",a)}
-async function okuBir(){
-  if(!W||mesgul)return; mesgul=true;
-  try{
-    await sleep(30);rxq.length=0;
-    await yaz([0x30]); await oku(2,1000);
-    await yaz([0x54,0x00]); var h=await oku(5,1000);
-    var len=h[3]+h[4]*256; if(len>4096)throw new Error("Beklenmeyen veri uzunluğu: "+len);
-    var d=await oku(len,3000);
-    await yaz([0x43,0x41]);
-    isle(d);
-  }catch(e){$("detay").textContent="Okunamadı: "+e.message}
-  finally{mesgul=false}
-}
-function bcd(b){return(b>>4)*10+(b&15)}
-function isle(d){
-  var g=function(i){return i<d.length?d[i]:0}, w=function(i){return g(i)+g(i+1)*256};
-  var D=function(y,mo,da,h,mi){return pad(bcd(g(da)))+"."+pad(bcd(g(mo)))+"."+(2000+bcd(g(y)))+" "+pad(bcd(g(h)))+":"+pad(bcd(g(mi)))};
-  var ham=w(132), sev=Number((ham/100).toFixed(2));
-  var gy=2000+bcd(g(156)),gm=bcd(g(157)),gd=bcd(g(158)),gh=bcd(g(160)),gi=bcd(g(161));
-  var gecerli=gm>=1&&gm<=12&&gd>=1&&gd<=31&&gh<24&&gi<60;
-  var z=(S.saat==="cihaz"&&gecerli)?new Date(gy,gm-1,gd,gh,gi):new Date();
-  var cih=D(156,157,158,160,161), seri=w(163);
-  $("seviye").textContent=gost(sev);
-  $("detay").textContent="Ham değer: "+ham+"   Seri no: "+seri+"\nCihaz saati: "+cih+"\nSon kayıt: "+D(142,143,144,146,147)+
-    "\nMaks: "+w(138)+"  Min: "+w(134)+"\nİstasyon: "+w(13)+"  Bölge: "+g(11)+"  Havza: "+g(12)+"\nPil ham bayt: "+g(152)+"\nOkuma: "+saat(new Date());
-  if($("yaz").checked){
-    if(satir.length>=20000)satir.shift();
-    satir.push({t:z.getTime(),sev:sev});depola();ciz();
-  }
-}
-function oto(on){
-  if(otoT){clearInterval(otoT);otoT=null}
-  if(on){okuBir();otoT=setInterval(okuBir,Math.max(2,S.aralik)*1000)}
-}
-
-/* ---- defter ---- */
-function ciz(){
-  var tb=$("tb"),v=satir.slice(-200),bas=satir.length-v.length;tb.innerHTML="";
-  v.forEach(function(w,j){
-    var i=bas+j,d=new Date(w.t),tr=document.createElement("tr"),c=[i+1,tarih(d),dk(d),gost(w.sev)];
-    c.forEach(function(x){var td=document.createElement("td");td.textContent=x;tr.appendChild(td)});tb.appendChild(tr);
+function kaydet(){
+  var kod=$("kod").value.trim();
+  if(!kod){mesaj("İstasyon kodu gerekli.",true);$("kod").focus();return}
+  if(!duz&&tum[kod]){mesaj("Bu kodda bir istasyon zaten var. Listeden seçip düzenleyin.",true);return}
+  var o=tum[kod]||{ol:[]};
+  o.kod=kod;ALANLAR.forEach(function(f){o[f]=$(f).value.trim()});
+  tum[kod]=o;
+  mesaj("Kaydediliyor…");
+  Store.put(kod,o).then(function(){mesaj(kod+" kaydedildi.");yeni()},function(e){
+    mesaj("Sunucuya kaydedilemedi: "+((e&&e.message)||e)+". Bağlantıyı kontrol edip tekrar deneyin.",true);
   });
-  $("sayac").textContent="· "+satir.length+" kayıt";
-  var k=$("kap");k.scrollTop=k.scrollHeight;
 }
-function dosyaAdi(uz,ek){var d=new Date();return "limnigraf"+(ek?"-"+ek:"")+(S.ist?"-"+S.ist.replace(/[^\wığüşöçİĞÜŞÖÇ-]+/g,"_"):"")+"-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+"."+uz}
-function indir(blob,ad){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=ad;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
-function basliklar(){return["No","Tarih","Saat","Veri"+(S.birim?" ("+S.birim+")":"")]}
-function txt(){
-  var L=satir.map(function(w){var d=new Date(w.t);return tarih(d)+"  "+dk(d)+"      "+Number(w.sev).toFixed(2)});
-  indir(new Blob([L.join("\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"}),dosyaAdi("txt"));
+function sil(){
+  if(!duz)return;
+  var k=duz,n=(tum[k]&&tum[k].ol||[]).length;
+  if(!confirm(k+" istasyonu silinsin mi?"+(n?" Bu istasyonun "+n+" ölçümü de silinir.":"")))return;
+  delete tum[k];yeni();mesaj("Siliniyor…");
+  Store.remove(k).then(function(){mesaj(k+" silindi.")},function(e){mesaj("Silinemedi: "+((e&&e.message)||e),true)});
 }
-/* minimal .xlsx: ZIP (sıkıştırmasız) + SpreadsheetML */
-function crc32(u){var t=crc32.t;if(!t){t=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}var c2=0xFFFFFFFF;for(var i=0;i<u.length;i++)c2=t[(c2^u[i])&255]^(c2>>>8);return(c2^0xFFFFFFFF)>>>0}
-function zip(files){
-  var en=new TextEncoder(),P=[],C=[],off=0;
-  files.forEach(function(f){
-    var nb=en.encode(f[0]),d=en.encode(f[1]),cr=crc32(d),h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
-    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,cr,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);
-    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,cr,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
-    P.push(new Uint8Array(h.buffer),nb,d);C.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+d.length;
-  });
-  var cl=0;C.forEach(function(p){cl+=p.length});
-  var e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
-  return new Blob(P.concat(C,[new Uint8Array(e.buffer)]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-}
-function xe(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-function xlsx(list,utc,ek){list=list||satir;var Tf=utc?tarihU:tarih,Df=utc?dkU:dk;
-  var X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org/',L="ABCDEFGH";
-  var T=function(r,c,v,s){return'<c r="'+L[c]+r+'" t="inlineStr"'+(s?' s="1"':'')+'><is><t>'+xe(v)+'</t></is></c>'};
-  var N=function(r,c,v,st){return'<c r="'+L[c]+r+'"'+(st?' s="'+st+'"':'')+'><v>'+v+'</v></c>'};
-  var sh=X+'<worksheet xmlns="'+NS+'spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="4" width="14" customWidth="1"/></cols><sheetData><row r="1">'+basliklar().map(function(h,i){return T(1,i,h,1)}).join("")+'</row>';
-  list.forEach(function(w,i){var r=i+2,d=new Date(w.t);sh+='<row r="'+r+'">'+N(r,0,i+1)+T(r,1,Tf(d))+T(r,2,Df(d))+N(r,3,w.sev,2)+'</row>'});
-  sh+='</sheetData></worksheet>';
-  var files=[
-    ["[Content_Types].xml",X+'<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
-    ["_rels/.rels",X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-    ["xl/workbook.xml",X+'<workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+NS+'officeDocument/2006/relationships"><sheets><sheet name="Okumalar" sheetId="1" r:id="rId1"/></sheets></workbook>'],
-    ["xl/_rels/workbook.xml.rels",X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+NS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+NS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
-    ["xl/styles.xml",X+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
-    ["xl/worksheets/sheet1.xml",sh]
-  ];
-  indir(zip(files),dosyaAdi("xlsx",ek));
-}
-
-/* ---- cihaz hafızası (Akım "Veri Aktar" sırası) ---- */
-var G=null;
-function tarihU(d){return pad(d.getUTCDate())+"/"+pad(d.getUTCMonth()+1)+"/"+d.getUTCFullYear()}
-function dkU(d){return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())}
-function utcStr(ms){var d=new Date(ms);return tarihU(d)+"  "+dkU(d)}
-function yerel(ms){var d=new Date(ms);return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())+"T"+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())}
-function cozum(t0){
-  var img=G.img,L=G.L,dt=G.dt*60000,rec=[],sum={},p=0,t=t0;
-  while(p+2<=L){
-    rec.push({t:t,sev:(img[p]*256+img[p+1])/100});p+=2;
-    var d=new Date(t);
-    if(d.getUTCHours()===0&&d.getUTCMinutes()===0&&p<L){
-      if(p+8<=L){
-        var h1=bcd(img[p+2]),m1=bcd(img[p+3]),h2=bcd(img[p+6]),m2=bcd(img[p+7]);
-        sum[rec.length-1]={gun:t-dt,mx:(img[p]*256+img[p+1])/100,mxs:h1<24?h1:23,mxd:m1<60?m1:59,mn:(img[p+4]*256+img[p+5])/100,mns:h2<24?h2:23,mnd:m2<60?m2:59};
-        p+=8;
-      }else p=L;
-    }
-    t+=dt;
-  }
-  return{rec:rec,sum:sum};
-}
-function oner(){
-  var dt=G.dt*60000,N=Math.max(1,Math.floor(G.L/2));
-  for(var k=0;k<15;k++){var n=cozum(G.tl-(N-1)*dt).rec.length;if(n===N)break;N=Math.max(1,n)}
-  return G.tl-(N-1)*dt;
-}
-function goster(t0){
-  var r=cozum(t0),n=r.rec.length;G.r=r;G.t0=t0;
-  var son=n?r.rec[n-1].t:0,ok=n>0&&Math.abs(son-G.tl)<=G.dt*60000;
-  $("gdurum").textContent="Hafızada "+G.L+" bayt, "+n+" kayıt. Kayıt aralığı "+G.dt+" dk.\n"+(n?"İlk: "+utcStr(r.rec[0].t)+"   Son: "+utcStr(son)+"\n":"")+
-    "Cihazın son kayıt saati: "+utcStr(G.tl)+(ok?"  (uyumlu)":"  (UYUMSUZ: ilk kayıt zamanını kontrol et)");
-  $("gT0").value=yerel(t0);
-  var P=[],f=function(w){P.push(tarihU(new Date(w.t))+"  "+dkU(new Date(w.t))+"   "+w.sev.toFixed(2))};
-  r.rec.slice(0,5).forEach(f);if(n>10)P.push("…");r.rec.slice(Math.max(5,n-5)).forEach(f);
-  $("gOnizle").textContent=P.join("\n");
-  $("gYeni").disabled=false;$("gUydur").disabled=false;$("gX").disabled=!n;$("gT").disabled=!n;$("gB").disabled=false;
-  return ok;
-}
-function ekAd(){var s=G&&G.setup,g=function(i){return s&&i<s.length?s[i]:0};return S.ist?"hafiza":"hafiza-"+g(11)+"-"+g(12)+"-"+(g(13)+g(14)*256)}
-var kilit=null;
-async function ekranTut(){try{if(navigator.wakeLock)kilit=await navigator.wakeLock.request("screen")}catch(e){}}
-function ekranBirak(){try{if(kilit){kilit.release();kilit=null}}catch(e){}}
-async function gecmisCek(){
-  if(!W||mesgul)return;mesgul=true;oto(false);$("oto").checked=false;
-  var st=function(t){$("gdurum").textContent=t},pr=$("gIlerle");
-  $("bGec").disabled=true;pr.style.display="block";pr.value=0;
-  await ekranTut();
-  var kismi="";
-  try{
-    await sleep(30);rxq.length=0;
-    st("Cihazla konuşuluyor…");
-    await yaz([0x30]);await oku(2,1500);
-    await yaz([0x44,0x00]);var h=await oku(7,1500);
-    var sl=h[5]+h[6]*256;if(sl<166||sl>4096)throw new Error("Beklenmeyen kurulum uzunluğu: "+sl);
-    var setup=await oku(sl,4000);
-    var g=function(i){return i<setup.length?setup[i]:0};
-    var hb=((g(150)&15)>>1)*32+Math.floor((g(148)+g(149)*256)/1024);
-    var maxB=$("gRing").checked?256:Math.min(256,hb+1);
-    var img=new Uint8Array(256*1024),L=0;
-    try{
-      for(var n=0;n<maxB;n++){
-        st("Blok "+(n+1)+" / "+maxB+" okunuyor…");pr.value=Math.round(100*n/maxB);
-        await yaz([0x43,0x41]);
-        var r=await oku(3,5000),len=r[1]+r[2]*256;
-        if(len===0){await yaz([0x43,0x41]);break}
-        if(len>1024)throw new Error("Beklenmeyen blok uzunluğu: "+len);
-        img.set(await oku(len,8000),n*1024);L=n*1024+len;
-      }
-    }catch(e2){
-      if(L===0)throw e2;
-      kismi="Aktarım yarıda kesildi ("+e2.message+"). Okunan kısım kaydedildi.";
-    }
-    pr.value=100;
-    if(L===0){st("Cihazın hafızasında kayıtlı veri görünmüyor.");return}
-    var dt=g(17)*g(18);if(!dt)throw new Error("Kayıt aralığı sıfır görünüyor.");
-    var tl=Date.UTC(2000+bcd(g(142)),bcd(g(143))-1,bcd(g(144)),bcd(g(146)),bcd(g(147)));
-    var ts_=Date.UTC(2000+bcd(g(4)),bcd(g(5))-1,bcd(g(6)),bcd(g(8)),bcd(g(9)));
-    G={setup:setup,img:img,L:L,dt:dt,tl:tl,tsetup:ts_};
-    var t0=ts_+((g(2)+g(3)*256)+dt)*60000;
-    if(!isFinite(t0))t0=tl-(Math.floor(L/2)-1)*dt*60000;
-    var ok=goster(t0),ek="";
-    if(!ok&&!kismi){goster(oner());ek="\nİlk kayıt zamanı, cihazın son kayıt saatine göre otomatik düzeltildi."}
-    if(kismi)$("gdurum").textContent=$("gdurum").textContent.replace(/\(UYUMSUZ[^)]*\)/,"(veri yarım olduğu için son saat uyuşmaz)");
-    $("gdurum").textContent+=ek+(kismi?"\n"+kismi:"");
-    if(G.r.rec.length&&$("gOto").checked){
-      gecmisTxt();await sleep(900);xlsx(G.r.rec,true,ekAd());
-      $("gdurum").textContent+="\nTXT ve Excel indirildi. Tarayıcı birden fazla dosya için izin sorarsa “İzin ver” de.";
-    }
-  }catch(e){st("Çekilemedi: "+e.message)}
-  finally{mesgul=false;ekranBirak();$("bGec").disabled=!W;setTimeout(function(){pr.style.display="none"},1500)}
-}
-function gecmisTxt(){
-  var s=G.setup,g=function(i){return i<s.length?s[i]:0},r=G.r,L=[],dk0=G.dt*60000;
-  var yz=function(ms){return isFinite(ms)?utcStr(ms):""};
-  L.push("Bölge...................  "+g(11));
-  L.push("Havza...................  "+g(12));
-  L.push("Istasyon................  "+(g(13)+g(14)*256));
-  L.push("Kurulum Tarihi ve Saati.  "+yz(G.tsetup));
-  L.push("Ilk Kayit Tarihi\\Saati..  "+(r.rec.length?yz(r.rec[0].t):""));
-  L.push("Son Kayit Tarihi\\Saati..  "+yz(G.tl));
-  L.push("Okuma Sayisi............  "+g(17));
-  L.push("Okuma Araligi (Dakika)...  "+g(18));
-  L.push("Kayit Araligi (Dakika)...  "+G.dt);
-  L.push("                                   ");
-  L.push("  TARIH     SAAT     SEV");
-  r.rec.forEach(function(w,i){
-    L.push(tarihU(new Date(w.t))+"  "+dkU(new Date(w.t))+"      "+w.sev.toFixed(2));
-    var m=r.sum[i];
-    if(m){
-      L.push("         ");
-      L.push("Max "+tarihU(new Date(m.gun))+" "+pad(m.mxs)+":"+pad(m.mxd)+"  "+m.mx.toFixed(2));
-      L.push("Min "+tarihU(new Date(m.gun))+" "+pad(m.mns)+":"+pad(m.mnd)+"  "+m.mn.toFixed(2));
-      L.push("         ");
-    }
-  });
-  indir(new Blob([L.join("\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"}),dosyaAdi("txt",ekAd()));
-}
-$("bGec").addEventListener("click",gecmisCek);
-$("gYeni").addEventListener("click",function(){
-  var v=$("gT0").value.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);
-  if(!v){alert("İlk kayıt zamanını gün ve saat olarak gir.");return}
-  goster(Date.UTC(+v[1],+v[2]-1,+v[3],+v[4],+v[5]));
+$("liste").addEventListener("click",function(e){var b=e.target.closest(".satir");if(b)duzenle(b.getAttribute("data-k"))});
+$("ara").addEventListener("input",liste);
+$("kaydet").onclick=kaydet;
+$("temizle").onclick=function(){yeni();mesaj("")};
+$("sil").onclick=sil;
+$("kod").addEventListener("keydown",function(e){if(e.key==="Enter")kaydet()});
+Store.ready.then(function(r){
+  tum=Store.cached();
+  var d=$("durum");
+  if(r.error){d.textContent="Sunucuya bağlanılamadı";d.className="durum hata";mesaj("Liste yüklenemedi: "+r.error+". Değişiklikler kaydedilmeyebilir.",true)}
+  else if(r.mode==="sunucu"){d.textContent="Paylaşımlı · herkes aynı listeyi görür";d.className="durum tamam"}
+  else{d.textContent="Yalnızca bu tarayıcıda";d.className="durum uyari";mesaj("Paylaşım kapalı: config.js dosyasına Supabase bilgileri girilmemiş. Veriler bu tarayıcıda kalır.")}
+  liste();
 });
-$("gUydur").addEventListener("click",function(){if(G)goster(oner())});
-$("gX").addEventListener("click",function(){if(G&&G.r.rec.length)xlsx(G.r.rec,true,ekAd())});
-$("gT").addEventListener("click",function(){if(G&&G.r.rec.length)gecmisTxt()});
-$("gB").addEventListener("click",function(){if(G)indir(new Blob([G.img.slice(0,G.L)],{type:"application/octet-stream"}),dosyaAdi("bin",ekAd()))});
-
-/* ---- ayarlar ---- */
-function ayarDoldur(){$("aAd").value=S.ad;$("aBaslik").value=S.baslik;$("aIst").value=S.ist;$("aBirim").value=S.birim;$("aSaat").value=S.saat;$("aAralik").value=S.aralik;$("aBaud").value=String(S.baud)}
-function ayarKaydet(){
-  S.ad=$("aAd").value.trim();S.baslik=$("aBaslik").value.trim()||DEF.baslik;S.ist=$("aIst").value.trim();S.birim=$("aBirim").value.trim();
-  S.saat=$("aSaat").value;
-  S.aralik=Math.min(3600,Math.max(2,parseInt($("aAralik").value,10)||10));
-  S.baud=parseInt($("aBaud").value,10)||19200;
-  sakla("limdefter.ayar",S);baslikKur();ciz();ayarDoldur();
-  if(otoT)oto(true);
-  $("ayarlar").open=false;
-}
-
-$("bUsb").addEventListener("click",bagUsb);
-$("bCom").addEventListener("click",bagCom);
-$("bKes").addEventListener("click",kes);
-$("bOku").addEventListener("click",okuBir);
-$("oto").addEventListener("change",function(){oto(this.checked)});
-$("bXlsx").addEventListener("click",function(){if(!satir.length){alert("Defter boş, önce bir okuma yaz.");return}xlsx()});
-$("bTxt").addEventListener("click",function(){if(!satir.length){alert("Defter boş, önce bir okuma yaz.");return}txt()});
-$("bSil").addEventListener("click",function(){if(satir.length&&confirm("Defterdeki "+satir.length+" kayıt silinsin mi? Önce Excel’e indirmek istersen İptal’e bas.")){satir=[];depola();ciz()}});
-$("aKaydet").addEventListener("click",ayarKaydet);
-$("aSifirla").addEventListener("click",function(){S=Object.assign({},DEF);sakla("limdefter.ayar",S);baslikKur();ciz();ayarDoldur()});
-$("bKop").addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText(hamLog.join("\n"))});
-if(!navigator.serial)$("bCom").title="Bu tarayıcıda seri port yok";
-baslikKur();ayarDoldur();ciz();
-try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window.self&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 })();
 </script>
 </body>
