@@ -1,7 +1,7 @@
-/* Paylaşılan istasyon deposu ve giriş.
+/* Paylaşılan veri ve giriş.
    config.js içinde Supabase bilgileri varsa:
      - Giriş ekranı çıkar (e-posta ve parola). Hesapları yalnızca siz Supabase'den açarsınız.
-     - Veriler sunucuda tutulur; yalnızca giriş yapmış kullanıcılar okuyup yazabilir.
+     - İstasyonlar ve ölçüm fotoğrafları/notları sunucuda tutulur; yalnızca giriş yapmış kullanıcılar görür.
    Bilgiler boşsa her şey yalnızca bu tarayıcıda kalır ve giriş istenmez. */
 (function () {
   var C = window.HDO_CONFIG || {};
@@ -9,6 +9,8 @@
   var KEY = C.supabaseKey || "";
   var UZAK = !!(BASE && KEY);
   var TABLO = BASE + "/rest/v1/istasyonlar";
+  var OLCUM = BASE + "/rest/v1/olcum_fotolari";
+  var FOTO = "istasyon-foto";
   var YEREL = "hdo_yerel";
   var OTURUM = "hdo_oturum";
   var onbellek = {};
@@ -30,6 +32,18 @@
   }
   function yerelOku() { try { return JSON.parse(localStorage.getItem(YEREL) || "{}") || {}; } catch (e) { return {}; } }
   function yerelYaz() { try { localStorage.setItem(YEREL, JSON.stringify(onbellek)); } catch (e) {} }
+  function klasor(kod) {
+    var b = new TextEncoder().encode(kod), s = "";
+    for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
+    return s;
+  }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16);
+    });
+  }
+  var BULUT = "Bu özellik için Supabase bağlantısı gerekir.";
 
   /* ---- giriş ---- */
   function tokenKaydet(s) {
@@ -101,7 +115,7 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", kur); else kur();
   }
 
-  /* ---- veri ---- */
+  /* ---- istasyonlar ---- */
   function cek() {
     if (!UZAK) return Promise.resolve(yerelOku());
     return fetch(TABLO + "?select=kod,veri", { headers: baslik() }).then(function (r) {
@@ -166,39 +180,49 @@
       if (!UZAK) return Promise.resolve();
       return fetch(TABLO + "?kod=eq." + encodeURIComponent(kod), { method: "DELETE", headers: baslik() })
         .then(function (r) { if (!r.ok) return hata(r); });
-    }
-  };
+    },
 
-  /* ---- fotoğraflar (özel Storage klasörü, yalnızca giriş yapanlar) ---- */
-  var FOTO = "istasyon-foto";
-  function fotoYol(kod) {
-    var b = new TextEncoder().encode(kod), s = "";
-    for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
-    return s + ".jpg";
-  }
-  var YOK = "Fotoğraf için Supabase bağlantısı gerekir.";
-  Object.assign(window.Store, {
-    fotoYukle: function (kod, blob) {
-      if (!UZAK) return Promise.reject(new Error(YOK));
-      return fetch(BASE + "/storage/v1/object/" + FOTO + "/" + fotoYol(kod), {
-        method: "POST",
-        headers: baslik({ "Content-Type": "image/jpeg", "x-upsert": "true" }),
-        body: blob
+    /* ---- ölçüm fotoğrafları ve notları ---- */
+    yukleyen: function () {
+      var s = oturumOku();
+      if (!s || !s.access_token) return "";
+      try {
+        var p = s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (p.length % 4) p += "=";
+        return JSON.parse(atob(p)).email || "";
+      } catch (e) { return ""; }
+    },
+    olcumKaydet: function (o) {
+      // o: { kod, tarih ("YYYY-MM-DD"), not, blob (isteğe bağlı) }
+      if (!UZAK) return Promise.reject(new Error(BULUT));
+      var id = uuid(), dosya = null, email = window.Store.yukleyen();
+      var ilk = Promise.resolve();
+      if (o.blob) {
+        dosya = klasor(o.kod) + "/" + id + ".jpg";
+        ilk = fetch(BASE + "/storage/v1/object/" + FOTO + "/" + dosya, {
+          method: "POST",
+          headers: baslik({ "Content-Type": "image/jpeg", "x-upsert": "true" }),
+          body: o.blob
+        }).then(function (r) { if (!r.ok) return hata(r); });
+      }
+      return ilk.then(function () {
+        return fetch(OLCUM, {
+          method: "POST",
+          headers: baslik({ Prefer: "return=minimal" }),
+          body: JSON.stringify({ id: id, kod: o.kod, dosya: dosya, olcum_tarihi: o.tarih || null, not_metni: o.not || null, yukleyen: email })
+        });
       }).then(function (r) { if (!r.ok) return hata(r); });
     },
-    fotoGetir: function (kod) {
-      if (!UZAK) return Promise.reject(new Error(YOK));
-      return fetch(BASE + "/storage/v1/object/authenticated/" + FOTO + "/" + fotoYol(kod), { headers: baslik() })
+    olcumListe: function (kod) {
+      if (!UZAK) return Promise.reject(new Error(BULUT));
+      return fetch(OLCUM + "?kod=eq." + encodeURIComponent(kod) + "&select=*&order=yuklenme.desc", { headers: baslik() })
+        .then(function (r) { if (!r.ok) return hata(r); return r.json(); });
+    },
+    dosyaGetir: function (yol) {
+      if (!UZAK) return Promise.reject(new Error(BULUT));
+      return fetch(BASE + "/storage/v1/object/authenticated/" + FOTO + "/" + yol, { headers: baslik() })
         .then(function (r) { if (!r.ok) return hata(r); return r.blob(); })
         .then(function (b) { return URL.createObjectURL(b); });
-    },
-    fotoSil: function (kod) {
-      if (!UZAK) return Promise.resolve();
-      return fetch(BASE + "/storage/v1/object/" + FOTO, {
-        method: "DELETE",
-        headers: baslik(),
-        body: JSON.stringify({ prefixes: [fotoYol(kod)] })
-      }).then(function (r) { if (!r.ok) return hata(r); });
     }
-  });
+  };
 })();

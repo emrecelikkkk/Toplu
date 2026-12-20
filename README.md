@@ -71,4 +71,27 @@ create policy "foto_guncelleme" on storage.objects for update to authenticated u
 create policy "foto_silme" on storage.objects for delete to authenticated using (bucket_id = 'istasyon-foto');
 ```
 
-Fotoğraflar telefonda küçültülerek yüklenir (en çok 1280 px, yaklaşık birkaç yüz KB). Her istasyonun bir fotoğrafı olur; yeni fotoğraf seçilince eskisinin yerine geçer.
+Fotoğraflar telefonda küçültülerek yüklenir (en çok 1280 px, yaklaşık birkaç yüz KB). Fotoğraflar artık Debi ölçümü sayfasında, her ölçüm kaydı için eklenir (bkz. bölüm 5).
+
+## 5. Ölçüm fotoğrafları ve notları (bir kez çalıştırın)
+
+Her fotoğraf ve not kaydı; ölçüm tarihi, yükleyen kişinin e-postası ve yükleme zamanıyla birlikte saklanır. SQL Editor'da şunu çalıştırın:
+
+```sql
+create table if not exists olcum_fotolari (
+  id uuid primary key,
+  kod text not null,
+  dosya text,
+  olcum_tarihi date,
+  not_metni text,
+  yukleyen text not null,
+  yuklenme timestamptz not null default now()
+);
+alter table olcum_fotolari enable row level security;
+
+create policy "olcum_okuma" on olcum_fotolari for select to authenticated using (true);
+create policy "olcum_ekleme" on olcum_fotolari for insert to authenticated
+  with check (yukleyen = auth.jwt() ->> 'email');
+```
+
+Kayıt ekleyen kişi, yalnızca kendi giriş yaptığı e-posta adına kayıt yapabilir. Bölüm 4'teki fotoğraf klasörü SQL'i de bu özellik için gereklidir.
