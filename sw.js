@@ -1,5 +1,5 @@
 /* Çevrimdışı önbellek. Sayfalar ve dosyalar telefonda saklanır; veri istekleri (Supabase) her zaman ağdan geçer. */
-const V = "hidrometri-v6";
+const V = "hidrometri-v7";
 const KABUK = ["./", "index.html", "havza.html", "limnigraf.html", "store.js", "config.js",
                "pwa.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
@@ -22,11 +22,9 @@ self.addEventListener("fetch", function (e) {
     }));
     return;
   }
-  e.respondWith(caches.match(e.request).then(function (m) {
-    var ag = fetch(e.request).then(function (r) {
-      if (r.ok) { var k = r.clone(); caches.open(V).then(function (c) { c.put(e.request, k); }); }
-      return r;
-    }).catch(function () { return m; });
-    return m || ag;
-  }));
+  // Önce ağdan en güncel dosya, ağ yoksa önbellek (eski store.js takılmasın diye)
+  e.respondWith(fetch(e.request).then(function (r) {
+    if (r.ok) { var k = r.clone(); caches.open(V).then(function (c) { c.put(e.request, k); }); }
+    return r;
+  }).catch(function () { return caches.match(e.request); }));
 });
