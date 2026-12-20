@@ -71,16 +71,47 @@
   function girisEkrani() {
     return new Promise(function (coz) {
       function kur() {
+        var stil = document.createElement("style");
+        stil.id = "hdoGirisStil";
+        stil.textContent =
+          "@keyframes hdoWave{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}" +
+          "#hdoOverlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;" +
+          "background:radial-gradient(circle at 20% 20%,rgba(14,165,233,0.22),transparent 45%),radial-gradient(circle at 80% 80%,rgba(6,182,212,0.18),transparent 45%),linear-gradient(145deg,#040d1a 0%,#07192f 50%,#0b2d48 100%)}" +
+          "#hdoOverlay .hdo-wave{position:absolute;bottom:0;left:0;width:200%;height:180px;opacity:0.18;pointer-events:none;animation:hdoWave 14s linear infinite}" +
+          "#hdoGiris{position:relative;z-index:2;width:100%;max-width:390px;padding:34px 26px 26px;border-radius:22px;background:rgba(10,25,47,0.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(56,189,248,0.26);box-shadow:0 24px 60px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.1);color:#f1f5f9;box-sizing:border-box}" +
+          "#hdoGiris *{box-sizing:border-box}" +
+          "#hdoGiris .hdo-logo{width:54px;height:54px;margin:0 auto 14px;border-radius:16px;background:linear-gradient(135deg,#0284c7,#22d3ee);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(14,165,233,0.35)}" +
+          "#hdoGiris h1{margin:0;text-align:center;font-size:21px;font-weight:700;letter-spacing:0.8px;color:#fff}" +
+          "#hdoGiris .hdo-sub{margin:6px 0 22px;text-align:center;font-size:13px;color:#94a3b8}" +
+          "#hdoGiris label{display:block;font-size:12.5px;font-weight:500;color:#cbd5e1;margin-bottom:14px}" +
+          "#hdoGiris input[type=email],#hdoGiris input[type=password]{display:block;width:100%;margin-top:6px;padding:12px 14px;min-height:46px;border-radius:12px;border:1px solid rgba(148,163,184,0.25);background:rgba(15,23,42,0.7);color:#f8fafc;font:inherit;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}" +
+          "#hdoGiris input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,0.2)}" +
+          "#hdoGiris .hdo-btn{width:100%;min-height:48px;margin-top:6px;border:0;border-radius:12px;background:linear-gradient(90deg,#0284c7,#06b6d4);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 8px 20px rgba(6,182,212,0.3);transition:transform .15s,opacity .15s}" +
+          "#hdoGiris .hdo-btn:hover{opacity:0.94;transform:translateY(-1px)}" +
+          "#hdoGiris .hdo-btn:disabled{opacity:0.65;cursor:wait;transform:none}" +
+          "#hdoH{min-height:20px;margin-top:12px;text-align:center;font-size:13px;color:#f87171}" +
+          "#hdoGiris .hdo-foot{margin-top:16px;text-align:center;font-size:11px;color:#64748b;letter-spacing:0.3px}";
+        document.head.appendChild(stil);
+
         var o = document.createElement("div");
-        o.setAttribute("style", "position:fixed;inset:0;z-index:9999;background:#f4f7f9;display:flex;align-items:center;justify-content:center;padding:20px;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#12303d");
+        o.id = "hdoOverlay";
         o.innerHTML =
-          '<form id="hdoGiris" style="width:100%;max-width:360px;background:#fff;border:1px solid #d5e0e6;border-radius:14px;padding:22px">' +
-          '<h1 style="font-size:20px;margin:0 0 4px">Hidrometri Paneli</h1>' +
-          '<p style="margin:0 0 16px;color:#5b7482;font-size:14px">Devam etmek için hesabınızla giriş yapın.</p>' +
-          '<label style="display:block;font-size:13px;color:#5b7482;margin-bottom:10px">E-posta<input id="hdoE" type="email" required autocomplete="username" style="display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #d5e0e6;border-radius:9px;font:inherit;min-height:44px"></label>' +
-          '<label style="display:block;font-size:13px;color:#5b7482;margin-bottom:10px">Parola<input id="hdoP" type="password" required autocomplete="current-password" style="display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #d5e0e6;border-radius:9px;font:inherit;min-height:44px"></label>' +
-          '<button id="hdoB" type="submit" style="width:100%;min-height:46px;border-radius:9px;border:0;background:#0b7a9e;color:#fff;font:inherit;font-weight:600;cursor:pointer">Giriş yap</button>' +
-          '<div id="hdoH" style="min-height:20px;margin-top:10px;font-size:13.5px;color:#b03a2e"></div>' +
+          '<svg class="hdo-wave" viewBox="0 0 1440 180" preserveAspectRatio="none">' +
+            '<path fill="#38bdf8" d="M0,96L60,112C120,128,240,160,360,154.7C480,149,600,107,720,90.7C840,75,960,85,1080,106.7C1200,128,1320,160,1380,176L1440,192L1440,180L0,180Z"></path>' +
+          '</svg>' +
+          '<form id="hdoGiris">' +
+            '<div class="hdo-logo">' +
+              '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>' +
+              '</svg>' +
+            '</div>' +
+            '<h1>HİDROMETRİ PANELİ</h1>' +
+            '<p class="hdo-sub">Devam etmek için hesabınızla giriş yapın.</p>' +
+            '<label>E-posta<input id="hdoE" type="email" placeholder="ekip@hidrometri.com" required autocomplete="username"></label>' +
+            '<label>Parola<input id="hdoP" type="password" placeholder="••••••••" required autocomplete="current-password"></label>' +
+            '<button id="hdoB" class="hdo-btn" type="submit">Giriş Yap</button>' +
+            '<div id="hdoH"></div>' +
+            '<div class="hdo-foot">Hidrometri Telemetri ve Akış İzleme Sistemi • v3.2.0</div>' +
           '</form>';
         document.body.appendChild(o);
         var f = document.getElementById("hdoGiris");
@@ -90,10 +121,10 @@
           b.disabled = true; b.textContent = "Giriş yapılıyor…";
           document.getElementById("hdoH").textContent = "";
           girisYap(document.getElementById("hdoE").value.trim(), document.getElementById("hdoP").value).then(function () {
-            o.remove(); coz();
+            o.remove(); if (stil.parentNode) stil.remove(); coz();
           }, function (err) {
             document.getElementById("hdoH").textContent = err.message === "Invalid login credentials" ? "E-posta veya parola hatalı." : err.message;
-            b.disabled = false; b.textContent = "Giriş yap";
+            b.disabled = false; b.textContent = "Giriş Yap";
           });
         };
       }
