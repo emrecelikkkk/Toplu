@@ -1,0 +1,34 @@
+# Hidrometri Paneli – Güncel sürüm notları
+
+## Bu pakette yapılanlar
+
+- İstasyon kartına enlem ve boylam alanları eklendi.
+- İstasyon konumu, İstasyonlar sayfasındaki etkileşimli haritadan seçilebilir; cihaz konumu izni verilirse mevcut GPS konumu koordinat olarak alınabilir.
+- Yeni `harita.html` sayfası eklendi. Kayıtlı istasyonlar listelenir, koordinatlı istasyonlar haritada gösterilir ve Google Maps yol tarifi bağlantısı açılır.
+- Debi ölçümü ekranında istasyon geçmişi, yeni ölçüm formundan önce gösterilir. Yeni ölçüm başlatma düğmesi formu açar; geçmişteki bir ölçümün **Aç** düğmesi de ilgili formu görünür yapar.
+- Hız-Alan, Manning, Taşkın, Limnigraf ve ADCP araçları mobil alt gezinmeye taşındı. Harita ana gezinmede ayrıca yer alır.
+- Dört sayfa küçük telefon, büyük telefon ve tablet ekranlarına uyarlanmıştır.
+- PWA önbellek sürümü yükseltildi ve `harita.html` çevrimdışı uygulama kabuğuna eklendi.
+
+## Veri ve algoritma uyumluluğu
+
+- `store.js`, Supabase tablo yapısı ve kimlik doğrulama akışı değiştirilmedi.
+- İstasyon koordinatları mevcut `istasyonlar.veri` JSONB alanında `enlem` ve `boylam` özellikleri olarak saklanır; yeni SQL tablosu veya kolon migration'ı gerekmez.
+- Hız-Alan, Manning ve taşkın hesaplama fonksiyonlarının formülleri değiştirilmedi.
+- Var olan istasyonlar ve ölçüm kayıtları korunur; koordinat alanları boş olan istasyonlar harita listesinde görünür, ancak harita işaretçisi/yol tarifi için koordinat girilmesi gerekir.
+
+## Dağıtım
+
+1. Önce mevcut GitHub deposunun yedeğini alın.
+2. ZIP içindeki tüm dosyaları depo kök dizinine yükleyin; mevcut `config.js` dosyasını koruyun.
+3. GitHub Pages'in `main` / root dizininden yayınlandığını doğrulayın.
+4. Uygulamayı açtıktan sonra bir kez yenileyin. Yeni service worker sürümü eski uygulama önbelleğini yeniler.
+5. İstasyonlar sayfasında istasyonları açıp koordinatlarını kaydedin. Harita alt/üst gezinmesinden açılabilir.
+
+## Doğrulama sınırı
+
+Paket içindeki HTML/JavaScript sözdizimi, yinelenen HTML kimlikleri, manifest JSON'u ve PWA kabuk dosyaları statik olarak kontrol edilmiştir. Bu çalışma ortamından GitHub Pages'e yayın veya Supabase sunucusuna gerçek ağ bağlantısı testi yapılamadı; canlı Supabase oturumu ve cihaz izinleri, paketi yükledikten sonra kullanıcı ortamında doğrulanmalıdır.
+
+## Harita servisleri
+
+Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi yükler. Harita katmanı erişilemezse koordinatlar elle girilebilir ve kayıtlı istasyonların Google Maps bağlantıları koordinat mevcut olduğu sürece kullanılabilir.

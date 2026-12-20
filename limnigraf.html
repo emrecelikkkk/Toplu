@@ -46,6 +46,9 @@ details summary{cursor:pointer;font-weight:700;font-size:1.05rem;min-height:44px
 input[type=text],input[type=number],select{font:inherit;color:var(--murekkep);background:var(--kagit);border:1px solid var(--soluk);border-radius:6px;padding:9px 8px;min-height:44px;width:100%}
 #ham{max-height:180px;overflow:auto;font:.75rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:var(--kagit);border:1px solid var(--cizgi);border-radius:6px;padding:6px;margin-top:8px}
 footer{color:var(--soluk);font-size:.82rem;text-align:center;line-height:1.7;margin-top:8px;padding-top:12px;border-top:1px solid var(--cizgi)}
+
+@media(max-width:700px){main{max-width:100%;padding:12px 10px 24px}.sekme{position:sticky;top:0;z-index:1000;flex-wrap:wrap;border-radius:0 0 12px 12px}.sekme a{min-width:20%;font-size:12px;padding:8px 3px}.ust{margin-top:10px}section{padding:11px;border-radius:12px}.alan{grid-template-columns:1fr 1fr}.kap{max-width:100%;overflow:auto}button{padding:0 11px;font-size:14px}#seviye{font-size:2.4rem}}
+@media(max-width:380px){.alan{grid-template-columns:1fr}.sekme a{min-width:40%}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -54,7 +57,7 @@ footer{color:var(--soluk);font-size:.82rem;text-align:center;line-height:1.7;mar
 </head>
 <body>
 <style>.sekme{display:flex;gap:6px;background:#083d57;padding:10px;margin:0 0 14px;border-radius:0 0 14px 14px}.sekme a{flex:1;text-align:center;color:#cfe6ef;text-decoration:none;padding:9px 4px;border-radius:9px;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}.sekme a.on{background:#fff;color:#083d57}.sekme a:focus-visible{outline:3px solid #4cc3e6}</style>
-<nav class="sekme" aria-label="Sayfalar"><a href="index.html">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="limnigraf.html" class="on">Limnigraf</a></nav>
+<nav class="sekme" aria-label="Sayfalar"><a href="index.html">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="harita.html">Harita</a><a href="limnigraf.html" class="on">Limnigraf</a></nav>
 <main>
   <div class="ust">
     <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 5 10.5 5 15a7 7 0 0014 0c0-4.5-7-13-7-13z" fill="currentColor"/><path d="M8.6 15.4a3.4 3.4 0 003.4 3.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg>

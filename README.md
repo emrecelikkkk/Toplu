@@ -1,6 +1,6 @@
 # Hidrometri paneli: kurulum
 
-Sayfalar: `index.html` (İstasyonlar), `havza.html` (Debi ölçümü), `limnigraf.html` (Limnigraf defteri).
+Sayfalar: `index.html` (İstasyonlar), `havza.html` (Debi ölçümü), `harita.html` (İstasyon haritası ve navigasyon), `limnigraf.html` (Limnigraf defteri).
 Yardımcı dosyalar: `store.js` (veri ve giriş), `config.js` (ayarlar), `pwa.js`, `sw.js`, `manifest.webmanifest`, simgeler.
 
 ## 1. Supabase (veri ve giriş)
@@ -105,4 +105,4 @@ alter table olcum_fotolari add column if not exists tur text;
 alter table olcum_fotolari add column if not exists olcum_id text;
 ```
 
-Yol tarifi istasyon kaydında tutulur, ek bir SQL gerektirmez.
+Yol tarifi ve koordinatlar istasyon JSON verisinde tutulur, ek bir SQL gerektirmez. İstasyonlar sayfasında haritaya dokunarak veya mevcut konumdan koordinat kaydedebilirsiniz. Harita sayfası kayıtlı koordinatları gösterir ve Google Maps navigasyon bağlantısı üretir.
