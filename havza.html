@@ -253,7 +253,22 @@ $("t1").onclick=function(){$("p1").classList.remove("hide");$("p2").classList.ad
 $("t2").onclick=function(){$("p2").classList.remove("hide");$("p1").classList.add("hide");$("t2").classList.add("on");$("t1").classList.remove("on");man()};
 var DB={st:{},sel:""},cur=null,FIT=null,TOLP=10,COL=["#8fa8b4","#4cc3e6","#0b7a9e","#2a9d8f","#e9a23b","#c0392b","#7b5ea7"];
 var SNAP={},SAYAC=null;
-function dbLoad(){DB={st:Store.cached(),sel:""};try{DB.sel=localStorage.getItem("hdo_sel")||""}catch(e){}SNAP={};Object.keys(DB.st).forEach(function(k){SNAP[k]=JSON.stringify(DB.st[k])})}
+function dbLoad(){
+ var gelen=Store.cached(), onceki={};
+ DB={st:gelen&&typeof gelen==="object"&&!Array.isArray(gelen)?gelen:{},sel:""};
+ try{DB.sel=localStorage.getItem("hdo_sel")||""}catch(e){}
+ SNAP={};
+ Object.keys(DB.st).forEach(function(k){
+  var s=DB.st[k];
+  onceki[k]=JSON.stringify(s);
+  if(!s||typeof s!=="object"||Array.isArray(s))s=DB.st[k]={};
+  if(!Array.isArray(s.ol))s.ol=[];
+  if(!Array.isArray(s.adcp))s.adcp=[];
+  SNAP[k]=onceki[k];
+ });
+ // Eski kayıtlardaki eksik dizi alanlarını güvenli biçimde Supabase/yerel depoya yaz.
+ dbGonder();
+}
 function dbGonder(){
  var bad=function(k){return function(e){delete SNAP[k];msg("Sunucuya kaydedilemedi ("+((e&&e.message)||"bağlantı yok")+"). Bağlantıyı kontrol edip tekrar kaydedin.")}};
  Object.keys(DB.st).forEach(function(k){var j=JSON.stringify(DB.st[k]);if(SNAP[k]!==j){SNAP[k]=j;Store.put(k,DB.st[k]).catch(bad(k))}});
@@ -265,7 +280,7 @@ function msg(t){$("st_msg").textContent=t;$("m_msg").textContent=t}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function S(){return DB.st[DB.sel]}
 function hCur(){var a=num($("m_hb").value),b=num($("m_hs").value);return isFinite(a)&&isFinite(b)?(a+b)/2:NaN}
-function pts(){var s=S();return s?s.ol.filter(function(m){return m.Q>0&&isFinite(m.H)}):[]}
+function pts(){var s=S(),ol=s&&Array.isArray(s.ol)?s.ol:[];return ol.filter(function(m){return m&&Number(m.Q)>0&&isFinite(Number(m.H))})}
 function fillSel(){var h='<option value="">İstasyon seç…</option>';Object.keys(DB.st).sort().forEach(function(k){h+='<option value="'+esc(k)+'"'+(k===DB.sel?" selected":"")+'>'+esc(k)+' · '+esc(DB.st[k].ad||"")+'</option>'});$("st_sel").innerHTML=h}
 function fillFields(){var s=S()||{};[["kod","kod"],["ad","ad"],["hav","hav"],["ark","ark"],["mt","mt"],["mno","mno"]].forEach(function(p){$("st_"+p[0]).value=s[p[1]]||""})}
 function fit(P){P=P.filter(function(o){return o.Q>0});if(P.length<3)return null;
@@ -567,6 +582,10 @@ window.olcumEkKaydet=function(s,ol){
   var dosyalar=Array.prototype.slice.call($("ek_foto").files);
   ekMsg("Kaydediliyor…");
   $("m_save").disabled=true;
+  // Eski istasyon kayıtlarında ol dizisi bulunmayabilir; kayıttan önce güvenli başlat.
+  if(!s||typeof s!=="object"){ekMsg("İstasyon kaydı bulunamadı. Önce istasyonu yeniden seçin.",1);$("m_save").disabled=false;return}
+  if(!Array.isArray(s.ol))s.ol=[];
+  if(!Array.isArray(s.adcp))s.adcp=[];
   Promise.all(dosyalar.map(function(f){
     return kucult(f).then(function(b){
       return Store.olcumKaydet({kod:k,tur:"olcum",olcum_id:id,tarih:ol.t,blob:b});

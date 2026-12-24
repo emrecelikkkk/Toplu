@@ -38,3 +38,13 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 - Debi ölçümü sayfasında hesaplama kartlarını gizleyen geçmiş-öncelikli arayüz betiği kaldırıldı.
 - Hız-Alan hesaplama ekranı varsayılan olarak görünür bırakıldı.
 - Service worker önbellek sürümü v13 yapıldı; eski gizlenmiş sayfa önbelleğinin yenilenmesi sağlandı.
+
+
+## Acil düzeltme v14 – Eski istasyon kayıtlarında eksik dizi alanları
+- Debi ölçümü açılırken eski istasyon kayıtlarındaki eksik/geçersiz `ol` ve `adcp` alanları boş diziye dönüştürülür.
+- Eski kayıtların bu uyumluluk düzeltmesi yerel depoya ve Supabase'e geri yazılır; mevcut ölçüm verileri korunur.
+- Debi grafiği/uyum hesabında ölçüm listesi güvenli biçimde okunur.
+- Yeni ölçüm kaydından önce ölçüm ve ADCP dizileri doğrulanır.
+- PWA önbellek sürümü `hidrometri-v14` olarak yükseltildi.
+- Doğrulama: HTML içindeki JavaScript blokları ve bağımsız JS dosyaları Node.js sözdizimi kontrolünden geçti; yinelenen HTML ID bulunmadı; eski kayıt veri yapısı için uyumluluk testi başarılı.
+- Canlı Supabase ağı ve gerçek fotoğraf yüklemesi bu ortamdan uçtan uca test edilemedi.
