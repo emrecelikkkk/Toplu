@@ -48,3 +48,27 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 - PWA önbellek sürümü `hidrometri-v14` olarak yükseltildi.
 - Doğrulama: HTML içindeki JavaScript blokları ve bağımsız JS dosyaları Node.js sözdizimi kontrolünden geçti; yinelenen HTML ID bulunmadı; eski kayıt veri yapısı için uyumluluk testi başarılı.
 - Canlı Supabase ağı ve gerçek fotoğraf yüklemesi bu ortamdan uçtan uca test edilemedi.
+
+## v15 – Kararlılık ve ortak tasarım
+
+Veri güvenliği:
+- Bağlantı yokken yapılan kayıtlar artık kaybolmaz; telefonda bekler, bağlantı gelince gönderilir (fotoğraflar dahil).
+- İki kişi aynı istasyona ölçüm eklediğinde biri diğerini ezmez; kayıtlar birleştirilir.
+- Oturum süresi dolunca sayfa yenilenip form silinmez; oturum arka planda tazelenir, gerekirse aynı ekranda giriş istenir.
+- Oturum süresi dolmuş olsa da uygulama çevrimdışı açılır.
+- Yarım kalan ölçüm taslak olarak saklanır.
+
+Hesap ve kayıt (formüller değişmedi):
+- Muline yöntemi ve a, b katsayıları ölçümle birlikte saklanır. Önceden muline ölçümü "Aç" ile açılınca devir sayısı hız sanılıyordu.
+- Devir veya süresi eksik satırlar debiye katılmadığında uyarı verilir.
+- Aynı ölçüm ikinci kez kaydedilirken onay istenir.
+- Sayfa örnek veriyle değil boş tabloyla açılır; örnek veri düğmesi duruyor.
+
+Arayüz:
+- Dört sayfada ortak görünüm, telefonda alt gezinme, üstte eşitleme durumu; koyu tema tüm sayfalarda.
+- İstasyon kartlarında "Ölçüm yap", "Yol tarifi" ve "Düzenle" düğmeleri; enlem/boylam alanları ve harita bağlantısı geri geldi.
+- Dikey ölçüm tablosu telefon ekranına yana kaydırmadan sığar.
+- Boş açılan Manning, Taşkın, Limnigraf ve ADCP sekmeleri düzeltildi (`ekAraclar` ile açılır).
+- Limnigraf kablosu çıkınca bağlantı durumu güncellenir.
+- Harita kütüphanesi uygulamanın içinde; harita döşemeleri yine internet ister.
+- PWA önbellek sürümü `hidrometri-v15`; zayıf bağlantıda 4 saniye sonra telefondaki kopya açılır.

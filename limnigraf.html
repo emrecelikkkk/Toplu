@@ -6,30 +6,25 @@
 <title>Limnigraf Defteri</title>
 <meta name="theme-color" content="#0a5d91">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12%202C12%202%205%2010.5%205%2015a7%207%200%200014%200c0-4.5-7-13-7-13z' fill='%230a5d91'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="ortak.css">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---kagit:#eaf3f9;--cizgi:#c5dbe9;--murekkep:#10263a;--soluk:#52687c;--kalem:#0a5d91;--pas:#14a0c8;--yesil:#1f7a4d;--kutu:#ffffff;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--kagit:#0b1823;--cizgi:#25405a;--murekkep:#e6f1f8;--soluk:#97b0c4;--kalem:#7cc4f2;--pas:#35bde0;--yesil:#6fd1a0;--kutu:#122434;color-scheme:dark}}
-:root[data-theme="dark"]{--kagit:#0b1823;--cizgi:#25405a;--murekkep:#e6f1f8;--soluk:#97b0c4;--kalem:#7cc4f2;--pas:#35bde0;--yesil:#6fd1a0;--kutu:#122434;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:inherit}
-body{margin:0;background-color:var(--kagit);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='%231e88c7' fill-opacity='.09'%3E%3Cpath d='M30 14c0 0-14 17-14 26a14 14 0 0 0 28 0c0-9-14-26-14-26z'/%3E%3Cpath transform='translate(78 70) scale(.7)' d='M30 14c0 0-14 17-14 26a14 14 0 0 0 28 0c0-9-14-26-14-26z'/%3E%3C/g%3E%3C/svg%3E");color:var(--murekkep);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+:root{--kagit:var(--alan);--cizgi:var(--bd);--murekkep:var(--tx);--soluk:var(--mu);--kalem:var(--ac);--pas:var(--ac);--yesil:var(--ok);--kutu:var(--card)}
 .ust{display:flex;gap:12px;align-items:center;margin:4px 0 14px}
 .logo{width:46px;height:46px;color:var(--kalem);flex:none}
-h1{font:700 1.55rem/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:var(--kalem)}
+h1{font:700 24px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}
 .selam{color:var(--soluk);margin:2px 0 0;font-size:.95rem}
-section{background:var(--kutu);border:1px solid var(--cizgi);border-left:4px solid var(--pas);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+section{background:var(--kutu);border:1px solid var(--cizgi);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--golge)}
 h2{font:700 1.05rem system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0 0 8px}
 h2 span{color:var(--pas);margin-right:6px}
-button{font:inherit;min-height:46px;padding:0 14px;border-radius:8px;border:1.5px solid var(--kalem);background:transparent;color:var(--kalem);cursor:pointer}
-button.ana{background:var(--kalem);border-color:var(--kalem);color:var(--kutu);font-weight:600}
+main button{font:inherit;font-size:15px;font-weight:600;min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--kalem);background:transparent;color:var(--kalem);cursor:pointer}
+main button.ana{background:var(--kalem);border-color:var(--kalem);color:var(--act)}
 button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--pas);outline-offset:2px}
 .sira{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .muhur{display:inline-block;border:1.5px solid var(--soluk);color:var(--soluk);padding:2px 12px;border-radius:999px;font-weight:700;font-size:.8rem}
 .muhur.acik{border-color:var(--yesil);color:var(--yesil)}
 .not{font-size:.88rem;color:var(--soluk);margin:8px 0 0}
+.kap:empty{display:none}
 #seviye{font:700 3rem/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--kalem);margin:6px 0 2px;word-break:break-all}
 #detay{font:.85rem/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;color:var(--soluk)}
 label.c{display:flex;align-items:center;gap:8px;min-height:44px}
@@ -43,9 +38,8 @@ details summary{cursor:pointer;font-weight:700;font-size:1.05rem;min-height:44px
 .alan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .alan label{display:flex;flex-direction:column;font-size:.82rem;color:var(--soluk);gap:3px}
 .alan .tam{grid-column:1/-1}
-input[type=text],input[type=number],select{font:inherit;color:var(--murekkep);background:var(--kagit);border:1px solid var(--soluk);border-radius:6px;padding:9px 8px;min-height:44px;width:100%}
 #ham{max-height:180px;overflow:auto;font:.75rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:var(--kagit);border:1px solid var(--cizgi);border-radius:6px;padding:6px;margin-top:8px}
-footer{color:var(--soluk);font-size:.82rem;text-align:center;line-height:1.7;margin-top:8px;padding-top:12px;border-top:1px solid var(--cizgi)}
+.kunye{color:var(--soluk);font-size:.82rem;text-align:center;line-height:1.7;margin-top:8px;padding-top:12px;border-top:1px solid var(--cizgi)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -53,8 +47,7 @@ footer{color:var(--soluk);font-size:.82rem;text-align:center;line-height:1.7;mar
 <script src="pwa.js"></script>
 </head>
 <body>
-<style>.sekme{display:flex;gap:6px;background:#083d57;padding:10px;margin:0 0 14px;border-radius:0 0 14px 14px}.sekme a{flex:1;text-align:center;color:#cfe6ef;text-decoration:none;padding:9px 4px;border-radius:9px;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}.sekme a.on{background:#fff;color:#083d57}.sekme a:focus-visible{outline:3px solid #4cc3e6}</style>
-<nav class="sekme" aria-label="Sayfalar"><a href="index.html">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="limnigraf.html" class="on">Limnigraf</a></nav>
+<header class="bar"><a class="marka" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 5 10.5 5 15a7 7 0 0014 0c0-4.500-7-13-7-13z" fill="currentColor"/></svg>Hidrometri</a><nav class="sekme" aria-label="Sayfalar"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>İstasyonlar</a><a href="havza.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c2 9 6 14 9 14s7-5 9-14M4.5 10h15M9 10v7M15 10v7"/></svg>Debi ölçümü</a><a href="harita.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.800 12 21 12 21z"/><path d="M12 7.500v4M10 9.500h4"/></svg>Harita</a><a href="limnigraf.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 14c2-6 4-6 6-2s4 2 6-5"/></svg>Limnigraf</a></nav><div id="ustSag"></div></header>
 <main>
   <div class="ust">
     <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 5 10.5 5 15a7 7 0 0014 0c0-4.5-7-13-7-13z" fill="currentColor"/><path d="M8.6 15.4a3.4 3.4 0 003.4 3.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg>
@@ -142,7 +135,7 @@ footer{color:var(--soluk);font-size:.82rem;text-align:center;line-height:1.7;mar
     </details>
   </section>
 
-  <footer id="alt">Geliştirici: <strong>Emre Çelik</strong><br>© 2026 Emre Çelik · Tüm hakları saklıdır.<br>Sürüm 1.1 · Sahada kullanılmak üzere.</footer>
+  <footer class="kunye">© 2026 Emre Çelik · Tüm hakları saklıdır.<br>Sürüm 1.1 · Sahada kullanılmak üzere.</footer>
 </main>
 
 <script>
@@ -151,9 +144,9 @@ var $=function(i){return document.getElementById(i)};
 var DEF={ad:"",baslik:"Limnigraf Defteri",ist:"",birim:"",saat:"cihaz",aralik:10,baud:19200};
 var S=Object.assign({},DEF), satir=[];
 function yukle(k,v){try{var x=localStorage.getItem(k);return x?JSON.parse(x):v}catch(e){return v}}
-function sakla(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-S=Object.assign(S,yukle("limdefter.ayar",{})); satir=yukle("limdefter.satir",[]);
-function depola(){sakla("limdefter.satir",satir)}
+function sakla(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+S=Object.assign(S,yukle("limdefter.ayar",{})); satir=yukle("limdefter.satir",[]);if(!Array.isArray(satir))satir=[];
+function depola(){if(!sakla("limdefter.satir",satir))durum("Telefon hafızası dolu: okumalar saklanamıyor. Defteri Excel olarak indir.",!!W)}
 
 var W=null,kapat=null,keep=false,rxq=[],rd=null,usb=null,pkt=64,mesgul=false,otoT=null,hamLog=[];
 function pad(n,l){return String(n).padStart(l||2,"0")}
@@ -464,6 +457,10 @@ function ayarKaydet(){
   $("ayarlar").open=false;
 }
 
+// Kablo çıkarsa bağlantıyı kapat; yoksa sayfa "Bağlı" görünmeye devam eder.
+function koptu(){if(W)kes().then(function(){durum("Kablo çıktı, bağlantı kapandı. Kabloyu takıp yeniden bağlan.",false)})}
+if(navigator.usb)navigator.usb.addEventListener("disconnect",function(e){if(e.device===usb)koptu()});
+if(navigator.serial)navigator.serial.addEventListener("disconnect",function(){if(!usb)koptu()});
 $("bUsb").addEventListener("click",bagUsb);
 $("bCom").addEventListener("click",bagCom);
 $("bKes").addEventListener("click",kes);
@@ -477,7 +474,6 @@ $("aSifirla").addEventListener("click",function(){S=Object.assign({},DEF);sakla(
 $("bKop").addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText(hamLog.join("\n"))});
 if(!navigator.serial)$("bCom").title="Bu tarayıcıda seri port yok";
 baslikKur();ayarDoldur();ciz();
-try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window.self&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 })();
 </script>
 </body>
