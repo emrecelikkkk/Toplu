@@ -1,7 +1,7 @@
 # Hidrometri paneli: kurulum
 
-Sayfalar: `index.html` (İstasyonlar), `havza.html` (Debi ölçümü), `limnigraf.html` (Limnigraf defteri).
-Yardımcı dosyalar: `store.js` (veri ve giriş), `config.js` (ayarlar), `pwa.js`, `sw.js`, `manifest.webmanifest`, simgeler.
+Sayfalar: `index.html` (İstasyonlar), `havza.html` (Debi ölçümü), `harita.html` (Harita), `limnigraf.html` (Limnigraf defteri).
+Yardımcı dosyalar: `ortak.css` (ortak görünüm), `store.js` (veri, giriş, eşitleme), `leaflet/` (harita kütüphanesi), `config.js` (ayarlar), `pwa.js`, `sw.js`, `manifest.webmanifest`, simgeler.
 
 ## 1. Supabase (veri ve giriş)
 
@@ -50,7 +50,17 @@ Adresi telefonda açın, sonra:
 
 **iPhone notu:** Limnigraf USB/seri bağlantısı iPhone'da çalışmaz. Limnigraf için Android Chrome kullanın.
 
+## Çevrimdışı çalışma
+
+- Kayıtlar önce telefona yazılır, sonra sunucuya gönderilir. Bağlantı yoksa üst çubukta "Çevrimdışı · 2 bekliyor" gibi bir yazı çıkar; bağlantı gelince kendiliğinden gönderilir. Yazıya dokununca hemen denenir.
+- Fotoğraflar da aynı şekilde telefonda bekler.
+- Aynı istasyonu iki kişi değiştirirse ölçümler birleştirilir. Aynı alanı ikisi de değiştirdiyse son gönderilen kalır.
+- Yarım kalan ölçüm, sayfa kapansa da telefonda taslak olarak durur ve geri açılır.
+- Uygulamanın çevrimdışı açılması için bir kez internetliyken açılmış ve giriş yapılmış olması gerekir. Bekleyen kayıt varken tarayıcı verilerini silmeyin.
+
 ## Notlar
+
+- Debi ölçümü sayfasındaki Manning, Taşkın, Limnigraf ve ADCP sekmelerini açmak için `config.js` içinde `ekAraclar: true` yazın.
 
 - Limnigraf defterindeki anlık okumalar yalnızca o telefonda kalır.
 - Eski sürümde bu tarayıcıda kayıtlı istasyonlar varsa ilk girişte bir kez sunucuya aktarılır.
