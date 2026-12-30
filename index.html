@@ -53,18 +53,18 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 @media (max-width:480px){.alan{grid-template-columns:1fr}}
 </style>
 <style id="tema-birlesik">
-:root:root:root{--bg:#07192f;--card:rgba(10,25,47,.72);--tx:#e2e8f0;--mu:#94a3b8;--ac:#38bdf8;--ac2:rgba(56,189,248,.12);--bd:rgba(148,163,184,.22);--bad:#f87171;--ok:#34d399;--muted:#94a3b8;--accent:#38bdf8;--line:rgba(148,163,184,.22);--kagit:#07192f;--kutu:rgba(10,25,47,.72);--cizgi:rgba(148,163,184,.22);--murekkep:#e2e8f0;--soluk:#94a3b8;--pas:#38bdf8;--kalem:#7dd3fc;--yesil:#34d399;color-scheme:dark}
-button:not(.b):not(.p):not(.on){background:rgba(15,23,42,.6)!important;color:var(--tx)!important;border:1px solid rgba(148,163,184,.25)}
-.tabs button.on,button.on,button.p,button.b.p{background:linear-gradient(90deg,#0369a1,#0e7490)!important;color:#fff!important;border-color:transparent!important}
-html,body{background-color:#07192f !important}
-body{padding-bottom:110px !important}
-body{background:radial-gradient(circle at 20% 0%,rgba(14,165,233,.18),transparent 45%),radial-gradient(circle at 85% 100%,rgba(6,182,212,.14),transparent 45%),linear-gradient(145deg,#040d1a 0%,#07192f 50%,#0b2d48 100%) fixed !important;color:var(--tx)}
-.card{background:var(--card);border:1px solid rgba(56,189,248,.16);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
-input,select,textarea{background:rgba(15,23,42,.7) !important;color:var(--tx) !important;border:1px solid rgba(148,163,184,.25) !important;border-radius:12px !important}
-input:focus,select:focus,textarea:focus{border-color:#38bdf8 !important;box-shadow:0 0 0 3px rgba(56,189,248,.2) !important;outline:none}
-button.b{background:rgba(15,23,42,.6);color:var(--tx);border:1px solid rgba(148,163,184,.25);border-radius:12px}
-button.b.p{background:linear-gradient(90deg,#0284c7,#06b6d4);color:#fff;border:0;box-shadow:0 8px 20px rgba(6,182,212,.25)}
-h1,h2{color:var(--tx)}
+:root:root:root{--bg:#0a3d66;--card:rgba(255,255,255,.10);--tx:#f2f8fc;--mu:#c3dced;--ac:#67d4ec;--ac2:rgba(103,212,236,.16);--bd:rgba(195,220,237,.30);--bad:#fca5a5;--ok:#6ee7b7;--muted:#c3dced;--accent:#67d4ec;--line:rgba(195,220,237,.30);--kagit:#0a3d66;--kutu:rgba(255,255,255,.10);--cizgi:rgba(195,220,237,.30);--murekkep:#f2f8fc;--soluk:#c3dced;--pas:#67d4ec;--kalem:#9be4f5;--yesil:#6ee7b7;color-scheme:dark}
+html,body{background-color:#0a3d66 !important}
+body{background:radial-gradient(circle at 12% 0%,rgba(56,189,248,.30),transparent 45%),radial-gradient(circle at 92% 100%,rgba(20,184,166,.24),transparent 50%),linear-gradient(160deg,#0b4f7d 0%,#0a3d66 55%,#0b5a6b 100%) fixed !important;color:var(--tx);padding-bottom:110px !important}
+.card,.kart{background:var(--card);border:1px solid rgba(103,212,236,.28);border-radius:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(2,20,40,.25)}
+input,select,textarea{background:rgba(7,40,70,.55) !important;color:var(--tx) !important;border:1px solid rgba(195,220,237,.35) !important;border-radius:12px !important}
+input::placeholder,textarea::placeholder{color:#8fb3c9}
+input:focus,select:focus,textarea:focus{border-color:#67d4ec !important;box-shadow:0 0 0 3px rgba(103,212,236,.25) !important;outline:none}
+button.b{background:rgba(7,40,70,.5);color:var(--tx);border:1px solid rgba(195,220,237,.35);border-radius:12px}
+button:not(.b):not(.p):not(.on){background:rgba(7,40,70,.5)!important;color:var(--tx)!important;border:1px solid rgba(195,220,237,.35)}
+.tabs button.on,button.on,button.p,button.b.p{background:linear-gradient(90deg,#0ea5c6,#0891b2)!important;color:#04243a!important;border-color:transparent!important;font-weight:700;box-shadow:0 8px 20px rgba(8,145,178,.35)}
+h1,h2,h3{color:var(--tx)}
+a{color:#9be4f5}
 </style>
 </head>
 <body>
@@ -116,6 +116,14 @@ h1,h2{color:var(--tx)}
 <section class="kart" id="detayKart" hidden>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="detayBaslik" style="margin:0"></h2><button type="button" id="detayKapat" style="min-height:40px">Kapat</button></div>
 <div id="detay" style="margin-top:12px"></div>
+<h3 style="font-size:15px;margin:16px 0 8px">Ölçüm geçmişi</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<label style="font-size:12.5px;color:var(--mu)">Başlangıç<input id="dtBas" type="date"></label>
+<label style="font-size:12.5px;color:var(--mu)">Bitiş<input id="dtBit" type="date"></label>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><span id="detayOzet" class="n"></span><button type="button" id="dtTemizle" style="min-height:40px">Tümünü göster</button></div>
+<div id="detayFotoNot" class="n"></div>
+<div id="detayIcerik"></div>
 </section>
 </main>
 <script>
@@ -245,33 +253,99 @@ $("konumAl").onclick=function(){
   },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 };
 
-/* ---- İstasyon detayı: bilgi, Hız-Alan ve ADCP ölçümleri ---- */
+/* ---- İstasyon detayı: bilgi, tarih filtresi, ölçümler, notlar ve fotoğraflar ---- */
+var detayK=null,detayUrls=[],detaySira=0;
 function tarihYaz(t){return t?String(t).split("-").reverse().join("."):"-"}
 function fx(v,d){return typeof v==="number"&&isFinite(v)?v.toFixed(d).replace(".",","):"-"}
-function tabloSatir(cells){return "<tr>"+cells.map(function(c){return "<td>"+c+"</td>"}).join("")+"</tr>"}
+function detayUrlTemizle(){detayUrls.forEach(function(u){URL.revokeObjectURL(u)});detayUrls=[]}
+function lightbox(){
+  var lb=document.getElementById("lb");if(lb)return lb;
+  lb=document.createElement("div");lb.id="lb";
+  lb.setAttribute("role","dialog");
+  lb.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(2,12,22,.94);display:none;align-items:center;justify-content:center;padding:16px";
+  lb.innerHTML='<img alt="Fotoğraf önizleme" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px"><button type="button" style="position:absolute;top:12px;right:12px;min-height:44px;background:#fff;color:#0a3d66;border:0;border-radius:10px;padding:0 16px;font-weight:600">Kapat</button>';
+  lb.addEventListener("click",function(){lb.style.display="none"});
+  document.body.appendChild(lb);
+  return lb;
+}
+function olKart(m){
+  var hv=[m.hava?esc(m.hava):"",m.sicaklik!=null?esc(String(m.sicaklik).replace(".",","))+" °C":""].filter(Boolean).join(" · ");
+  return '<div style="border-top:1px solid var(--bd);padding:10px 0">'+
+    '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(tarihYaz(m.t))+(m.saat?' · '+esc(m.saat):'')+'</b><span style="color:var(--ac);font-weight:700">'+fx(m.Q,3)+' m³/s</span></div>'+
+    '<div class="n" style="margin-top:4px">H '+fx(m.H,2)+' m · A '+fx(m.A,2)+' m² · V '+fx(m.V,3)+' m/s'+(hv?' · '+hv:'')+'</div>'+
+    (m.not?'<div style="white-space:pre-wrap;margin-top:6px">'+esc(m.not)+'</div>':'')+
+    (m.fotoBekl?'<div style="color:#fbbf24;margin-top:4px">⚠ '+m.fotoBekl+' fotoğraf yüklenemedi</div>':'')+
+    '<div class="fotos" data-tur="olcum" data-id="'+esc(String(m.id))+'" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px"></div></div>';
+}
+function adKart(r){
+  var ozet=[r.saat?"Saat: "+r.saat:"",r.esel!=null?"Eşel "+fx(r.esel,2)+" m":"",r.su?"Su: "+r.su:"",r.hava?"Hava: "+r.hava:"",r.ekip?"Ekip: "+r.ekip:""].filter(Boolean).join(" · ");
+  return '<div style="border-top:1px solid var(--bd);padding:10px 0">'+
+    '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(tarihYaz(r.t))+'</b><span style="color:var(--ac);font-weight:700">'+fx(r.Q,3)+' m³/s · '+esc(Math.round(r.Q*1000).toLocaleString("tr-TR"))+' L/s</span></div>'+
+    (ozet?'<div class="n" style="margin-top:4px">'+esc(ozet)+'</div>':'')+
+    (r.not?'<div style="white-space:pre-wrap;margin-top:6px">'+esc(r.not)+'</div>':'')+
+    (r.fotoBekl?'<div style="color:#fbbf24;margin-top:4px">⚠ '+r.fotoBekl+' fotoğraf yüklenemedi</div>':'')+
+    '<div class="fotos" data-tur="adcp" data-id="'+esc(String(r.id))+'" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px"></div></div>';
+}
+function detayCiz(){
+  var k=detayK;if(!k)return;
+  var s=tum[k]||{},bas=$("dtBas").value,bit=$("dtBit").value;
+  function uygun(t){t=String(t||"");return (!bas||t>=bas)&&(!bit||t<=bit)}
+  function sirala(a,b){return a.t<b.t?1:a.t>b.t?-1:0}
+  var ol=(s.ol||[]).filter(function(m){return uygun(m.t)}).sort(sirala);
+  var ad=(s.adcp||[]).filter(function(r){return uygun(r.t)}).sort(sirala);
+  var sira=++detaySira;
+  detayUrlTemizle();
+  $("detayBaslik").textContent=k+(s.ad?" · "+s.ad:"");
+  $("detayOzet").textContent=ol.length+" Hız-Alan · "+ad.length+" ADCP ölçümü"+(bas||bit?" (filtreli)":"");
+  $("detayFotoNot").textContent="";
+  var icerik='';
+  icerik+='<h3 style="font-size:14px;margin:6px 0 0;color:var(--ac)">Hız-Alan</h3>'+(ol.length?ol.map(olKart).join(""):'<div class="n" style="padding:8px 0">Bu aralıkta Hız-Alan ölçümü yok.</div>');
+  icerik+='<h3 style="font-size:14px;margin:14px 0 0;color:var(--ac)">ADCP</h3>'+(ad.length?ad.map(adKart).join(""):'<div class="n" style="padding:8px 0">Bu aralıkta ADCP ölçümü yok.</div>');
+  $("detayIcerik").innerHTML=icerik;
+  if(!(ol.length||ad.length))return;
+  Store.olcumListe(k).then(function(rows){
+    if(sira!==detaySira)return;
+    rows=(rows||[]).filter(function(r){return r.dosya});
+    $("detayIcerik").querySelectorAll(".fotos").forEach(function(c){
+      var tur=c.getAttribute("data-tur"),id=c.getAttribute("data-id");
+      var f=rows.filter(function(r){return r.tur===tur&&String(r.olcum_id)===id});
+      if(!f.length)return;
+      c.innerHTML=f.map(function(r){return '<img data-d="'+esc(r.dosya)+'" alt="Ölçüm fotoğrafı" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--card);cursor:zoom-in">'}).join("");
+      c.querySelectorAll("img[data-d]").forEach(function(img){
+        Store.dosyaGetir(img.getAttribute("data-d")).then(function(u){
+          if(sira!==detaySira){URL.revokeObjectURL(u);return}
+          detayUrls.push(u);img.src=u;
+        }).catch(function(){img.alt="Fotoğraf yüklenemedi"});
+      });
+    });
+  }).catch(function(){
+    if(sira!==detaySira)return;
+    $("detayFotoNot").textContent="Fotoğraflar yalnızca sunucu bağlıyken görünür.";
+  });
+}
 function detayGoster(k){
   var s=tum[k]||{};
-  var ol=(s.ol||[]).slice().sort(function(a,b){return a.t<b.t?1:a.t>b.t?-1:0});
-  var ad=(s.adcp||[]).slice().sort(function(a,b){return a.t<b.t?1:a.t>b.t?-1:0});
+  detayK=k;
   var kon=s.konum&&isFinite(s.konum.lat)&&isFinite(s.konum.lng)?s.konum:null;
-  var yol=kon?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+kon.lat+','+kon.lng+'&travelmode=driving" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;text-decoration:none">🧭 Yol tarifi al</a>':'<span class="n" style="color:var(--mu)">Konum girilmemiş.</span>';
-  var bilgi='<div style="font-size:14px;line-height:1.7"><div><b>Havza:</b> '+esc(s.hav||"-")+'</div><div><b>Akarsu:</b> '+esc(s.ark||"-")+'</div>'+
+  var yol=kon?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+kon.lat+','+kon.lng+'&travelmode=driving" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;background:var(--ac);color:#06243d;font-weight:700;text-decoration:none">🧭 Yol tarifi al</a>':'<span class="n" style="color:var(--mu)">Konum girilmemiş.</span>';
+  $("detay").innerHTML='<div style="font-size:14px;line-height:1.7"><div><b>Havza:</b> '+esc(s.hav||"-")+'</div><div><b>Akarsu:</b> '+esc(s.ark||"-")+'</div>'+
     (s.yol?'<div style="white-space:pre-wrap"><b>Yol tarifi:</b> '+esc(s.yol)+'</div>':'')+
     (kon?'<div><b>Konum:</b> '+kon.lat.toFixed(6)+', '+kon.lng.toFixed(6)+'</div>':'')+'</div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+yol+'<button type="button" id="detayDuz" style="min-height:44px">Düzenle</button></div>';
-  var tbl='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:var(--mu)"><th style="padding:6px">Tarih</th><th>H (m)</th><th>Q (m³/s)</th><th>A (m²)</th><th>V (m/s)</th></tr></thead><tbody>';
-  tbl+=ol.length?ol.map(function(m){return '<tr style="border-top:1px solid var(--bd)"><td style="padding:6px">'+esc(tarihYaz(m.t))+(m.saat?'<br><small style="color:var(--mu)">'+esc(m.saat)+(m.hava?' · '+esc(m.hava):'')+'</small>':'')+'</td><td>'+fx(m.H,2)+'</td><td>'+fx(m.Q,3)+'</td><td>'+fx(m.A,2)+'</td><td>'+fx(m.V,3)+'</td></tr>'}).join(""):'<tr><td colspan="5" style="padding:6px;color:var(--mu)">Hız-Alan ölçümü yok.</td></tr>';
-  tbl+='</tbody></table></div>';
-  var adt='';
-  if(ad.length){adt='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:var(--mu)"><th style="padding:6px">Tarih</th><th>Q (m³/s)</th><th>Eşel (m)</th><th>Su / Hava</th><th>Ekip</th></tr></thead><tbody>'+ad.map(function(r){return '<tr style="border-top:1px solid var(--bd)"><td style="padding:6px">'+esc(tarihYaz(r.t))+(r.saat?'<br><small style="color:var(--mu)">'+esc(r.saat)+'</small>':'')+'</td><td>'+fx(r.Q,3)+'</td><td>'+fx(r.esel,2)+'</td><td>'+esc([r.su,r.hava].filter(Boolean).join(" / ")||"-")+'</td><td>'+esc(r.ekip||"-")+'</td></tr>'}).join("")+'</tbody></table></div>'}
-  else adt='<div style="color:var(--mu)">ADCP ölçümü yok.</div>';
-  $("detayBaslik").textContent=k+(s.ad?" · "+s.ad:"");
-  $("detay").innerHTML=bilgi+'<h3 style="font-size:15px;margin:14px 0 6px">Hız-Alan ölçümleri ('+ol.length+')</h3>'+tbl+'<h3 style="font-size:15px;margin:14px 0 6px">ADCP ölçümleri ('+ad.length+')</h3>'+adt;
+  $("dtBas").value="";$("dtBit").value="";
   $("detayKart").hidden=false;
   $("detayDuz").onclick=function(){duzenle(k)};
+  detayCiz();
   $("detayKart").scrollIntoView({behavior:"smooth",block:"start"});
 }
-$("detayKapat").onclick=function(){$("detayKart").hidden=true};
+$("dtBas").addEventListener("change",detayCiz);
+$("dtBit").addEventListener("change",detayCiz);
+$("dtTemizle").onclick=function(){$("dtBas").value="";$("dtBit").value="";detayCiz()};
+$("detayIcerik").addEventListener("click",function(e){
+  var im=e.target;
+  if(im.tagName==="IMG"&&im.getAttribute("data-d")&&im.getAttribute("src")){var lb=lightbox();lb.firstChild.src=im.getAttribute("src");lb.style.display="flex"}
+});
+$("detayKapat").onclick=function(){$("detayKart").hidden=true;detayK=null;detayUrlTemizle()};
 
 $("liste").addEventListener("click",function(e){
   var d=e.target.closest(".duz");

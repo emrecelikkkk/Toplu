@@ -45,18 +45,18 @@ td.r{font-variant-numeric:tabular-nums;color:var(--mu);font-size:13px;white-spac
 <script src="pwa.js"></script>
 <link rel="icon" href="icon-192.png">
 <style id="tema-birlesik">
-:root:root:root{--bg:#07192f;--card:rgba(10,25,47,.72);--tx:#e2e8f0;--mu:#94a3b8;--ac:#38bdf8;--ac2:rgba(56,189,248,.12);--bd:rgba(148,163,184,.22);--bad:#f87171;--ok:#34d399;--muted:#94a3b8;--accent:#38bdf8;--line:rgba(148,163,184,.22);--kagit:#07192f;--kutu:rgba(10,25,47,.72);--cizgi:rgba(148,163,184,.22);--murekkep:#e2e8f0;--soluk:#94a3b8;--pas:#38bdf8;--kalem:#7dd3fc;--yesil:#34d399;color-scheme:dark}
-button:not(.b):not(.p):not(.on){background:rgba(15,23,42,.6)!important;color:var(--tx)!important;border:1px solid rgba(148,163,184,.25)}
-.tabs button.on,button.on,button.p,button.b.p{background:linear-gradient(90deg,#0369a1,#0e7490)!important;color:#fff!important;border-color:transparent!important}
-html,body{background-color:#07192f !important}
-body{padding-bottom:110px !important}
-body{background:radial-gradient(circle at 20% 0%,rgba(14,165,233,.18),transparent 45%),radial-gradient(circle at 85% 100%,rgba(6,182,212,.14),transparent 45%),linear-gradient(145deg,#040d1a 0%,#07192f 50%,#0b2d48 100%) fixed !important;color:var(--tx)}
-.card{background:var(--card);border:1px solid rgba(56,189,248,.16);border-radius:18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
-input,select,textarea{background:rgba(15,23,42,.7) !important;color:var(--tx) !important;border:1px solid rgba(148,163,184,.25) !important;border-radius:12px !important}
-input:focus,select:focus,textarea:focus{border-color:#38bdf8 !important;box-shadow:0 0 0 3px rgba(56,189,248,.2) !important;outline:none}
-button.b{background:rgba(15,23,42,.6);color:var(--tx);border:1px solid rgba(148,163,184,.25);border-radius:12px}
-button.b.p{background:linear-gradient(90deg,#0284c7,#06b6d4);color:#fff;border:0;box-shadow:0 8px 20px rgba(6,182,212,.25)}
-h1,h2{color:var(--tx)}
+:root:root:root{--bg:#0a3d66;--card:rgba(255,255,255,.10);--tx:#f2f8fc;--mu:#c3dced;--ac:#67d4ec;--ac2:rgba(103,212,236,.16);--bd:rgba(195,220,237,.30);--bad:#fca5a5;--ok:#6ee7b7;--muted:#c3dced;--accent:#67d4ec;--line:rgba(195,220,237,.30);--kagit:#0a3d66;--kutu:rgba(255,255,255,.10);--cizgi:rgba(195,220,237,.30);--murekkep:#f2f8fc;--soluk:#c3dced;--pas:#67d4ec;--kalem:#9be4f5;--yesil:#6ee7b7;color-scheme:dark}
+html,body{background-color:#0a3d66 !important}
+body{background:radial-gradient(circle at 12% 0%,rgba(56,189,248,.30),transparent 45%),radial-gradient(circle at 92% 100%,rgba(20,184,166,.24),transparent 50%),linear-gradient(160deg,#0b4f7d 0%,#0a3d66 55%,#0b5a6b 100%) fixed !important;color:var(--tx);padding-bottom:110px !important}
+.card,.kart{background:var(--card);border:1px solid rgba(103,212,236,.28);border-radius:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(2,20,40,.25)}
+input,select,textarea{background:rgba(7,40,70,.55) !important;color:var(--tx) !important;border:1px solid rgba(195,220,237,.35) !important;border-radius:12px !important}
+input::placeholder,textarea::placeholder{color:#8fb3c9}
+input:focus,select:focus,textarea:focus{border-color:#67d4ec !important;box-shadow:0 0 0 3px rgba(103,212,236,.25) !important;outline:none}
+button.b{background:rgba(7,40,70,.5);color:var(--tx);border:1px solid rgba(195,220,237,.35);border-radius:12px}
+button:not(.b):not(.p):not(.on){background:rgba(7,40,70,.5)!important;color:var(--tx)!important;border:1px solid rgba(195,220,237,.35)}
+.tabs button.on,button.on,button.p,button.b.p{background:linear-gradient(90deg,#0ea5c6,#0891b2)!important;color:#04243a!important;border-color:transparent!important;font-weight:700;box-shadow:0 8px 20px rgba(8,145,178,.35)}
+h1,h2,h3{color:var(--tx)}
+a{color:#9be4f5}
 </style>
 </head>
 <body>
@@ -568,8 +568,22 @@ function istasyonBilgisi(){
     resimleriDoldur($("ek_kayitfoto"),k);
   }).catch(function(){});
 }
+function olcumFotoYukle(s,m,dosyalar){
+  var k=DB.sel,id=String(m.id);
+  return Promise.all(dosyalar.map(function(f){
+    return kucult(f).then(function(b){
+      return Store.olcumKaydet({kod:k,tur:"olcum",olcum_id:id,tarih:m.t,blob:b});
+    }).then(function(){return true},function(){return false});
+  })).then(function(sonuc){
+    var ok=sonuc.filter(Boolean).length;
+    m.fotoBekl=Math.max(0,(m.fotoBekl||0)-ok);
+    dbSave();
+    return {ok:ok,fail:sonuc.length-ok};
+  });
+}
 window.olcumAc=function(m){
   var k=DB.sel,my=++seq;
+  window.aktifOlcum=m;
   $("ek_not").value=m.not||"";
   $("ek_foto").value="";ekMsg("");
   $("ek_kayitli").innerHTML='<div class="n">Kayıtlı fotoğraflar yükleniyor…</div>';
@@ -579,11 +593,24 @@ window.olcumAc=function(m){
     $("ek_kayitli").innerHTML=ilgili.length
       ?'<div style="font-weight:600;margin-bottom:2px">Bu ölçümün kayıtlı fotoğrafları</div>'+ilgili.map(fotoKart).join("")
       :'<div class="n">Bu ölçüme kayıtlı fotoğraf yok.</div>';
+    var eksik=m.fotoBekl||0;
+    if(eksik)$("ek_kayitli").insertAdjacentHTML("afterbegin",'<div class="card" style="padding:10px;margin:6px 0;border-color:#fbbf24"><div>⚠ Bu ölçümde '+eksik+' fotoğraf yüklenemedi. Fotoğrafı “Ölçüm fotoğrafı ekle” ile seçip tekrar yükleyin.</div><button type="button" class="b p" id="ek_tekrar" style="margin-top:8px">Eksik fotoğrafları yükle</button></div>');
     resimleriDoldur($("ek_kayitli"),k);
   }).catch(function(e){
     $("ek_kayitli").innerHTML='<div class="n" style="color:#b03a2e">Fotoğraflar yüklenemedi: '+esc(e.message||e)+'</div>';
   });
 };
+$("ek_kayitli").addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("#ek_tekrar");if(!b)return;
+  var m=window.aktifOlcum,s=DB.st[DB.sel];if(!m||!s)return;
+  var f=Array.prototype.slice.call($("ek_foto").files);
+  if(!f.length){ekMsg("Önce eksik fotoğrafları “Ölçüm fotoğrafı ekle” ile seçin.",1);return}
+  b.disabled=true;ekMsg("Fotoğraflar yükleniyor…");
+  olcumFotoYukle(s,m,f).then(function(r){
+    drawAll();olcumAc(m);
+    ekMsg(r.fail?r.fail+" fotoğraf hâlâ yüklenemedi. Tekrar deneyin.":"Eksik fotoğraflar yüklendi.",!!r.fail);
+  });
+});
 /* ---- Kayıt anı: saat ve hava durumu (otomatik) ---- */
 var WMO={0:"Açık",1:"Çoğunlukla açık",2:"Parçalı bulutlu",3:"Bulutlu",45:"Sisli",48:"Sisli",51:"Hafif çiseleme",53:"Çiseleme",55:"Yoğun çiseleme",56:"Dondurucu çiseleme",57:"Dondurucu çiseleme",61:"Hafif yağmur",63:"Yağmurlu",65:"Şiddetli yağmur",66:"Dondurucu yağmur",67:"Dondurucu yağmur",71:"Hafif kar",73:"Karlı",75:"Yoğun kar",77:"Kar taneleri",80:"Hafif sağanak",81:"Sağanak",82:"Şiddetli sağanak",85:"Kar sağanağı",86:"Yoğun kar sağanağı",95:"Gök gürültülü fırtına",96:"Dolulu fırtına",99:"Dolulu fırtına"};
 function anSaat(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
@@ -617,28 +644,25 @@ window.havaAl=havaAl;
 /* Ölçümü kaydeder: ölçüm + not + fotoğraflar tek seferde */
 window.olcumEkKaydet=function(s,ol){
   var k=DB.sel;
+  if(!s||typeof s!=="object"){ekMsg("İstasyon kaydı bulunamadı. Önce istasyonu yeniden seçin.",1);return}
   ol.not=$("ek_not").value.trim()||null;
-  var id=String(ol.id);
   var dosyalar=Array.prototype.slice.call($("ek_foto").files);
-  ekMsg("Kaydediliyor…");
-  $("m_save").disabled=true;
-  // Eski istasyon kayıtlarında ol dizisi bulunmayabilir; kayıttan önce güvenli başlat.
-  if(!s||typeof s!=="object"){ekMsg("İstasyon kaydı bulunamadı. Önce istasyonu yeniden seçin.",1);$("m_save").disabled=false;return}
   if(!Array.isArray(s.ol))s.ol=[];
   if(!Array.isArray(s.adcp))s.adcp=[];
-  Promise.all(dosyalar.map(function(f){
-    return kucult(f).then(function(b){
-      return Store.olcumKaydet({kod:k,tur:"olcum",olcum_id:id,tarih:ol.t,blob:b});
-    });
-  })).then(function(){
-    s.ol.push(ol);
-    dbSave();
-    window.photoPending=false;
-    msg("Ölçüm kaydedildi.");
+  // Ölçüm önce kaydedilir: fotoğraf yüklemesi başarısız olsa bile ölçüm kaybolmaz.
+  ol.fotoBekl=dosyalar.length;
+  s.ol.push(ol);
+  dbSave();
+  window.photoPending=false;
+  if(!dosyalar.length){msg("Ölçüm kaydedildi.");drawAll();ekTemizle();return}
+  $("m_save").disabled=true;
+  ekMsg("Ölçüm kaydedildi, fotoğraflar yükleniyor…");
+  olcumFotoYukle(s,ol,dosyalar).then(function(r){
     drawAll();
-    ekTemizle();
+    if(r.fail){ekMsg("Ölçüm kaydedildi. "+r.fail+" fotoğraf yüklenemedi. Ölçümü listeden açıp eksik fotoğrafları tekrar yükleyebilirsiniz.",1)}
+    else{msg("Ölçüm ve "+r.ok+" fotoğraf kaydedildi.");ekTemizle()}
   }).catch(function(e){
-    ekMsg("Kaydedilemedi, ölçüm kaydedilmedi: "+(e.message||e)+". Tekrar deneyin.",1);
+    ekMsg("Ölçüm kaydedildi ama fotoğraflar yüklenemedi: "+(e.message||e),1);
   }).then(function(){$("m_save").disabled=false});
 };
 $("ek_foto").addEventListener("change",function(){var n=this.files.length;$("ek_ozet").textContent=n?n+" ölçüm fotoğrafı seçildi":""});
