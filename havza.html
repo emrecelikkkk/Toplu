@@ -587,13 +587,19 @@ window.olcumAc=function(m){
 var WMO={0:"Açık",1:"Çoğunlukla açık",2:"Parçalı bulutlu",3:"Bulutlu",45:"Sisli",48:"Sisli",51:"Hafif çiseleme",53:"Çiseleme",55:"Yoğun çiseleme",56:"Dondurucu çiseleme",57:"Dondurucu çiseleme",61:"Hafif yağmur",63:"Yağmurlu",65:"Şiddetli yağmur",66:"Dondurucu yağmur",67:"Dondurucu yağmur",71:"Hafif kar",73:"Karlı",75:"Yoğun kar",77:"Kar taneleri",80:"Hafif sağanak",81:"Sağanak",82:"Şiddetli sağanak",85:"Kar sağanağı",86:"Yoğun kar sağanağı",95:"Gök gürültülü fırtına",96:"Dolulu fırtına",99:"Dolulu fırtına"};
 function anSaat(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function konumAl(s){return new Promise(function(res){
+  var bitti=false;function bit(v){if(!bitti){bitti=true;res(v)}}
   var k=s&&s.konum;
-  if(k&&isFinite(k.lat)&&isFinite(k.lng))return res({lat:k.lat,lng:k.lng,kaynak:"istasyon"});
-  if(!navigator.geolocation)return res(null);
-  navigator.geolocation.getCurrentPosition(function(p){res({lat:p.coords.latitude,lng:p.coords.longitude,kaynak:"cihaz"})},function(){res(null)},{enableHighAccuracy:false,timeout:3000,maximumAge:600000});
+  if(k&&isFinite(k.lat)&&isFinite(k.lng))return bit({lat:k.lat,lng:k.lng,kaynak:"istasyon"});
+  if(!navigator.geolocation)return bit(null);
+  setTimeout(function(){bit(null)},4000); /* izin penceresi ya da konum yanıt vermezse bekleme */
+  try{navigator.geolocation.getCurrentPosition(function(p){bit({lat:p.coords.latitude,lng:p.coords.longitude,kaynak:"cihaz"})},function(){bit(null)},{enableHighAccuracy:false,timeout:3000,maximumAge:600000})}catch(e){bit(null)}
 });}
 /* Hava durumu alınamazsa kayıt yine yapılır; hava alanı boş kalır */
-function havaAl(s){return konumAl(s).then(function(c){
+function havaAl(s){
+  var sinir=new Promise(function(res){setTimeout(function(){res({saat:anSaat(),hava:null,sicaklik:null,ruzgar:null,konumKaynak:null})},7000)});
+  return Promise.race([havaAlAsil(s),sinir]);
+}
+function havaAlAsil(s){return konumAl(s).then(function(c){
   if(!c)return{saat:anSaat(),hava:null,sicaklik:null,ruzgar:null,konumKaynak:null};
   var son=window.anlikSonuc;
   if(son&&Date.now()-son.t<15*60*1000&&Math.abs(son.lat-c.lat)<0.01&&Math.abs(son.lng-c.lng)<0.01){
