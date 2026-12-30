@@ -342,7 +342,7 @@ $("m_save").onclick=function(){var s=S();if(window.photoPending&&!$("pchk").chec
  var dt=$("m_dt").value;if(!dt){msg("Tarih girin.");return}
  var ol={id:Date.now(),t:dt,hb:num($("m_hb").value),hs:num($("m_hs").value),H:h,Q:cur.Q,A:cur.A,V:cur.V,r:rows.map(function(r){return r.slice()})};
  $("m_save").disabled=true;msg("Saat ve hava durumu alınıyor…");
- havaAl(s).then(function(a){
+ window.havaAl(s).then(function(a){
    ol.saat=a.saat;ol.hava=a.hava;ol.sicaklik=a.sicaklik;ol.ruzgar=a.ruzgar;
    if(!a.hava)msg("Hava durumu alınamadı (internet ya da konum yok); ölçüm yine kaydediliyor.");
    $("m_save").disabled=false;
@@ -612,6 +612,7 @@ function havaAlAsil(s){return konumAl(s).then(function(c){
     return{saat:anSaat(),hava:WMO[q.weather_code]||null,sicaklik:isFinite(q.temperature_2m)?q.temperature_2m:null,ruzgar:isFinite(q.wind_speed_10m)?q.wind_speed_10m:null,konumKaynak:c.kaynak};
   }).catch(function(){clearTimeout(tm);return{saat:anSaat(),hava:null,sicaklik:null,ruzgar:null,konumKaynak:c.kaynak}});
 });}
+window.havaAl=havaAl;
 /* Ölçümü kaydeder: ölçüm + not + fotoğraflar tek seferde */
 window.olcumEkKaydet=function(s,ol){
   var k=DB.sel;
