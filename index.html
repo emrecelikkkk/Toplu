@@ -45,6 +45,10 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .satir b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
 .satir .ad{font-size:15px}
 .satir small{color:var(--mu);font-size:12.5px}
+.satir-w{display:flex;gap:8px;align-items:stretch;margin:0 0 8px;list-style:none}
+.satir-w .satir{flex:1;margin:0}
+.satir-w .duz{flex:0 0 auto;min-height:0;margin:0;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--ac);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.satir-w .yol{display:block;margin-top:4px;color:var(--ac);font-size:12.5px;font-weight:600}
 .bos-liste{color:var(--mu);font-size:14px;padding:12px 2px}
 @media (max-width:480px){.alan{grid-template-columns:1fr}}
 </style>
@@ -54,7 +58,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 <nav class="sekme" aria-label="Sayfalar"><a href="index.html" class="on">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="limnigraf.html">Limnigraf</a></nav>
 <main>
 <h1>İstasyonlar</h1>
-<p class="lead">İstasyonları bir kez kaydedin. Fotoğraf ve notlar Debi ölçümü sayfasında, ölçüm hesabının altında eklenir.</p>
+<p class="lead">İstasyonları bir kez kaydedin. Konum ve yol tarifi burada, fotoğraf ve notlar Debi ölçümü sayfasında eklenir.</p>
 <span id="durum" class="durum">Yükleniyor…</span>
 
 <section class="kart">
@@ -68,6 +72,16 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 <label>Muline no<input id="mno" autocomplete="off"></label>
 </div>
 <label style="display:flex;flex-direction:column;font-size:12.5px;color:var(--mu);gap:4px;margin-top:10px">Yol tarifi<textarea id="yol" rows="3" style="font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:10px;width:100%" placeholder="İstasyona nasıl ulaşılır: köy, yol, yön, dikkat edilecekler…"></textarea></label>
+<div class="konum" style="margin-top:12px">
+<label style="display:flex;flex-direction:column;font-size:12.5px;color:var(--mu);gap:4px">Konum (enlem, boylam veya Google Haritalar bağlantısı)<input id="konum" placeholder="örn. 39.9334, 32.8597" inputmode="decimal" autocomplete="off" style="font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:10px;min-height:44px;width:100%"></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="konumAl" style="font:inherit;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--ac);background:transparent;color:var(--ac);cursor:pointer">📍 Bulunduğum yeri kullan</button></div>
+<div class="mesaj" id="konumMsg" role="status" style="margin-top:6px"></div>
+<iframe id="harita" title="İstasyon konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="display:none;width:100%;height:240px;border:1px solid var(--bd);border-radius:12px;margin-top:8px"></iframe>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+<a id="yolTarifi" target="_blank" rel="noopener" style="display:none;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;text-decoration:none">🧭 Yol tarifi al</a>
+<a id="haritaAc" target="_blank" rel="noopener" style="display:none;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--ac);color:var(--ac);text-decoration:none">Google Haritada aç</a>
+</div>
+</div>
 <div id="fotoAlan" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)">
 <div style="font-size:13px;color:var(--mu);margin-bottom:8px">İstasyon fotoğrafı <b>(ilk kayıtta zorunlu)</b></div>
 <img id="kayitOnizleme" alt="Seçilen fotoğraf" hidden style="display:block;width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:var(--bg);border:1px solid var(--bd);margin-bottom:8px">
@@ -105,19 +119,22 @@ function liste(){
   $("sayi").textContent=anahtarlar.length?anahtarlar.length+" istasyon":"";
   $("liste").innerHTML=g.length?g.map(function(k){
     var s=tum[k]||{},n=(s.ol||[]).length,yer=[s.hav,s.ark,[s.mt,s.mno].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
-    return '<li><button class="satir'+(duz===k?' on':'')+'" data-k="'+esc(k)+'"><b>'+esc(k)+'</b><span class="ad">'+esc(s.ad||"Ad girilmemiş")+'</span><small>'+esc(yer||"Konum bilgisi yok")+' · '+n+' ölçüm</small></button></li>';
+    var kon=s.konum&&isFinite(s.konum.lat)&&isFinite(s.konum.lng)?s.konum:null;
+    return '<li class="satir-w"><button class="satir'+(duz===k?' on':'')+'" data-k="'+esc(k)+'"><b>'+esc(k)+'</b><span class="ad">'+esc(s.ad||"Ad girilmemiş")+'</span><small>'+esc(yer||"Konum bilgisi yok")+' · '+n+' ölçüm</small>'+(kon?'<span class="yol">🧭 Dokun: yol tarifi</span>':'<span class="yol" style="color:var(--mu)">Konum yok: düzenleyip ekleyin</span>')+'</button><button class="duz" data-d="'+esc(k)+'" type="button">Düzenle</button></li>';
   }).join(""):'<li class="bos-liste">'+(anahtarlar.length?"Aramayla eşleşen istasyon yok.":"Henüz istasyon yok. Yukarıdan ilk istasyonu ekleyin.")+'</li>';
 }
 function duzenle(k){
   duz=k;$("fotoAlan").hidden=true;var s=tum[k]||{};
   $("kod").value=k;$("kod").disabled=true;
   ALANLAR.forEach(function(f){$(f).value=s[f]||""});
+  $("konum").value=s.konum?(s.konum.lat+", "+s.konum.lng):"";konumGuncelle();
   $("baslik").textContent="İstasyonu düzenle";$("sil").hidden=false;
   mesaj("");liste();$("ad").focus();
 }
 function yeni(){
   duz=null;fotoSifirla();$("fotoAlan").hidden=false;$("kod").disabled=false;
   ["kod"].concat(ALANLAR).forEach(function(f){$(f).value=""});
+  $("konum").value="";konumGuncelle();
   $("baslik").textContent="Yeni istasyon";$("sil").hidden=true;liste();
 }
 function kucult(d){
@@ -150,11 +167,14 @@ function kaydet(){
   var kod=$("kod").value.trim();
   if(!kod){mesaj("İstasyon kodu gerekli.",true);$("kod").focus();return}
   if(!duz&&tum[kod]){mesaj("Bu kodda bir istasyon zaten var. Listeden seçip düzenleyin.",true);return}
+  var kon=konumOku($("konum").value);
+  if(kon.hata){mesaj(kon.hata,true);$("konum").focus();return}
   var yeniKayit=!duz;
   var dosya=$("kayitFoto").files[0];
   if(yeniKayit&&!dosya){mesaj("Yeni istasyon için bir fotoğraf eklemeniz gerekli.",true);return}
   var o=tum[kod]||{ol:[]};
   o.kod=kod;ALANLAR.forEach(function(f){o[f]=$(f).value.trim()});
+  o.konum=kon.bos?null:{lat:kon.lat,lng:kon.lng};
   mesaj("Kaydediliyor…");
   var adim=yeniKayit?kucult(dosya).then(function(blob){
     return Store.olcumKaydet({kod:kod,tur:"kayit",tarih:null,not:null,blob:blob});
@@ -173,7 +193,55 @@ function sil(){
   Store.remove(k).then(function(){mesaj(k+" silindi.")},function(e){mesaj("Silinemedi: "+hata(e),true)});
 }
 
-$("liste").addEventListener("click",function(e){var b=e.target.closest(".satir");if(b)duzenle(b.getAttribute("data-k"))});
+/* ---- Konum, Google Haritalar ve yol tarifi ---- */
+function konumOku(metin){
+  var t=String(metin||"").trim();
+  if(!t)return{bos:true};
+  var N="(-?\\d+(?:\\.\\d+)?)",m=null;
+  m=t.match(new RegExp("@"+N+"\\s*,\\s*"+N))||t.match(new RegExp("[?&]q="+N+"[ ,]+"+N))||t.match(new RegExp("!3d"+N+"!4d"+N))||t.match(new RegExp(N+"\\s*[,;\\s]\\s*"+N));
+  if(!m)return{hata:"Koordinat bulunamadı. Örnek: 39.9334, 32.8597 yazın ya da Google Haritalar'da konuma sağ tıklayıp koordinatı kopyalayın. Kısa bağlantılar (maps.app.goo.gl) okunamaz."};
+  var lat=parseFloat(m[1]),lng=parseFloat(m[2]);
+  if(!(lat>=-90&&lat<=90&&lng>=-180&&lng<=180)||(lat===0&&lng===0))return{hata:"Koordinat geçersiz. Enlem -90 ile 90, boylam -180 ile 180 arasında olmalı."};
+  return{lat:lat,lng:lng};
+}
+function konumGoster(on,el,val){el.style.display=on?(el.tagName==="A"?"inline-flex":"block"):"none";if(val!==undefined)el.setAttribute(el.tagName==="A"?"href":"src",val)}
+function konumGuncelle(){
+  var r=konumOku($("konum").value),msg=$("konumMsg"),h=$("harita"),yt=$("yolTarifi"),ha=$("haritaAc");
+  msg.style.color="";
+  if(r.bos){msg.textContent="";[h,yt,ha].forEach(function(e){e.style.display="none"});return}
+  if(r.hata){msg.textContent=r.hata;msg.style.color="#b03a2e";[h,yt,ha].forEach(function(e){e.style.display="none"});return}
+  var c=r.lat+","+r.lng;
+  konumGoster(true,h,"https://www.google.com/maps?q="+c+"&z=16&output=embed");
+  konumGoster(true,yt,"https://www.google.com/maps/dir/?api=1&destination="+c+"&travelmode=driving");
+  konumGoster(true,ha,"https://www.google.com/maps?q="+c+"&z=16");
+  msg.textContent="Konum: "+r.lat.toFixed(6)+", "+r.lng.toFixed(6);
+}
+$("konum").addEventListener("input",konumGuncelle);
+$("konumAl").onclick=function(){
+  var msg=$("konumMsg");
+  if(!navigator.geolocation){msg.textContent="Bu tarayıcı konum almayı desteklemiyor.";msg.style.color="#b03a2e";return}
+  msg.style.color="";msg.textContent="Konum alınıyor…";
+  navigator.geolocation.getCurrentPosition(function(p){
+    $("konum").value=p.coords.latitude.toFixed(6)+", "+p.coords.longitude.toFixed(6);
+    konumGuncelle();
+  },function(e){
+    msg.style.color="#b03a2e";msg.textContent=e.code===1?"Konum izni verilmedi. Tarayıcı ayarlarından konum iznini açın.":"Konum alınamadı, koordinatı elle yazın.";
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+};
+
+$("liste").addEventListener("click",function(e){
+  var d=e.target.closest(".duz");
+  if(d){duzenle(d.getAttribute("data-d"));return}
+  var b=e.target.closest(".satir");if(!b)return;
+  var k=b.getAttribute("data-k"),s=tum[k]||{},kon=s.konum;
+  if(kon&&isFinite(kon.lat)&&isFinite(kon.lng)){
+    /* Dokunulan istasyonun koordinatına Google Haritalar'da yol tarifi aç */
+    window.open("https://www.google.com/maps/dir/?api=1&destination="+kon.lat+","+kon.lng+"&travelmode=driving","_blank","noopener");
+  }else{
+    duzenle(k);
+    mesaj("Bu istasyonun konumu yok. Konumu girin ya da “Bulunduğum yeri kullan” ile alın.");
+  }
+});
 $("ara").addEventListener("input",liste);
 $("kaydet").onclick=kaydet;
 $("temizle").onclick=function(){yeni();mesaj("")};
@@ -188,6 +256,40 @@ Store.ready.then(function(r){
   else{d.textContent="Yalnızca bu tarayıcıda";d.className="durum uyari";mesaj("Paylaşım kapalı: config.js dosyasına Supabase bilgileri girilmemiş. Veriler bu tarayıcıda kalır.")}
   liste();
 });
+})();
+</script>
+<div id="anlik" title="Güncellemek için dokunun" style="position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;background:#fff;border:1px solid #d5e0e6;border-radius:12px;padding:6px 10px;font:12.5px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#12303d;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;text-align:right;max-width:52vw"><b id="anlikSaat">--:--</b><br><span id="anlikHava">Hava alınıyor…</span></div>
+<script>
+/* Anlık saat ve hava durumu kartı (sağ alt köşe). Konum: window.anlikKonum() varsa o, yoksa cihaz konumu. */
+(function(){
+  var SAAT=document.getElementById("anlikSaat"),HAVA=document.getElementById("anlikHava");
+  var WMO={0:"Açık",1:"Çoğunlukla açık",2:"Parçalı bulutlu",3:"Bulutlu",45:"Sisli",48:"Sisli",51:"Hafif çiseleme",53:"Çiseleme",55:"Yoğun çiseleme",56:"Dondurucu çiseleme",57:"Dondurucu çiseleme",61:"Hafif yağmur",63:"Yağmurlu",65:"Şiddetli yağmur",66:"Dondurucu yağmur",67:"Dondurucu yağmur",71:"Hafif kar",73:"Karlı",75:"Yoğun kar",77:"Kar taneleri",80:"Hafif sağanak",81:"Sağanak",82:"Şiddetli sağanak",85:"Kar sağanağı",86:"Yoğun kar sağanağı",95:"Gök gürültülü fırtına",96:"Dolulu fırtına",99:"Dolulu fırtına"};
+  function saatYaz(){var d=new Date();SAAT.textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+  function koordAl(){return new Promise(function(res){
+    var k=typeof window.anlikKonum==="function"?window.anlikKonum():null;
+    if(k&&isFinite(k.lat)&&isFinite(k.lng))return res(k);
+    if(!navigator.geolocation)return res(null);
+    navigator.geolocation.getCurrentPosition(function(p){res({lat:p.coords.latitude,lng:p.coords.longitude})},function(){res(null)},{timeout:10000,maximumAge:600000});
+  });}
+  var yukleniyor=false;
+  function havaYenile(){
+    if(yukleniyor)return;yukleniyor=true;
+    koordAl().then(function(c){
+      if(!c){HAVA.textContent="Konum yok";yukleniyor=false;return}
+      var u="https://api.open-meteo.com/v1/forecast?latitude="+c.lat+"&longitude="+c.lng+"&current=temperature_2m,weather_code&timezone=auto";
+      var ac=typeof AbortController!=="undefined"?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},8000);
+      return fetch(u,ac?{signal:ac.signal}:{}).then(function(r){if(!r.ok)throw new Error("hava");return r.json()}).then(function(j){
+        clearTimeout(tm);var q=j.current||{};
+        var t=isFinite(q.temperature_2m)?String(Math.round(q.temperature_2m*10)/10).replace(".",",")+" °C":"";
+        HAVA.textContent=(WMO[q.weather_code]||"Bilinmiyor")+(t?" · "+t:"");
+      }).catch(function(){clearTimeout(tm);HAVA.textContent="Hava alınamadı"});
+    }).then(function(){yukleniyor=false});
+  }
+  saatYaz();havaYenile();
+  setInterval(saatYaz,30000);
+  setInterval(havaYenile,15*60*1000);
+  document.getElementById("anlik").addEventListener("click",havaYenile);
+  window.anlikYenile=havaYenile;
 })();
 </script>
 </body>
