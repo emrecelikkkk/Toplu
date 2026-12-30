@@ -83,10 +83,10 @@ a{color:#9be4f5}
   <label style="margin-bottom:8px"><input id="m_rw" type="checkbox" checked style="width:auto;margin-right:6px" onchange="calc()">Genişliği 2 ondalığa yuvarla (RASAT ile uyumlu)</label>
   <div class="g">
    <div><label>Muline tipi</label><select id="mtip"><option value="el" selected>Elektronik muline (m/s)</option><option value="p1399">Akım P1-399 (devir)</option></select></div>
-   <div><label>Hız ölçüm yöntemi</label><select id="yon"><option value="dr" selected>Cihazdan okunan hız (m/s)</option><option value="06">Muline: 0,6 derinlik</option><option value="28">Muline: 0,2 + 0,8 derinlik</option></select></div>
+   <div><label>Hız ölçüm yöntemi</label><select id="yon"><option value="dr" selected>Cihazdan okunan hız (m/s)</option><option value="06">Muline: 0,6 derinlik</option><option value="28">Muline: 0,2 + 0,8 derinlik</option><option value="auto">Akım P1-399 otomatik (süre 50 s)</option></select></div>
    <div id="mul"><label>Akım P1-399: v = a·N + b</label><div class="g"><input id="ma" type="number" step="any" placeholder="a" title="a"><input id="mb" type="number" step="any" placeholder="b" title="b"></div></div>
   </div>
-  <div class="n" id="mnote">N = devir/saniye (devir sayısı ÷ süre). a ve b, Akım P1-399 kalibrasyon belgesinden girilmelidir; girilmeden hesap yapılmaz.</div>
+  <div class="n" id="mnote">N = devir ÷ 50 s (süre otomatik). Derinlik 0,40 m ve üzeri: 0,2 ve 0,8 devirleri ortalanır; altında yalnızca 0,6 devri kullanılır. a ve b, kalibrasyon belgesinden girilmelidir.</div>
  </div>
  <div class="card"><h2>Dikey ölçümler</h2>
   <div class="g" style="margin-bottom:10px"><div><label>Eşel başı (m)</label><input id="m_hb" type="number" step="any"></div><div><label>Eşel sonu (m)</label><input id="m_hs" type="number" step="any"></div></div>
@@ -192,17 +192,17 @@ function num(v){var x=parseFloat(String(v).replace(",","."));return isFinite(x)?
 function sample(){rows=[[0,0,0,0,0],[1,0.35,0.18,0,0],[2,0.62,0.36,0,0.26],[3,0.80,0.44,0,0.32],[4,0.70,0.40,0,0.28],[5,0.45,0.25,0,0.19],[6,0,0,0,0]]}
 function render(){
  var y=$("yon").value;
- $("h1").textContent=y==="dr"?"Hız 1 (m/s)":(y==="06"?"Devir (0,6)":"Devir (0,2)");
+ $("h1").textContent=y==="dr"?"Hız 1 (m/s)":(y==="auto"?"Devir (0,2 / 0,6)":(y==="06"?"Devir (0,6)":"Devir (0,2)"));
  $("mul").style.display=y==="dr"?"none":"";$("mnote").style.display=y==="dr"?"none":"";
- $("h2").textContent=y==="dr"?"Hız 2 (m/s)":"Süre (s)";
- $("h3").textContent=y==="28"?"Devir (0,8)":"";
+ $("h2").textContent=y==="dr"?"Hız 2 (m/s)":(y==="auto"?"Süre (50 s, otomatik)":"Süre (s)");
+ $("h3").textContent=(y==="28"||y==="auto")?"Devir (0,8)":"";
  var h="";
  rows.forEach(function(r,i){
   h+='<tr><td><input data-i="'+i+'" data-j="0" type="number" step="any" value="'+r[0]+'"></td>'+
   '<td><input data-i="'+i+'" data-j="1" type="number" step="any" value="'+r[1]+'"></td>'+
   '<td><input data-i="'+i+'" data-j="2" type="number" step="any" value="'+r[2]+'"></td>'+
-  '<td>'+(y==="dr"?'<input data-i="'+i+'" data-j="4" data-v2="1" type="number" step="any" value="'+r[4]+'"'+(r[1]>=0.4?'':' disabled style="visibility:hidden"')+'>':'<input data-i="'+i+'" data-j="3" type="number" step="any" value="'+r[3]+'">')+'</td>'+
-  '<td>'+(y==="28"?'<input data-i="'+i+'" data-j="4" type="number" step="any" value="'+r[4]+'">':"")+'</td>'+
+  '<td>'+(y==="dr"?'<input data-i="'+i+'" data-j="4" data-v2="1" type="number" step="any" value="'+r[4]+'"'+(r[1]>=0.4?'':' disabled style="visibility:hidden"')+'>':(y==="auto"?'<input disabled value="50" title="Süre otomatik 50 s">':'<input data-i="'+i+'" data-j="3" type="number" step="any" value="'+r[3]+'">'))+'</td>'+
+  '<td>'+(y==="28"?'<input data-i="'+i+'" data-j="4" type="number" step="any" value="'+r[4]+'">':(y==="auto"?'<input data-i="'+i+'" data-j="4" data-v2="1" type="number" step="any" value="'+r[4]+'"'+(r[1]>=0.4?'':' disabled style="visibility:hidden"')+'>':""))+'</td>'+
   '<td class="r" id="v'+i+'">–</td><td class="r" id="q'+i+'">–</td>'+
   '<td><button class="b" tabindex="-1" style="margin:0;padding:6px 9px" data-d="'+i+'">✕</button></td></tr>';
  });
@@ -212,6 +212,7 @@ function vel(r,y){
  var a=num($("ma").value),b=num($("mb").value);
  if(r[1]<=0)return 0;
  if(y==="dr")return r[1]>=0.4?(r[2]+r[4])/2:r[2];
+ if(y==="auto"){var TA=50,v1=a*(r[2]/TA)+b;return r[1]>=0.4?(v1+(a*(r[4]/TA)+b))/2:v1}
  var n1=r[3]>0?r[2]/r[3]:NaN;
  if(y==="06")return a*n1+b;
  var n2=r[3]>0?r[4]/r[3]:NaN;
@@ -240,6 +241,7 @@ function calc(){
  if(n-2<5)W+="Dikey sayısı az; güvenilir ölçüm için genelde en az 5–10 dikey önerilir. ";
  if(Fr>1)W+="Froude > 1: akış çok hızlı, ölçümü kontrol edin. ";
  if(y==="dr"&&s.some(function(o){return o.r[1]>=0.4&&!(o.r[4]>0)}))W+="Derinliği 0,40 m ve üzeri olan dikeylerde ikinci hızı da girin. ";
+ if(y==="auto"&&s.some(function(o){return o.r[1]>=0.4&&!(o.r[4]>0)}))W+="Derinliği 0,40 m ve üzeri olan dikeylerde 0,8 devrini girin. ";
  $("W").textContent=W;drawAll();
 }
 function man(){
@@ -253,7 +255,7 @@ function man(){
   '<div><span>Üst genişlik T</span><b>'+f(T,2)+' m</b></div><div><span>Froude</span><b>'+f(Fr,2)+' '+(Fr<1?"(nehir rejimi)":"(sel rejimi)")+'</b></div>';
 }
 $("tb").addEventListener("input",function(e){var t=e.target;if(t.dataset.i===undefined)return;rows[+t.dataset.i][+t.dataset.j]=num(t.value)||0;
- if(t.dataset.j==="1"&&$("yon").value==="dr"){var v2=$("tb").querySelector('[data-i="'+t.dataset.i+'"][data-v2]');if(v2){var on=rows[+t.dataset.i][1]>=0.4;v2.disabled=!on;v2.style.visibility=on?"visible":"hidden"}}
+ if(t.dataset.j==="1"&&($("yon").value==="dr"||$("yon").value==="auto")){var v2=$("tb").querySelector('[data-i="'+t.dataset.i+'"][data-v2]');if(v2){var on=rows[+t.dataset.i][1]>=0.4;v2.disabled=!on;v2.style.visibility=on?"visible":"hidden"}}
  calc()});
 $("tb").addEventListener("focusin",function(e){if(e.target.select)e.target.select()});
 $("tb").addEventListener("keydown",function(e){if(e.key!=="Enter")return;var t=e.target;if(t.dataset.i===undefined)return;e.preventDefault();var all=[].slice.call($("tb").querySelectorAll("input:not([disabled])"));var k=all.indexOf(t);if(k<0)return;if(k<all.length-1){all[k+1].focus()}else{$("add").click();var a2=[].slice.call($("tb").querySelectorAll("input:not([disabled])"));if(a2[k+1])a2[k+1].focus()}});
@@ -264,7 +266,7 @@ $("clr").onclick=function(){window.photoPending=false;$("pcf").style.display="no
 function mtipUygula(){
  var el=$("mtip").value==="el",y=$("yon");
  if(el){y.value="dr";y.disabled=true}
- else{y.disabled=false;if(y.value==="dr")y.value="06"}
+ else{y.value="auto";y.disabled=true}
  $("mul").style.display=el?"none":"";
  $("mnote").style.display=el?"none":"";
  if(!el){var ab=null;try{ab=JSON.parse(localStorage.getItem("mul_p1399")||"null")}catch(e){}
