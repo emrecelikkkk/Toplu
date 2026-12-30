@@ -64,7 +64,6 @@ td.r{font-variant-numeric:tabular-nums;color:var(--mu);font-size:13px;white-spac
  </div>
  <div class="card"><h2>Ölçüm bilgisi</h2><div class="g">
   <div><label>Tarih</label><input id="m_dt" type="date"></div><div></div>
-  <div><label>Eşel başı (m)</label><input id="m_hb" type="number" step="any"></div><div><label>Eşel sonu (m)</label><input id="m_hs" type="number" step="any"></div>
  </div></div>
  <div class="card" id="pc" style="display:none"><h2>Föy fotoğrafından oku</h2><input id="pf" type="file" accept="image/*" style="display:none">
   <button class="b p" id="pb" style="width:100%;margin:0;padding:15px;font-size:16px">📷 Föy fotoğrafı çek / yükle</button>
@@ -80,6 +79,7 @@ td.r{font-variant-numeric:tabular-nums;color:var(--mu);font-size:13px;white-spac
   <div class="n" id="mnote">N = devir/saniye (devir sayısı ÷ süre). a ve b değerleri pervanenin kalibrasyon belgesinden alınmalı; varsayılanlar örnektir.</div>
  </div>
  <div class="card"><h2>Dikey ölçümler</h2>
+  <div class="g" style="margin-bottom:10px"><div><label>Eşel başı (m)</label><input id="m_hb" type="number" step="any"></div><div><label>Eşel sonu (m)</label><input id="m_hs" type="number" step="any"></div></div>
   <div class="sc"><table><thead><tr><th>Mesafe (m)</th><th>Derinlik (m)</th><th id="h1">Devir</th><th id="h2">Süre (s)</th><th class="" id="h3"></th><th>v (m/s)</th><th>q (m³/s)</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
   <button class="b" id="add">+ Dikey ekle</button><button class="b" id="smp">Örnek veri</button><button class="b" id="clr">Temizle</button>
   <div class="n">Kıyı noktalarını derinlik 0 olarak ekleyin (ilk ve son satır). Hesap orta kesit yöntemiyle yapılır. Derinlik 0,40 m ve üzeriyse İkinci hız kutusu açılır (Tab/Enter ile geçilir), iki hızın ortalaması alınır; altında tek hız kullanılır.</div>
