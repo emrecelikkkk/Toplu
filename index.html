@@ -82,8 +82,6 @@ h1,h2{color:var(--tx)}
 <label>İstasyon adı<input id="ad" autocomplete="off"></label>
 <label>Havza<input id="hav" autocomplete="off"></label>
 <label>Akarsu<input id="ark" autocomplete="off"></label>
-<label>Muline tipi<input id="mt" autocomplete="off"></label>
-<label>Muline no<input id="mno" autocomplete="off"></label>
 </div>
 <label style="display:flex;flex-direction:column;font-size:12.5px;color:var(--mu);gap:4px;margin-top:10px">Yol tarifi<textarea id="yol" rows="3" style="font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:10px;width:100%" placeholder="İstasyona nasıl ulaşılır: köy, yol, yön, dikkat edilecekler…"></textarea></label>
 <div class="konum" style="margin-top:12px">
@@ -115,11 +113,15 @@ h1,h2{color:var(--tx)}
 <div class="sayi" id="sayi"></div>
 <ul id="liste"></ul>
 </section>
+<section class="kart" id="detayKart" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="detayBaslik" style="margin:0"></h2><button type="button" id="detayKapat" style="min-height:40px">Kapat</button></div>
+<div id="detay" style="margin-top:12px"></div>
+</section>
 </main>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var ALANLAR=["ad","hav","ark","mt","mno","yol"];
+var ALANLAR=["ad","hav","ark","yol"];
 var tum={},duz=null;
 
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -129,12 +131,12 @@ function hata(e){return (e&&e.message)||e}
 function liste(){
   var q=$("ara").value.trim().toLowerCase();
   var anahtarlar=Object.keys(tum).sort(function(a,b){return a.localeCompare(b,"tr")});
-  var g=anahtarlar.filter(function(k){var s=tum[k]||{};return !q||[k,s.ad,s.hav,s.ark,s.mt,s.mno].join(" ").toLowerCase().indexOf(q)>=0});
+  var g=anahtarlar.filter(function(k){var s=tum[k]||{};return !q||[k,s.ad,s.hav,s.ark].join(" ").toLowerCase().indexOf(q)>=0});
   $("sayi").textContent=anahtarlar.length?anahtarlar.length+" istasyon":"";
   $("liste").innerHTML=g.length?g.map(function(k){
-    var s=tum[k]||{},n=(s.ol||[]).length,yer=[s.hav,s.ark,[s.mt,s.mno].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
+    var s=tum[k]||{},n=(s.ol||[]).length,yer=[s.hav,s.ark].filter(Boolean).join(" · ");
     var kon=s.konum&&isFinite(s.konum.lat)&&isFinite(s.konum.lng)?s.konum:null;
-    return '<li class="satir-w"><button class="satir'+(duz===k?' on':'')+'" data-k="'+esc(k)+'"><b>'+esc(k)+'</b><span class="ad">'+esc(s.ad||"Ad girilmemiş")+'</span><small>'+esc(yer||"Konum bilgisi yok")+' · '+n+' ölçüm</small>'+(kon?'<span class="yol">🧭 Dokun: yol tarifi</span>':'<span class="yol" style="color:var(--mu)">Konum yok: düzenleyip ekleyin</span>')+'</button><button class="duz" data-d="'+esc(k)+'" type="button">Düzenle</button></li>';
+    return '<li class="satir-w"><button class="satir'+(duz===k?' on':'')+'" data-k="'+esc(k)+'"><b>'+esc(k)+'</b><span class="ad">'+esc(s.ad||"Ad girilmemiş")+'</span><small>'+esc(yer||"Konum bilgisi yok")+' · '+n+' ölçüm</small>'+'<span class="yol">Dokun: ölçümleri ve bilgiyi görün'+(kon?' · yol tarifi':'')+'</span>'+'</button><button class="duz" data-d="'+esc(k)+'" type="button">Düzenle</button></li>';
   }).join(""):'<li class="bos-liste">'+(anahtarlar.length?"Aramayla eşleşen istasyon yok.":"Henüz istasyon yok. Yukarıdan ilk istasyonu ekleyin.")+'</li>';
 }
 function duzenle(k){
@@ -243,18 +245,39 @@ $("konumAl").onclick=function(){
   },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 };
 
+/* ---- İstasyon detayı: bilgi, Hız-Alan ve ADCP ölçümleri ---- */
+function tarihYaz(t){return t?String(t).split("-").reverse().join("."):"-"}
+function fx(v,d){return typeof v==="number"&&isFinite(v)?v.toFixed(d).replace(".",","):"-"}
+function tabloSatir(cells){return "<tr>"+cells.map(function(c){return "<td>"+c+"</td>"}).join("")+"</tr>"}
+function detayGoster(k){
+  var s=tum[k]||{};
+  var ol=(s.ol||[]).slice().sort(function(a,b){return a.t<b.t?1:a.t>b.t?-1:0});
+  var ad=(s.adcp||[]).slice().sort(function(a,b){return a.t<b.t?1:a.t>b.t?-1:0});
+  var kon=s.konum&&isFinite(s.konum.lat)&&isFinite(s.konum.lng)?s.konum:null;
+  var yol=kon?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+kon.lat+','+kon.lng+'&travelmode=driving" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;background:var(--ac);color:#fff;font-weight:600;text-decoration:none">🧭 Yol tarifi al</a>':'<span class="n" style="color:var(--mu)">Konum girilmemiş.</span>';
+  var bilgi='<div style="font-size:14px;line-height:1.7"><div><b>Havza:</b> '+esc(s.hav||"-")+'</div><div><b>Akarsu:</b> '+esc(s.ark||"-")+'</div>'+
+    (s.yol?'<div style="white-space:pre-wrap"><b>Yol tarifi:</b> '+esc(s.yol)+'</div>':'')+
+    (kon?'<div><b>Konum:</b> '+kon.lat.toFixed(6)+', '+kon.lng.toFixed(6)+'</div>':'')+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+yol+'<button type="button" id="detayDuz" style="min-height:44px">Düzenle</button></div>';
+  var tbl='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:var(--mu)"><th style="padding:6px">Tarih</th><th>H (m)</th><th>Q (m³/s)</th><th>A (m²)</th><th>V (m/s)</th></tr></thead><tbody>';
+  tbl+=ol.length?ol.map(function(m){return '<tr style="border-top:1px solid var(--bd)"><td style="padding:6px">'+esc(tarihYaz(m.t))+(m.saat?'<br><small style="color:var(--mu)">'+esc(m.saat)+(m.hava?' · '+esc(m.hava):'')+'</small>':'')+'</td><td>'+fx(m.H,2)+'</td><td>'+fx(m.Q,3)+'</td><td>'+fx(m.A,2)+'</td><td>'+fx(m.V,3)+'</td></tr>'}).join(""):'<tr><td colspan="5" style="padding:6px;color:var(--mu)">Hız-Alan ölçümü yok.</td></tr>';
+  tbl+='</tbody></table></div>';
+  var adt='';
+  if(ad.length){adt='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;color:var(--mu)"><th style="padding:6px">Tarih</th><th>Q (m³/s)</th><th>Eşel (m)</th><th>Su / Hava</th><th>Ekip</th></tr></thead><tbody>'+ad.map(function(r){return '<tr style="border-top:1px solid var(--bd)"><td style="padding:6px">'+esc(tarihYaz(r.t))+(r.saat?'<br><small style="color:var(--mu)">'+esc(r.saat)+'</small>':'')+'</td><td>'+fx(r.Q,3)+'</td><td>'+fx(r.esel,2)+'</td><td>'+esc([r.su,r.hava].filter(Boolean).join(" / ")||"-")+'</td><td>'+esc(r.ekip||"-")+'</td></tr>'}).join("")+'</tbody></table></div>'}
+  else adt='<div style="color:var(--mu)">ADCP ölçümü yok.</div>';
+  $("detayBaslik").textContent=k+(s.ad?" · "+s.ad:"");
+  $("detay").innerHTML=bilgi+'<h3 style="font-size:15px;margin:14px 0 6px">Hız-Alan ölçümleri ('+ol.length+')</h3>'+tbl+'<h3 style="font-size:15px;margin:14px 0 6px">ADCP ölçümleri ('+ad.length+')</h3>'+adt;
+  $("detayKart").hidden=false;
+  $("detayDuz").onclick=function(){duzenle(k)};
+  $("detayKart").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("detayKapat").onclick=function(){$("detayKart").hidden=true};
+
 $("liste").addEventListener("click",function(e){
   var d=e.target.closest(".duz");
   if(d){duzenle(d.getAttribute("data-d"));return}
   var b=e.target.closest(".satir");if(!b)return;
-  var k=b.getAttribute("data-k"),s=tum[k]||{},kon=s.konum;
-  if(kon&&isFinite(kon.lat)&&isFinite(kon.lng)){
-    /* Dokunulan istasyonun koordinatına Google Haritalar'da yol tarifi aç */
-    window.open("https://www.google.com/maps/dir/?api=1&destination="+kon.lat+","+kon.lng+"&travelmode=driving","_blank","noopener");
-  }else{
-    duzenle(k);
-    mesaj("Bu istasyonun konumu yok. Konumu girin ya da “Bulunduğum yeri kullan” ile alın.");
-  }
+  detayGoster(b.getAttribute("data-k"));
 });
 $("ara").addEventListener("input",liste);
 $("kaydet").onclick=kaydet;
