@@ -82,10 +82,11 @@ a{color:#9be4f5}
  <div class="card"><h2>Ölçüm ayarları</h2>
   <label style="margin-bottom:8px"><input id="m_rw" type="checkbox" checked style="width:auto;margin-right:6px" onchange="calc()">Genişliği 2 ondalığa yuvarla (RASAT ile uyumlu)</label>
   <div class="g">
+   <div><label>Muline tipi</label><select id="mtip"><option value="el" selected>Elektronik muline (m/s)</option><option value="p1399">Akım P1-399 (devir)</option></select></div>
    <div><label>Hız ölçüm yöntemi</label><select id="yon"><option value="dr" selected>Cihazdan okunan hız (m/s)</option><option value="06">Muline: 0,6 derinlik</option><option value="28">Muline: 0,2 + 0,8 derinlik</option></select></div>
-   <div id="mul"><label>Muline: v = a·N + b</label><div class="g"><input id="ma" type="number" step="any" value="0.2548" title="a"><input id="mb" type="number" step="any" value="0.0086" title="b"></div></div>
+   <div id="mul"><label>Akım P1-399: v = a·N + b</label><div class="g"><input id="ma" type="number" step="any" placeholder="a" title="a"><input id="mb" type="number" step="any" placeholder="b" title="b"></div></div>
   </div>
-  <div class="n" id="mnote">N = devir/saniye (devir sayısı ÷ süre). a ve b değerleri pervanenin kalibrasyon belgesinden alınmalı; varsayılanlar örnektir.</div>
+  <div class="n" id="mnote">N = devir/saniye (devir sayısı ÷ süre). a ve b, Akım P1-399 kalibrasyon belgesinden girilmelidir; girilmeden hesap yapılmaz.</div>
  </div>
  <div class="card"><h2>Dikey ölçümler</h2>
   <div class="g" style="margin-bottom:10px"><div><label>Eşel başı (m)</label><input id="m_hb" type="number" step="any"></div><div><label>Eşel sonu (m)</label><input id="m_hs" type="number" step="any"></div></div>
@@ -219,6 +220,8 @@ function vel(r,y){
 function calc(){
  var y=$("yon").value,W="",s=rows.slice().map(function(r,i){return{r:r,i:i}}).sort(function(a,b){return a.r[0]-b.r[0]});
  var Q=0,A=0,n=s.length;
+ var p1=$("mtip").value==="p1399",ea=num($("ma").value),eb=num($("mb").value);
+ if(p1&&(!isFinite(ea)||!isFinite(eb))){$("Q").innerHTML="–";$("K").innerHTML="";$("W").textContent="Akım P1-399 için a ve b katsayılarını kalibrasyon belgesinden girin.";cur=null;drawAll();return}
  if(n<3){$("Q").innerHTML="–";$("K").innerHTML="";$("W").textContent="En az 3 dikey gerekli.";cur=null;drawAll();return}
  s.forEach(function(o,k){
   var x=o.r[0],xp=k>0?s[k-1].r[0]:x,xn=k<n-1?s[k+1].r[0]:x;
@@ -258,7 +261,20 @@ $("tb").addEventListener("click",function(e){var d=e.target.dataset.d;if(d===und
 $("add").onclick=function(){var l=rows.length?rows[rows.length-1][0]+1:0;rows.push([l,0,0,0,0]);render()};
 $("smp").onclick=function(){sample();render()};
 $("clr").onclick=function(){window.photoPending=false;$("pcf").style.display="none";rows=[[0,0,0,0,0],[1,0,0,0,0],[2,0,0,0,0]];render()};
+function mtipUygula(){
+ var el=$("mtip").value==="el",y=$("yon");
+ if(el){y.value="dr";y.disabled=true}
+ else{y.disabled=false;if(y.value==="dr")y.value="06"}
+ $("mul").style.display=el?"none":"";
+ $("mnote").style.display=el?"none":"";
+ if(!el){var ab=null;try{ab=JSON.parse(localStorage.getItem("mul_p1399")||"null")}catch(e){}
+  $("ma").value=ab&&ab.a!=null?ab.a:"";$("mb").value=ab&&ab.b!=null?ab.b:"";}
+}
+$("mtip").addEventListener("change",function(){try{localStorage.setItem("mtip",$("mtip").value)}catch(e){}mtipUygula();render()});
+["ma","mb"].forEach(function(i){$(i).addEventListener("input",function(){if($("mtip").value==="p1399"){try{localStorage.setItem("mul_p1399",JSON.stringify({a:$("ma").value,b:$("mb").value}))}catch(e){}}})});
 ["yon","ma","mb"].forEach(function(i){$(i).addEventListener("input",render)});
+try{var sonMtip=localStorage.getItem("mtip");if(sonMtip)$("mtip").value=sonMtip}catch(e){}
+mtipUygula();
 ["mb2","mm","my","ms","mn"].forEach(function(i){$(i).addEventListener("input",man)});
 $("nsel").onchange=function(){if(this.value){$("mn").value=this.value;man()}};
 $("t1").onclick=function(){$("p1").classList.remove("hide");$("p2").classList.add("hide");$("t1").classList.add("on");$("t2").classList.remove("on")};
@@ -341,7 +357,8 @@ $("m_save").onclick=function(){var s=S();if(window.photoPending&&!$("pchk").chec
  if(!cur||!(cur.Q>0)){msg("Önce ölçüm verilerini girin.");return}
  var h=hCur();if(!isFinite(h)){msg("Eşel başı ve eşel sonu girilmeli.");return}
  var dt=$("m_dt").value;if(!dt){msg("Tarih girin.");return}
- var ol={id:Date.now(),t:dt,hb:num($("m_hb").value),hs:num($("m_hs").value),H:h,Q:cur.Q,A:cur.A,V:cur.V,r:rows.map(function(r){return r.slice()})};
+ var ol={id:Date.now(),t:dt,hb:num($("m_hb").value),hs:num($("m_hs").value),H:h,Q:cur.Q,A:cur.A,V:cur.V,r:rows.map(function(r){return r.slice()}),mtip:$("mtip").value,yon:$("yon").value};
+ if(ol.mtip==="p1399"){ol.a=num($("ma").value);ol.b=num($("mb").value)}
  $("m_save").disabled=true;msg("Saat ve hava durumu alınıyor…");
  window.havaAl(s).then(function(a){
    ol.saat=a.saat;ol.hava=a.hava;ol.sicaklik=a.sicaklik;ol.ruzgar=a.ruzgar;
@@ -353,7 +370,7 @@ $("hist").addEventListener("click",function(e){var t=e.target,s=S();if(!s)return
  if(t.dataset.x){if(!confirm("Bu ölçüm silinsin mi?"))return;s.ol=s.ol.filter(function(m){return String(m.id)!==t.dataset.x});dbSave();drawAll()}
  else if(t.dataset.o){var m=s.ol.filter(function(m){return String(m.id)===t.dataset.o})[0];if(!m)return;window.olcumAc&&window.olcumAc(m);
   if(!m.r||!m.r.length){msg("Bu kayıtta ölçüm satırı yok.");return}
-  rows=m.r.map(function(r){return r.slice()});$("yon").value="dr";$("m_dt").value=m.t;$("m_hb").value=m.hb;$("m_hs").value=m.hs;render();window.scrollTo(0,0)}});
+  rows=m.r.map(function(r){return r.slice()});$("mtip").value=m.mtip||"el";mtipUygula();$("yon").value=m.yon||"dr";if(m.mtip==="p1399"&&m.a!=null&&m.b!=null){$("ma").value=m.a;$("mb").value=m.b}$("m_dt").value=m.t;$("m_hb").value=m.hb;$("m_hs").value=m.hs;render();window.scrollTo(0,0)}});
 ["m_hb","m_hs"].forEach(function(i){$(i).addEventListener("input",drawAll)});
 $("m_csv").onclick=function(){var s=S();if(!s||!s.ol.length){msg("Aktarılacak kayıt yok.");return}
  var L=["Kod;Ad;Havza;Akarsu;Muline;Tarih;Eşel başı (m);Eşel sonu (m);Ort. eşel (m);Q (m³/s);Alan (m²);Hız (m/s)"];
