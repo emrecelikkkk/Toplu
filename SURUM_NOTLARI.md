@@ -83,3 +83,7 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 
 ## v23
 - ADCP: su ölçülemeyen örneklerde (sığ kıyı) bekleme süresi artık yol sayılmıyor. Simülasyonda 35 cm ve altı derinlikte ortalama fazla hesap %13-19 iken %2 civarına indi.
+
+## v24 – Saha dayanıklılığı
+- Cihaz kapanıp açılırsa ölçüm aynı kayıtta kendiliğinden sürer.
+- Cihaz hazırlanırken iptal veya kopma uygulamayı kilitlemez.

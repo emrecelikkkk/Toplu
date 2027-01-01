@@ -223,7 +223,8 @@ var D = {
   cmd: function (list, done) { // her komuttan sonra > bekle
     var me = this, errs = []; (function next() { if (!list.length) return done(errs); var c = list.shift(); me.expect(/>\s*$/, 4000, function (t) { if (/ERR/i.test(t)) errs.push(c); setTimeout(next, 60); }, function () { errs.push(c); next(); }); yolla(c + '\r'); })(); },
   start: function (ok) { // veri akisini baslat
-    var me = this; if (this.st === 'ping') return ok(); this.set('setup');
+    var me = this; if (this.st === 'ping') return ok(); this.cb = ok; if (this.st === 'setup' && !this.sim) return; this.set('setup'); // hazirlik surerken gelen yeni istek siraya girer
+    ok = function () { var f = me.cb; me.cb = null; if (f) f(); };
     if (this.sim) { this.set('ping'); this.tim = setInterval(function () { me.simTick(); }, 275); return ok(); }
     this.wake(function () {
       var d = new Date(), ts = 'TS' + p2(d.getFullYear() % 100) + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ',' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), c = ['CR1', ts];
@@ -234,8 +235,10 @@ var D = {
         if (errs.length && deep) me.cmd(['WS10', 'WN20', 'WM12'], function () { toast('Bu StreamPro 2 m’den derini ölçmüyor. 10 cm’lik hücrelerle devam ediliyor.'); run(); });
         else { if (errs.length) toast('Cihaz şu ayarı kabul etmedi: ' + errs.join(', ')); run(); }
       });
-    }, function () { me.set('idle'); L = null; N.record(''); if (M && M.cur) { N.remove(M.cur.raw); delete M.cur; persist(); } go({ n: 'm' }); banner('Cihaz cevap vermiyor. Cihazı kapatıp açın, WinRiver II’nin bağlı olmadığından emin olun.', true); });
+    }, function () { if (me.st === 'off' || me.st === 'conn') return; if (me.res) { me.st = 'ping'; me.res = false; me.lastData = Date.now(); banner('Cihaz cevap vermiyor, yeniden denenecek. Cihazın açık olduğuna bakın.', true); return; } me.set('idle'); me.cb = null; if (!M) return; if (!L && view.n !== 'm') return; L = null; N.record(''); if (M && M.cur) { N.remove(M.cur.raw); delete M.cur; persist(); } go({ n: 'm' }); banner('Cihaz cevap vermiyor. Cihazı kapatıp açın, WinRiver II’nin bağlı olmadığından emin olun.', true); });
   },
+  /* cihaz kapanip acildiysa: ayni kaydi bozmadan olcumu cihazda yeniden baslat */
+  resume: function () { var me = this; if (!L || this.sim || this.res || this.st !== 'ping') return; this.res = true; banner('Cihaz yeniden başlatılıyor, olduğunuz yerde bekleyin.', true); this.st = 'idle'; this.start(function () { me.res = false; me.lost = false; if (L) N.record(L.raw); banner(''); toast('Ölçüm sürüyor. Arada veri boşluğu oldu.'); }); },
   simTick: function () { var s = this.sim; if (!L || !s) return; var b = s.next(); N.appendB64(L.raw, b64e(b)); this.data(b); },
   data: function (b) {
     if (this.wait) { var s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); this.txt = (this.txt + s).slice(-6000); if (this.wait.re.test(this.txt)) { var w = this.wait; this.wait = null; clearTimeout(this.wtm); w.ok(this.txt); } return; }
@@ -247,7 +250,7 @@ var D = {
 window.onBt = function (ev, arg) {
   if (ev === 'd') { var gb = b64d(arg); log('GELEN', gb); return D.data(gb); }
   log('DURUM', ev); if (ev === 'ok') logBin = 0;
-  if (ev === 'ok') { if (D.lost) { D.set('ping'); toast('Bağlantı geri geldi, ölçüm sürüyor'); } else { D.set('setup'); D.wake(function () { D.set('idle'); toast((D.model || 'Cihaz') + ' bağlandı' + (D.fw ? ', yazılım ' + D.fw : '')); }, function () { D.set('idle'); banner(N.web && !DROID ? 'Port açıldı ama cihaz cevap vermedi. COM numarası doğru mu, adaptör cihaza bağlı mı?' : 'Bluetooth bağlandı ama cihaz cevap vermedi. Doğru cihazı seçtiniz mi?', true); }); } return; }
+  if (ev === 'ok') { if (D.lost) { D.res = false; D.cb = null; clearTimeout(D.wtm); D.wait = null; D.set('ping'); var oncekiVeri = D.lastData; setTimeout(function () { if (L && D.st === 'ping' && D.lastData === oncekiVeri) D.resume(); }, 6000); toast('Bağlantı geri geldi, ölçüm sürüyor'); } else { D.set('setup'); D.wake(function () { D.set('idle'); toast((D.model || 'Cihaz') + ' bağlandı' + (D.fw ? ', yazılım ' + D.fw : '')); }, function () { D.set('idle'); banner(N.web && !DROID ? 'Port açıldı ama cihaz cevap vermedi. COM numarası doğru mu, adaptör cihaza bağlı mı?' : 'Bluetooth bağlandı ama cihaz cevap vermedi. Doğru cihazı seçtiniz mi?', true); }); } return; }
   if (ev === 'lost' || ev === 'fail') {
     if (L && !D.sim) { D.lost = true; D.set('conn'); banner('Bluetooth koptu, yeniden bağlanılıyor. Cihaza yaklaşın, olduğunuz yerde bekleyin.', true); setTimeout(function () { if (L && D.lost) N.connect(D.addr); }, 2500); }
     else { D.set('off'); banner(ev === 'fail' ? N.web && !DROID ? 'COM portu açılamadı. WinRiver II, ParaniWin veya TRDI Toolz açıksa kapatıp yeniden deneyin.' : 'Bağlanılamadı. Cihaz açık ve yakında mı? Başka bilgisayara bağlıysa önce onu kapatın.' : 'Cihaz bağlantısı kesildi.', true); }
@@ -255,7 +258,7 @@ window.onBt = function (ev, arg) {
   if (ev === 'perm') { D.set('off'); banner('Bluetooth izni verilmedi. Telefon ayarlarından “Yakındaki cihazlar” iznini açın.', true); }
   if (ev === 'off') { D.set('off'); banner('Telefonun Bluetooth’u kapalı.', true); }
 };
-setInterval(function () { if (L && D.st === 'ping' && !D.sim && Date.now() - D.lastData > 12000) banner('12 saniyedir veri gelmiyor. Cihaza yaklaşın.', true); }, 3000);
+setInterval(function () { if (!L || D.st !== 'ping' || D.sim || D.lost) return; var g = Date.now() - D.lastData; if (g > 20000) D.resume(); else if (g > 12000) banner('12 saniyedir veri gelmiyor. Cihaza yaklaşın.', true); }, 3000);
 function connSheet() {
   if (D.st !== 'off') return sheet('<h3>' + esc(D.label()) + '</h3><p class="mut">' + (D.sim ? 'Veriler yapay üretiliyor, gerçek ölçüm değildir.' : esc(D.name) + (D.fw ? ', yazılım ' + esc(D.fw) : '')) + '</p><div class="acts"><button class="sec" data-a="close">Kapat</button><button class="rec" data-a="disc">Bağlantıyı kes</button></div>' + logBtn());
   if (N.web) return sheet('<h3>Cihaz bağla</h3>' + (!N.serial ? '<p>Bu tarayıcı cihaza bağlanamıyor. Sayfayı ' + (DROID ? 'telefonda güncel <b>Chrome</b> ile açın.' : 'bilgisayarda <b>Chrome</b> veya <b>Edge</b> ile açın.') + '</p>'
@@ -270,9 +273,9 @@ function begin(meta, mbt) {
   var id = Date.now().toString(36), no = M.t.reduce(function (a, t) { return Math.max(a, t.no); }, 0) + 1; if (D.sim) M.sim = true;
   L = { raw: 'ham_' + M.id + '_' + id + '.PD0', ens: [], meta: meta, phase: 1, mark: 0, no: no, mbt: mbt }; L.meta.draft = M.draft; simBoat(); N.keepOn(true);
   M.cur = { raw: L.raw, meta: Object.assign({}, meta), mbt: !!mbt, at: Date.now() }; persist();
-  go({ n: 'live' }); D.start(function () { N.record(L.raw); D.str = null; });
+  var bu = L; go({ n: 'live' }); D.start(function () { if (L !== bu) return; N.record(L.raw); D.str = null; });
 }
-function stopLive() { N.record(''); if (N.keep) N.keep(L.raw); N.keepOn(false); if (D.sim) { clearInterval(D.tim); D.st = 'idle'; } D.lost = false; var x = L; L = null; if (M && M.cur) { delete M.cur; persist(); } banner(''); return x; }
+function stopLive() { N.record(''); if (N.keep) N.keep(L.raw); N.keepOn(false); if (D.sim) { clearInterval(D.tim); D.st = 'idle'; } D.lost = false; D.res = false; D.cb = null; var x = L; L = null; if (M && M.cur) { delete M.cur; persist(); } banner(''); return x; }
 /* WinRiver II .mmt + PD0 dosyalari */
 function decodeXml(b) { var h = String.fromCharCode.apply(null, b.subarray(0, 200)), m = /encoding=["']([\w-]+)["']/i.exec(h), enc = m ? m[1] : 'utf-8'; try { return new TextDecoder(enc, { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1254').decode(b); } }
 function parseMmt(b) {
