@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diğer yerler · Hidrometri</title>
+<meta name="theme-color" content="#083d57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="pwa.js"></script>
+<style>
+:root{--bg:#f4f7f9;--card:#fff;--tx:#12303d;--mu:#5b7482;--ac:#0b7a9e;--ac2:#e3f3f8;--bd:#d5e0e6;--bad:#b03a2e;--ok:#0a7f4f;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a20;--card:#16262e;--tx:#e6f1f5;--mu:#8fa8b4;--ac:#4cc3e6;--ac2:#18353f;--bd:#27404b;--bad:#ff8a7a;--ok:#4fd18f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:0 14px 60px}
+h1{font-size:22px;margin:4px 0 4px}
+.lead{margin:0 0 12px;color:var(--mu);font-size:14px}
+.durum{display:inline-block;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);margin-bottom:12px}
+.durum.tamam{color:var(--ok);border-color:var(--ok)}
+.durum.uyari{color:var(--ac);border-color:var(--ac)}
+.durum.hata{color:var(--bad);border-color:var(--bad)}
+.kart{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.kart h2{font-size:13px;margin:0 0 10px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.alan{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.alan label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mu);gap:4px}
+input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:10px;min-height:44px;width:100%}
+input:disabled{opacity:.6}
+input:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--ac);background:transparent;color:var(--ac);cursor:pointer}
+button.ana{background:var(--ac);color:#fff;font-weight:600}
+button.tehlike{border-color:var(--bad);color:var(--bad)}
+button[hidden]{display:none}
+.mesaj{min-height:20px;font-size:13.5px;color:var(--mu);margin-top:10px}
+.mesaj.hata{color:var(--bad)}
+.ara{margin-bottom:10px}
+.sayi{font-size:13px;color:var(--mu);margin:4px 2px 6px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.satir{width:100%;text-align:left;min-height:0;padding:12px;display:grid;gap:2px;border-color:var(--bd);color:var(--tx);background:var(--card)}
+.satir.on{border-color:var(--ac);background:var(--ac2)}
+.satir b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.satir .ad{font-size:15px}
+.satir small{color:var(--mu);font-size:12.5px}
+.satir-w{display:flex;gap:8px;align-items:stretch;margin:0 0 8px;list-style:none}
+.satir-w .satir{flex:1;margin:0}
+.satir-w .duz{flex:0 0 auto;min-height:0;margin:0;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--ac);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.satir-w .yol{display:block;margin-top:4px;color:var(--ac);font-size:12.5px;font-weight:600}
+.bos-liste{color:var(--mu);font-size:14px;padding:12px 2px}
+@media (max-width:480px){.alan{grid-template-columns:1fr}}
+</style>
+<style id="tema-birlesik">
+:root:root:root{--bg:#0a3d66;--card:rgba(255,255,255,.10);--tx:#f2f8fc;--mu:#c3dced;--ac:#67d4ec;--ac2:rgba(103,212,236,.16);--bd:rgba(195,220,237,.30);--bad:#fca5a5;--ok:#6ee7b7;--muted:#c3dced;--accent:#67d4ec;--line:rgba(195,220,237,.30);--kagit:#0a3d66;--kutu:rgba(255,255,255,.10);--cizgi:rgba(195,220,237,.30);--murekkep:#f2f8fc;--soluk:#c3dced;--pas:#67d4ec;--kalem:#9be4f5;--yesil:#6ee7b7;color-scheme:dark}
+html,body{background-color:#0a3d66 !important}
+body{background:radial-gradient(circle at 12% 0%,rgba(56,189,248,.30),transparent 45%),radial-gradient(circle at 92% 100%,rgba(20,184,166,.24),transparent 50%),linear-gradient(160deg,#0b4f7d 0%,#0a3d66 55%,#0b5a6b 100%) fixed !important;color:var(--tx);padding-bottom:110px !important}
+.card,.kart{background:var(--card);border:1px solid rgba(103,212,236,.28);border-radius:18px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(2,20,40,.25)}
+input,select,textarea{background:rgba(7,40,70,.55) !important;color:var(--tx) !important;border:1px solid rgba(195,220,237,.35) !important;border-radius:12px !important}
+input::placeholder,textarea::placeholder{color:#8fb3c9}
+input:focus,select:focus,textarea:focus{border-color:#67d4ec !important;box-shadow:0 0 0 3px rgba(103,212,236,.25) !important;outline:none}
+button.b{background:rgba(7,40,70,.5);color:var(--tx);border:1px solid rgba(195,220,237,.35);border-radius:12px}
+button:not(.b):not(.p):not(.on){background:rgba(7,40,70,.5)!important;color:var(--tx)!important;border:1px solid rgba(195,220,237,.35)}
+.tabs button.on,button.on,button.p,button.b.p{background:linear-gradient(90deg,#0ea5c6,#0891b2)!important;color:#04243a!important;border-color:transparent!important;font-weight:700;box-shadow:0 8px 20px rgba(8,145,178,.35)}
+h1,h2,h3{color:var(--tx)}
+a{color:#9be4f5}
+</style>
+<style>select,textarea{font:inherit;color:var(--tx);border-radius:9px;padding:10px;min-height:44px;width:100%}.tus{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--ac);color:#06243d;font-weight:700;text-decoration:none}.olc{border-top:1px solid var(--bd);padding:10px 0}.ust{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.q{color:var(--ac);font-weight:700;white-space:nowrap}.n{color:var(--mu);font-size:13.5px}.not{white-space:pre-wrap;margin-top:6px}.foto{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}.foto img{width:100%;border-radius:8px;background:#fff}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>.sekme{display:flex;gap:6px;background:#083d57;padding:10px;margin:0 0 14px;border-radius:0 0 14px 14px}.sekme a{flex:1;text-align:center;color:#cfe6ef;text-decoration:none;padding:9px 4px;border-radius:9px;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}.sekme a.on{background:#fff;color:#083d57}.sekme a:focus-visible{outline:3px solid #4cc3e6}</style>
+<style>.sekme{flex-wrap:wrap}.sekme a{flex:1 0 auto!important;white-space:nowrap;padding-left:9px!important;padding-right:9px!important}</style><nav class="sekme" aria-label="Sayfalar"><a href="index.html">İstasyonlar</a><a href="serbest.html" class="on">Diğer yerler</a><a href="havza.html">Debi ölçümü</a><a href="adcp/">ADCP ölç</a><a href="limnigraf.html">Limnigraf</a></nav>
+<main>
+<h1>Diğer yerler</h1>
+<p class="lead">İstasyon olmayan yerlerde yapılan ölçümler. İstasyon listesine karışmaz.</p>
+<span id="durum" class="durum">Yükleniyor…</span>
+<section class="kart"><div class="dugmeler" style="margin-top:0"><a class="tus" href="adcp/?kod=yeni-yer">ADCP ile ölç</a><button type="button" id="elle">Ölçümü elle yaz</button><button type="button" id="excel">Excel indir</button></div><div class="mesaj" id="mesaj" role="status"></div></section>
+<section class="kart" id="formKart" hidden><h2 id="formBaslik">Ölçümü elle yaz</h2><form id="form">
+<label class="n">Yer<select id="fYer"></select></label>
+<div id="yeniAlan" class="alan" style="margin-top:10px"><label>Yer adı *<input id="fAd" maxlength="80"></label><label>Akarsu<input id="fArk" maxlength="60"></label><label>Konum (enlem, boylam)<input id="fKonum" placeholder="39.9334, 32.8597"></label><label>&nbsp;<button type="button" id="fGps">Bulunduğum yer</button></label></div>
+<div id="olcAlan" class="alan" style="margin-top:10px"><label>Tarih *<input id="fT" type="date"></label><label>Saat<input id="fS" type="time"></label><label>Debi (m³/s) *<input id="fQ" inputmode="decimal"></label><label>Yöntem<select id="fY"><option>ADCP</option><option>Muline</option><option>Şamandıra</option><option>Diğer</option></select></label><label>Eşel (m)<input id="fE" inputmode="decimal"></label><label>Ekip<input id="fEk" maxlength="80"></label></div>
+<label class="n" style="display:block;margin-top:10px">Not<textarea id="fN" rows="2"></textarea></label>
+<div class="dugmeler"><button class="ana" id="fKaydet">Kaydet</button><button type="button" id="fVazgec">Vazgeç</button></div></form></section>
+<section class="kart"><div class="ara"><input id="ara" type="search" placeholder="Yer veya akarsu ara" aria-label="Ara"></div><div class="sayi" id="sayi"></div><ul id="liste"></ul></section>
+<section class="kart" id="detay" hidden></section>
+</main>
+<script src="adcp/xlsx.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},tum={},sec=null,duz=null,urls=[],sira=0;
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function sayi(t){t=String(t).trim().replace(",",".");return t===""?NaN:Number(t)}
+function fx(v,d){v=Number(v);return isFinite(v)?v.toFixed(d).replace(".",","):"-"}
+function tarih(t){return t?String(t).split("-").reverse().join("."):"-"}
+function mesaj(t,h){$("mesaj").textContent=t;$("mesaj").className="mesaj"+(h?" hata":"")}
+function olc(s){return (Array.isArray(s.adcp)?s.adcp:[]).slice().sort(function(a,b){var x=String(a.t)+(a.saat||""),y=String(b.t)+(b.saat||"");return x<y?1:x>y?-1:0})}
+function kon(s){var k=s.konum;return k&&isFinite(k.lat)&&isFinite(k.lng)&&k.lat!==null?k:null}
+function son(k){var o=olc(tum[k])[0];return o?String(o.t):""}
+function liste(){
+  var q=$("ara").value.trim().toLocaleLowerCase("tr"),ks=Object.keys(tum).sort(function(a,b){return son(a)<son(b)?1:-1}),g=ks.filter(function(k){return !q||[tum[k].ad,tum[k].ark].join(" ").toLocaleLowerCase("tr").indexOf(q)>=0});
+  $("sayi").textContent=ks.length?ks.length+" yer":"";
+  $("liste").innerHTML=g.length?g.map(function(k){var s=tum[k],o=olc(s);return '<li><button class="satir'+(sec===k?" on":"")+'" data-k="'+esc(k)+'"><span class="ust"><span class="ad"><strong>'+esc(s.ad||"Adsız yer")+'</strong></span><span class="q">'+(o[0]?fx(o[0].Q,3)+" m³/s":"")+'</span></span><small>'+esc([s.ark,o[0]?"son ölçüm "+tarih(o[0].t):"ölçüm yok",o.length+" ölçüm"].filter(Boolean).join(" · "))+'</small></button></li>'}).join(""):'<li class="bos-liste">'+(ks.length?"Aramayla eşleşen yer yok.":"Henüz kayıt yok. ADCP ile ölçtüğünüz veya elle yazdığınız yerler burada görünür.")+'</li>';
+}
+function goster(k,kaydir){
+  sec=k;liste();var s=tum[k],d=$("detay"),c=kon(s),no=++sira;urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];if(!s){d.hidden=true;return}
+  d.hidden=false;d.innerHTML='<div class="ust"><h2 style="margin:0">'+esc(s.ad||"Adsız yer")+'</h2><button type="button" data-i="kapat">Kapat</button></div><div class="n" style="margin-top:6px">'+esc(s.ark||"Akarsu yazılmamış")+(c?" · "+Number(c.lat).toFixed(5)+", "+Number(c.lng).toFixed(5):"")+'</div><div class="dugmeler" style="margin-bottom:12px"><a class="tus" href="adcp/?kod='+encodeURIComponent(k)+'">Burada yeniden ölç</a>'+(c?'<a class="tus" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+Number(c.lat)+","+Number(c.lng)+'&travelmode=driving">Yol tarifi</a>':"")+'<button type="button" data-i="duzen">Düzenle</button><button type="button" class="tehlike" data-i="sil">Yeri sil</button></div>'+olc(s).map(function(r){var o=[r.saat?"Saat "+r.saat:"",r.yontem||(r.kaynak?"ADCP":""),r.esel!=null?"Eşel "+fx(r.esel,2)+" m":"",r.ekip?"Ekip: "+r.ekip:""].filter(Boolean).join(" · ");return '<div class="olc"><div class="ust"><b>'+esc(tarih(r.t))+'</b><span class="q">'+fx(r.Q,3)+' m³/s</span></div><div class="n">'+esc(o)+'</div>'+(r.not?'<div class="not">'+esc(r.not)+'</div>':"")+'<div class="foto" data-id="'+esc(r.id)+'"></div><button type="button" data-i="olcsil" data-id="'+esc(r.id)+'" style="margin-top:6px">Bu ölçümü sil</button></div>'}).join("");
+  if(kaydir)d.scrollIntoView({block:"start"});
+  Store.olcumListe(k).then(function(rows){if(no!==sira)return;(rows||[]).filter(function(r){return r.dosya}).forEach(function(r){Array.prototype.forEach.call(d.querySelectorAll(".foto"),function(f){if(f.getAttribute("data-id")!==String(r.olcum_id))return;Store.dosyaGetir(r.dosya).then(function(u){if(no!==sira){URL.revokeObjectURL(u);return}urls.push(u);var im=new Image();im.alt="Kesit veya ölçüm fotoğrafı";im.src=u;f.appendChild(im)}).catch(function(){})})})}).catch(function(){});
+}
+function yenile(){tum=Store.serbest();liste();if(sec&&tum[sec])goster(sec);else{sec=null;$("detay").hidden=true}}
+function form(k){ // k: duzenlenecek yer, yoksa elle olcum
+  duz=k||null;$("formKart").hidden=false;$("formBaslik").textContent=k?"Yeri düzenle":"Ölçümü elle yaz";$("olcAlan").hidden=!!k;$("fN").parentNode.hidden=!!k;$("fYer").parentNode.hidden=!!k;
+  ["fAd","fArk","fKonum","fQ","fE","fN","fS"].forEach(function(i){$(i).value=""});var d=new Date();$("fT").value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  $("fYer").innerHTML='<option value="">Yeni yer</option>'+Object.keys(tum).map(function(x){return '<option value="'+esc(x)+'">'+esc(tum[x].ad||x)+'</option>'}).join("");
+  if(k){var s=tum[k],c=kon(s);$("fAd").value=s.ad||"";$("fArk").value=s.ark||"";$("fKonum").value=c?c.lat+", "+c.lng:""}else if(sec)$("fYer").value=sec;
+  yerDegis();$("formKart").scrollIntoView({block:"start"});
+}
+function yerDegis(){$("yeniAlan").hidden=!duz&&!!$("fYer").value}
+function konumOku(){var t=$("fKonum").value.trim();if(!t)return null;var m=/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/.exec(t);if(!m||Math.abs(+m[1])>90||Math.abs(+m[2])>180)throw new Error("Konumu 39.9334, 32.8597 gibi yazın veya boş bırakın.");return{lat:+m[1],lng:+m[2]}}
+$("form").onsubmit=function(e){
+  e.preventDefault();
+  try{
+    var k=duz||$("fYer").value,yeni=!k,s=yeni?{ol:[],adcp:[]}:JSON.parse(JSON.stringify(tum[k]));
+    if(yeni||duz){var ad=$("fAd").value.trim();if(!ad)throw new Error("Yer adını yazın.");s.ad=ad;s.ark=$("fArk").value.trim();s.konum=konumOku()}
+    if(yeni)k="NOKTA-"+Date.now().toString(36).toUpperCase();
+    if(!duz){var q=sayi($("fQ").value),es=$("fE").value.trim()===""?null:sayi($("fE").value);if(!$("fT").value)throw new Error("Tarih seçin.");if(!(q>0))throw new Error("Debiyi m³/s olarak yazın, 0'dan büyük olmalı.");if(es!==null&&!isFinite(es))throw new Error("Eşel sayı olmalı.");if(!Array.isArray(s.adcp))s.adcp=[];s.adcp.push({id:Date.now(),t:$("fT").value,Q:q,esel:es,saat:$("fS").value||null,yontem:$("fY").value,ekip:$("fEk").value.trim()||null,not:$("fN").value.trim()||null,kaydeden:Store.yukleyen()||null})}
+  }catch(x){mesaj(x.message,true);$("mesaj").scrollIntoView({block:"center"});return}
+  $("fKaydet").disabled=true;mesaj("Kaydediliyor…");
+  Store.serbestKaydet(k,s).then(function(){$("formKart").hidden=true;sec=k;yenile();mesaj("Kaydedildi.")},function(x){mesaj("Kaydedilemedi: "+(x.message||x),true)}).then(function(){$("fKaydet").disabled=false});
+};
+$("fYer").onchange=yerDegis;$("fVazgec").onclick=function(){$("formKart").hidden=true};$("elle").onclick=function(){form()};$("ara").oninput=liste;
+$("fGps").onclick=function(){if(!navigator.geolocation)return mesaj("Bu tarayıcı konum veremiyor.",true);mesaj("Konum alınıyor…");navigator.geolocation.getCurrentPosition(function(p){$("fKonum").value=p.coords.latitude.toFixed(6)+", "+p.coords.longitude.toFixed(6);mesaj("")},function(){mesaj("Konum alınamadı, elle yazın.",true)},{enableHighAccuracy:true,timeout:15000})};
+$("liste").onclick=function(e){var b=e.target.closest(".satir");if(b)goster(b.getAttribute("data-k"),true)};
+$("detay").onclick=function(e){
+  var b=e.target.closest("[data-i]");if(!b||!sec)return;var i=b.getAttribute("data-i"),k=sec,s=tum[k];
+  if(i==="kapat"){sec=null;$("detay").hidden=true;liste()}
+  if(i==="duzen")form(k);
+  if(i==="sil"&&confirm((s.ad||"Bu yer")+" ve "+olc(s).length+" ölçümü silinsin mi? Geri alınamaz.")){mesaj("Siliniyor…");Store.serbestSil(k).then(function(){sec=null;yenile();mesaj("Silindi.")},function(x){mesaj("Silinemedi: "+(x.message||x),true)})}
+  if(i==="olcsil"&&confirm("Bu ölçüm silinsin mi? Geri alınamaz.")){var y=JSON.parse(JSON.stringify(s)),id=b.getAttribute("data-id");y.adcp=y.adcp.filter(function(r){return String(r.id)!==id});Store.serbestKaydet(k,y).then(function(){yenile();mesaj("Ölçüm silindi.")},function(x){mesaj("Silinemedi: "+(x.message||x),true)})}
+};
+$("excel").onclick=function(){
+  var r=[["Yer","Akarsu","Enlem","Boylam","Tarih","Saat","Debi (m³/s)","Eşel (m)","Yöntem","Ekip","Not"]];Object.keys(tum).forEach(function(k){var s=tum[k],c=kon(s);olc(s).forEach(function(o){r.push([s.ad||"",s.ark||"",c?+c.lat:"",c?+c.lng:"",tarih(o.t),o.saat||"",+o.Q,o.esel==null?"":+o.esel,o.yontem||(o.kaynak?"ADCP":""),o.ekip||"",o.not||""])})});
+  if(r.length<2)return mesaj("İndirilecek ölçüm yok.");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([makeXlsx([{name:"Diğer yerler",rows:r,head:0,w:[26,18,12,12,12,8,13,10,12,18,60]}])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download="Diğer yerler ölçümleri.xlsx";document.body.appendChild(a);a.click();a.remove();
+};
+Store.ready.then(function(r){var d=$("durum");yenile();if(r.error){d.textContent="Sunucuya bağlanılamadı";d.className="durum hata";mesaj("Liste yüklenemedi: "+r.error,true)}else if(r.mode==="sunucu"){d.textContent="Paylaşımlı · yalnızca giriş yapanlar görür";d.className="durum tamam"}else{d.textContent="Bu ekran için Supabase bağlantısı gerekir";d.className="durum uyari"}});
+})();
+</script>
+</body>
+</html>

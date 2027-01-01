@@ -1,7 +1,7 @@
 /* Hidrometri Paneli (Toplu) baglantisi: giris, istasyon listesi, ADCP kaydi gonderme. */
 (function () {
 'use strict';
-var BASE = 'https://fqubozngrdsmwsvjjptc.supabase.co', KEY = 'sb_publishable_SLhexyF9-C3K5ARVhG2uyw_LGVDDYsR', N, ses = null, list = [], seq = 0, wait = {};
+var BASE = 'https://fqubozngrdsmwsvjjptc.supabase.co', KEY = 'sb_publishable_SLhexyF9-C3K5ARVhG2uyw_LGVDDYsR', N, ses = null, list = [], yer = [], seq = 0, wait = {};
 window.onHttp = function (id, st, txt) { var w = wait[id]; delete wait[id]; if (w) w({ s: +st, t: txt }); };
 function http(method, path, body, head, bin) { // {s:durum, t:metin}; s=0 baglanti yok
   var h = { apikey: KEY, 'Content-Type': bin ? 'image/jpeg' : 'application/json' }; if (ses && ses.a) h.Authorization = 'Bearer ' + ses.a; for (var k in head || {}) h[k] = head[k];
@@ -23,20 +23,23 @@ function fresh() {
 }
 function login(e, p) { return http('POST', '/auth/v1/token?grant_type=password', { email: e, password: p }, { Authorization: 'Bearer ' + KEY }).then(function (r) { var j = J(r.t); if (r.s === 200 && j && j.access_token) { setSes(j); return; } if (r.s === 0) throw new Error('net'); throw new Error(r.s === 400 ? 'E-posta veya parola hatalı' : 'Giriş yapılamadı (sunucu ' + r.s + ')'); }); }
 function stations() {
-  return fresh().then(function () { return http('GET', '/rest/v1/istasyonlar?select=kod,ad:veri->>ad,ark:veri->>ark,konum:veri->konum&order=kod'); }).then(function (r) {
+  return fresh().then(function () { return http('GET', '/rest/v1/istasyonlar?select=kod,tur:veri->>tur,ad:veri->>ad,ark:veri->>ark,konum:veri->konum&order=kod'); }).then(function (r) {
     var j = J(r.t); if (r.s !== 200 || !Array.isArray(j)) throw err(r);
-    list = j.map(function (s) { var k = s.konum || {}; return { k: String(s.kod), ad: s.ad || '', ark: s.ark || '', lat: isFinite(k.lat) && k.lat !== null ? +k.lat : null, lng: isFinite(k.lng) && k.lng !== null ? +k.lng : null }; }); N.writeText('istasyonlar.json', JSON.stringify(list)); return list;
+    var hep = j.map(function (s) { var k = s.konum || {}; return { k: String(s.kod), free: s.tur === 'serbest', ad: s.ad || '', ark: s.ark || '', lat: isFinite(k.lat) && k.lat !== null ? +k.lat : null, lng: isFinite(k.lng) && k.lng !== null ? +k.lng : null }; }); list = hep.filter(function (x) { return !x.free; }); yer = hep.filter(function (x) { return x.free; }); N.writeText('yerler.json', JSON.stringify(yer)); N.writeText('istasyonlar.json', JSON.stringify(list)); return list;
   });
 }
 /* Kaydi istasyonun adcp listesine ekler; ayni id varsa yeniler. Baskasi ayni anda yazdiysa bastan okur. */
-function putRec(kod, rec, n) {
+function putRec(kod, rec, n, yeni) {
   n = n || 0; var q = '/rest/v1/istasyonlar?kod=eq.' + encodeURIComponent(kod);
   return fresh().then(function () { return http('GET', q + '&select=veri,guncellendi'); }).then(function (r) {
-    var j = J(r.t); if (r.s !== 200 || !j) throw err(r); if (!j.length) throw new Error('İstasyon sitede bulunamadı: ' + kod);
+    var j = J(r.t); if (r.s !== 200 || !j) throw err(r); if (!j.length) {
+      if (!yeni) throw new Error('İstasyon sitede bulunamadı: ' + kod); rec.kaydeden = ses.e || null;
+      return http('POST', '/rest/v1/istasyonlar', [{ kod: kod, veri: Object.assign({}, yeni, { adcp: [rec] }), guncellendi: new Date().toISOString() }], { Prefer: 'return=minimal' }).then(function (w) { if (w.s === 409 && n < 4) return putRec(kod, rec, n + 1, yeni); if (w.s < 200 || w.s > 299) throw err(w); });
+    }
     var v = j[0].veri || {}, old = j[0].guncellendi; if (!Array.isArray(v.adcp)) v.adcp = []; rec.kaydeden = ses.e || null;
     var i = v.adcp.findIndex(function (x) { return x && String(x.id) === String(rec.id); }); if (i < 0) v.adcp.push(rec); else v.adcp[i] = Object.assign({}, v.adcp[i], rec);
     return http('PATCH', q + '&guncellendi=eq.' + encodeURIComponent(old), { veri: v, guncellendi: new Date().toISOString() }, { Prefer: 'return=representation' }).then(function (w) {
-      var a = J(w.t); if (w.s !== 200) throw err(w); if (a && a.length) return; if (n < 4) return putRec(kod, rec, n + 1); throw new Error('Kayıt başkası tarafından değiştiriliyor, tekrar deneyin');
+      var a = J(w.t); if (w.s !== 200) throw err(w); if (a && a.length) return; if (n < 4) return putRec(kod, rec, n + 1, yeni); throw new Error('Kayıt başkası tarafından değiştiriliyor, tekrar deneyin');
     });
   });
 }
@@ -46,7 +49,7 @@ function photo(kod, recId, date, b64) {
   return fresh().then(function () { return http('POST', '/storage/v1/object/istasyon-foto/' + f, b64, { 'x-upsert': 'true' }, true); }).then(function (r) { if (r.s !== 200) throw err(r); return http('POST', '/rest/v1/olcum_fotolari', { id: id, kod: kod, dosya: f, tur: 'adcp', olcum_id: String(recId), olcum_tarihi: date, not_metni: null, yukleyen: ses.e }, { Prefer: 'return=minimal' }); }).then(function (r) { if (r.s >= 300 || !r.s) throw err(r); });
 }
 window.Site = {
-  init: function (n) { N = n; ses = J(N.readText('oturum.json')) || null; list = J(N.readText('istasyonlar.json')) || []; }, user: function () { if (N.panel) ses = J(N.readText('oturum.json')); return ses ? ses.e || 'giriş yapıldı' : ''; }, list: function () { return list; },
+  init: function (n) { N = n; ses = J(N.readText('oturum.json')) || null; list = J(N.readText('istasyonlar.json')) || []; yer = J(N.readText('yerler.json')) || []; }, places: function () { return yer; }, user: function () { if (N.panel) ses = J(N.readText('oturum.json')); return ses ? ses.e || 'giriş yapıldı' : ''; }, list: function () { return list; },
   login: login, logout: function () { if (ses) http('POST', '/auth/v1/logout?scope=local', {}); ses = null; saveSes(); }, stations: stations, putRec: putRec, photo: photo
 };
 })();

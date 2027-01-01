@@ -56,3 +56,7 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 - `store.js`: kaydederken sunucudaki güncel kayıtla birleştirir; sayfa açıkken başka cihazdan eklenen ölçümler silinmez.
 - Uygulamanın imza anahtarı bu depoya konmamalıdır.
 - ADCP hesabı gerçek cihaz verisiyle henüz doğrulanmadı; sonuçlar WinRiver II ile karşılaştırılmalıdır.
+
+## v17
+- ADCP sayfası Android'de Chrome üzerinden cihaza doğrudan Bluetooth ile bağlanır (Chrome 138 ve üstü). Telefon uygulaması yedek yol olarak kalır.
+- Yeni `serbest.html` (Diğer yerler): istasyon olmayan yerlerin ölçümleri. Aynı tabloda `veri.tur = "serbest"` olarak durur, istasyon listelerinde görünmez; yeni SQL gerekmez.

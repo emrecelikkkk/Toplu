@@ -1,6 +1,6 @@
 /* Çevrimdışı önbellek. Sayfalar ve dosyalar telefonda saklanır; veri istekleri (Supabase) her zaman ağdan geçer. */
-const V = "hidrometri-v16";
-const KABUK = ["./", "index.html", "havza.html", "limnigraf.html", "harita.html", "store.js", "config.js",
+const V = "hidrometri-v17";
+const KABUK = ["./", "index.html", "serbest.html", "havza.html", "limnigraf.html", "harita.html", "store.js", "config.js",
                "adcp/", "adcp/index.html", "adcp/app.css", "adcp/core.js", "adcp/xlsx.js", "adcp/site.js", "adcp/app.js", "adcp/web.js",
                "pwa.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 

@@ -13,7 +13,7 @@
   var FOTO = "istasyon-foto";
   var YEREL = "hdo_yerel";
   var OTURUM = "hdo_oturum";
-  var onbellek = {};
+  var onbellek = {}, serbest = {}; // serbest: istasyon olmayan ölçüm yerleri (veri.tur === "serbest")
   var token = null;
 
   function kopya(x) { return JSON.parse(JSON.stringify(x)); }
@@ -254,7 +254,9 @@
       return o;
     });
   }).then(function (o) {
-    onbellek = o; taban = kopya(o); yerelYaz();
+    taban = kopya(o);
+    Object.keys(o).forEach(function (k) { if (o[k] && o[k].tur === "serbest") { serbest[k] = o[k]; delete o[k]; } });
+    onbellek = o; yerelYaz();
     if (UZAK) cikisDugmesi();
     return { mode: UZAK ? "sunucu" : "yerel", error: null };
   }, function (e) {
@@ -266,6 +268,18 @@
     mode: UZAK ? "sunucu" : "yerel",
     ready: hazir,
     cached: function () { return kopya(onbellek); },
+    /* ---- istasyon dışı ölçüm yerleri ---- */
+    serbest: function () { return kopya(serbest); },
+    serbestKaydet: function (kod, veri) {
+      if (!UZAK) return Promise.reject(new Error(BULUT));
+      veri.tur = "serbest"; veri.kod = kod;
+      return yaz(kod, veri).then(function () { serbest[kod] = kopya(veri); });
+    },
+    serbestSil: function (kod) {
+      if (!UZAK) return Promise.reject(new Error(BULUT));
+      return fetch(TABLO + "?kod=eq." + encodeURIComponent(kod), { method: "DELETE", headers: baslik() })
+        .then(function (r) { if (!r.ok) return hata(r); delete serbest[kod]; delete taban[kod]; bekleyenYaz(kod, null); });
+    },
     put: function (kod, veri) {
       onbellek[kod] = kopya(veri); yerelYaz();
       return yaz(kod, veri);
