@@ -227,10 +227,11 @@ var D = {
     if (this.sim) { this.set('ping'); this.tim = setInterval(function () { me.simTick(); }, 275); return ok(); }
     this.wake(function () {
       var d = new Date(), ts = 'TS' + p2(d.getFullYear() % 100) + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ',' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), c = ['CR1', ts];
-      var deep = false; if (/StreamPro/i.test(me.model)) { var md = Math.max(0.3, M.maxd || 2), ws = Math.max(2, Math.ceil(md * 100 / 20)); deep = ws > 10; c.push('WS' + ('000' + Math.min(20, ws)).slice(-4), 'WN' + (deep ? '030' : '020')); } else if (/RiverRay/i.test(me.model)) c.push('EX10111');
+      /* WinRiver II'nin .mmt dosyasina yazdigi sabit komutlar: StreamPro CR1 TS WF3 WN20 WS10 WM12; RiverRay yalniz CR1 */
+      var deep = false; if (/StreamPro/i.test(me.model)) { var md = Math.max(0.3, M.maxd || 2), ws = Math.max(2, Math.ceil(md * 100 / 20)); deep = ws > 10; c.push('WF3', 'WN' + (deep ? 30 : 20), 'WS' + Math.min(20, ws), 'WM12'); }
       me.cmd(c, function (errs) {
         function run() { yolla('CS\r'); me.lastData = Date.now(); me.str = null; me.set('ping'); ok(); }
-        if (errs.length && deep) me.cmd(['WS0010', 'WN020'], function () { toast('Bu StreamPro 2 m’den derini ölçmüyor. 10 cm’lik hücrelerle devam ediliyor.'); run(); });
+        if (errs.length && deep) me.cmd(['WS10', 'WN20', 'WM12'], function () { toast('Bu StreamPro 2 m’den derini ölçmüyor. 10 cm’lik hücrelerle devam ediliyor.'); run(); });
         else { if (errs.length) toast('Cihaz şu ayarı kabul etmedi: ' + errs.join(', ')); run(); }
       });
     }, function () { me.set('idle'); L = null; N.record(''); if (M && M.cur) { N.remove(M.cur.raw); delete M.cur; persist(); } go({ n: 'm' }); banner('Cihaz cevap vermiyor. Cihazı kapatıp açın, WinRiver II’nin bağlı olmadığından emin olun.', true); });

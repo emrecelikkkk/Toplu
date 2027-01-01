@@ -79,3 +79,4 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 - StreamPro ve RiverRay dosyasıyla henüz karşılaştırılmadı.
 - "WinRiver II ölçümü aç": .mmt ve PD0 birlikte açılır, iki sonuç yan yana gösterilir.
 - Cihaz bağla penceresine "Bağlantı kaydını indir" eklendi: cihazla konuşma metin dosyası olarak alınır.
+- StreamPro ve RiverRay, WinRiver II ile aynı başlangıç komutlarıyla ayarlanır.
