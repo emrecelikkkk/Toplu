@@ -110,7 +110,7 @@ function shapeC(s, c) { return s === 'custom' ? (+c || 0.3535) : SHAPE[s] || 0.3
 function compute(ens, m) {
   var b1 = (m.exp > 0 && m.exp < 1 ? +m.exp : EXP) + 1, draft = +m.draft || 0, N = m.edgeN || EDGE_N;
   var R = { n: ens.length, top: 0, mid: 0, bot: 0, left: 0, right: 0, total: 0, lostBt: 0, lostDepth: 0, lostW: 0, v: [], maxDepth: 0, area: 0, dur: 0, len: 0, tail: 0, gap: 0, fill: 0 };
-  var sgn = m.start === 'R' ? 1 : -1, last = null, x = 0, y = 0, good = [], cosA;
+  var sgn = m.start === 'R' ? 1 : -1, last = null, x = 0, y = 0, good = [], cosA, onceT = null, ax = 0, ay = 0, acik = 0; // ax,ay: son gecerli ornekten beri gidilen yol
   /* taban takibi kopan orneklerde tekne hizi, onceki ve sonraki gecerli deger arasindan dogrusal alinir */
   var BT = ens.map(function (e) { return e.bt; }), onc = -1, i;
   for (i = 0; i < ens.length; i++) {
@@ -122,6 +122,9 @@ function compute(ens, m) {
     var e = ens[i], t = e.t, bt = BT[i], q = { i: i, x: 0, y: 0, D: null, cells: [], ok: false, w: null };
     if (last === null) last = t;
     var dt = t - last; if (dt < -43200) dt += 86400; if (!(dt >= 0)) dt = 0; // gece yarisi / saat geri
+    /* gidilen yol her ornegin kendi tekne hiziyla toplanir; suyu olculemeyen orneklerde beklenen sure yol sayilmaz */
+    var dk = onceT === null ? 0 : t - onceT; if (dk < -43200) dk += 86400; if (!(dk >= 0)) dk = 0; onceT = t;
+    if (bt) { ax += bt[0] * (dk + acik); ay += bt[1] * (dk + acik); acik = 0; } else acik += dk;
     cosA = Math.cos(e.angle * Math.PI / 180);
     if (!e.bt) R.lostBt++;
     if (!e.range) R.lostDepth++;
@@ -137,17 +140,17 @@ function compute(ens, m) {
     if (bt && q.cells.length) {
       var sf = 0, sz = 0, sx = 0, sy = 0, zt = 1e9, zb = 0, mq = 0, sh = 0;
       q.cells.forEach(function (k) {
-        var f = (k.v[0] * bt[1] - k.v[1] * bt[0]) * sgn;
+        var f = (k.v[0] * ay - k.v[1] * ax) * sgn;
         mq += f * k.h; sh += k.h; sx += k.v[0] * k.h; sy += k.v[1] * k.h;
         sz += Math.pow(Math.max(0, q.D - k.z + k.h / 2), b1) - Math.pow(Math.max(0, q.D - k.z - k.h / 2), b1);
         zt = Math.min(zt, k.z - k.h / 2); zb = Math.max(zb, k.z + k.h / 2);
       });
       zt = Math.max(0, zt); var A = sz > 0 ? 1 / sz : 0, full = Math.pow(q.D, b1), pT = Math.pow(q.D - zt, b1), pB = Math.pow(Math.max(0, q.D - zb), b1);
-      R.top += mq * A * (full - pT) * dt; R.bot += mq * A * pB * dt; R.mid += mq * A * (pT - pB) * dt;
+      R.top += mq * A * (full - pT); R.bot += mq * A * pB; R.mid += mq * A * (pT - pB);
       q.w = [sx * A * full / q.D, sy * A * full / q.D]; // derinlik ortalamasi hiz
       q.wm = [sx / sh, sy / sh]; // olculen hucrelerin ortalamasi (kiyi hesabi)
       q.zt = zt; q.zb = zb; q.ok = true;
-      x += bt[0] * dt; y += bt[1] * dt; R.len += Math.hypot(bt[0], bt[1]) * dt; if (!e.bt) R.fill++;
+      x += ax; y += ay; R.len += Math.hypot(ax, ay); ax = ay = 0; if (!e.bt) R.fill++;
       if (good.length && dt > R.gap) R.gap = dt;
       last = t; good.push(q);
     }

@@ -80,3 +80,6 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 - "WinRiver II ölçümü aç": .mmt ve PD0 birlikte açılır, iki sonuç yan yana gösterilir.
 - Cihaz bağla penceresine "Bağlantı kaydını indir" eklendi: cihazla konuşma metin dosyası olarak alınır.
 - StreamPro ve RiverRay, WinRiver II ile aynı başlangıç komutlarıyla ayarlanır.
+
+## v23
+- ADCP: su ölçülemeyen örneklerde (sığ kıyı) bekleme süresi artık yol sayılmıyor. Simülasyonda 35 cm ve altı derinlikte ortalama fazla hesap %13-19 iken %2 civarına indi.
