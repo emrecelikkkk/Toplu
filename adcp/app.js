@@ -20,7 +20,7 @@ function persist() { if (!N.writeText('olcumler.json', JSON.stringify(DB))) toas
 var cache = {};
 function load(t) { if (!cache[t.raw]) cache[t.raw] = A.parseAll(b64d(N.readB64(t.raw) || '')); return cache[t.raw]; }
 function result(m, t) { var o = { draft: m.draft }; for (var k in t) o[k] = t[k]; return A.compute(load(t), o); }
-function summarize(m, t) { var r = result(m, t); t.s = {}; ['n', 'total', 'top', 'mid', 'bot', 'left', 'right', 'width', 'area', 'meanV', 'boatV', 'waterV', 'maxDepth', 'dur', 'lostBt', 'lostDepth', 'lostW', 'goodN', 'measPct', 'tail', 'gap'].forEach(function (k) { t.s[k] = r[k]; }); return r; }
+function summarize(m, t) { var r = result(m, t); t.s = {}; ['n', 'total', 'top', 'mid', 'bot', 'left', 'right', 'width', 'area', 'meanV', 'boatV', 'waterV', 'maxDepth', 'dur', 'lostBt', 'lostDepth', 'lostW', 'goodN', 'measPct', 'tail', 'gap', 'spike', 'fill'].forEach(function (k) { t.s[k] = r[k]; }); return r; }
 
 /* ---- ekran ---- */
 var view = { n: 'home' }, M = null, L = null, tt;
@@ -41,7 +41,7 @@ window.onOpen = function (k) { k = String(k || ''); if (!k || L) return; wantK =
 function home() {
   head('ADCP Debi', '', false); $('#foot').innerHTML = '<button class="sec" data-a="free">Başka yerde ölç</button><button class="pri" data-a="new">İstasyonda ölç</button>';
   var u = S.user(), w = DB.filter(function (m) { return m.sync === 'wait'; }).length;
-  $('#main').innerHTML = '<button class="item" data-a="acc"><span class="g"><b>' + (u ? 'Hidrometri Paneli: bağlı' : 'Hidrometri Paneli’ne giriş yapın') + '</b><span class="mut">' + (u ? esc(u) + ', ' + S.list().length + ' istasyon' + (w ? ', ' + w + ' ölçüm gönderilmeyi bekliyor' : '') : 'İstasyonlar hazır gelir, ölçümler siteye gider') + '</span></span><span class="q">›</span></button>' + (DB.length ? '<h2>Ölçümler</h2>' + DB.map(function (m, i) { var s = agg(m); return '<button class="item" data-a="open" data-i="' + i + '"><span class="g"><b>' + esc(m.station) + simTag(m) + '</b>' + (m.free ? '<span class="mut">İstasyon dışı · </span>' : '') + '<span class="mut">' + trDate(m.date) + ', ' + m.t.length + ' geçiş' + (m.sync === 'ok' ? ', sitede' : m.sync === 'wait' ? ', gönderilecek' : '') + '</span></span><span class="q">' + (s.mean ? f(s.mean, qd(s.mean)) + '<i>m³/s</i>' : '–') + '</span></button>'; }).join('')
+  $('#main').innerHTML = '<button class="item" data-a="acc"><span class="g"><b>' + (u ? 'Hidrometri Paneli: bağlı' : 'Hidrometri Paneli’ne giriş yapın') + '</b><span class="mut">' + (u ? esc(u) + ', ' + S.list().length + ' istasyon' + (w ? ', ' + w + ' ölçüm gönderilmeyi bekliyor' : '') : 'İstasyonlar hazır gelir, ölçümler siteye gider') + '</span></span><span class="q">›</span></button>' + (N.pickMany ? '<button class="item" data-a="mmt"><span class="g"><b>WinRiver II ölçümü aç</b><span class="mut">.mmt ve PD0 dosyalarını birlikte seçin</span></span><span class="q">›</span></button>' : '') + (DB.length ? '<h2>Ölçümler</h2>' + DB.map(function (m, i) { var s = agg(m); return '<button class="item" data-a="open" data-i="' + i + '"><span class="g"><b>' + esc(m.station) + simTag(m) + '</b>' + (m.free ? '<span class="mut">İstasyon dışı · </span>' : '') + '<span class="mut">' + trDate(m.date) + ', ' + m.t.length + ' geçiş' + (m.sync === 'ok' ? ', sitede' : m.sync === 'wait' ? ', gönderilecek' : '') + '</span></span><span class="q">' + (s.mean ? f(s.mean, qd(s.mean)) + '<i>m³/s</i>' : '–') + '</span></button>'; }).join('')
     : '<div class="empty"><p>Henüz ölçüm yok.</p><p>StreamPro veya RiverRay ile ölçüm almak için <b>İstasyonda ölç</b>’e, istasyon olmayan bir yer için <b>Başka yerde ölç</b>’e basın. Cihaz yanınızda değilse <b>Cihaz bağla</b> içinden deneme modunu açabilirsiniz.</p>' + '</div>');
 }
 var loc = null;
@@ -109,7 +109,7 @@ function checks(m) {
   c.push(l && l === t.length - l ? [1, 'Gidiş ve dönüş geçişleri eşit (' + l + ' + ' + (t.length - l) + ')'] : [0, 'Gidiş ve dönüş sayısı eşit değil: soldan ' + l + ', sağdan ' + (t.length - l)]);
   c.push(tot >= 720 ? [1, 'Toplam ölçüm süresi ' + dur(tot)] : [0, 'Toplam ölçüm süresi ' + dur(tot) + '; önerilen en az 12:00']);
   if (t.length > 1) { var w = t.reduce(function (a, x) { return Math.max(a, Math.abs(100 * (x.s.total - s.mean) / s.mean)); }, 0); c.push(w <= 5 ? [1, 'Geçişler ortalamadan en çok %' + f(w, 1) + ' sapıyor'] : [0, 'Bir geçiş ortalamadan %' + f(w, 1) + ' sapıyor; %5 üstünde yeni geçiş alın']); }
-  t.forEach(function (x) { var lost = 100 * (1 - x.s.goodN / Math.max(1, x.s.n)); if (lost > 10) c.push([0, 'Geçiş ' + x.no + ': verinin %' + f(lost, 0) + '’i kullanılamadı']); if (x.s.total < 0) c.push([0, 'Geçiş ' + x.no + ': debi eksi çıktı. Başlangıç kıyısı ters seçilmiş olabilir']); if (x.s.gap > 8) c.push([0, 'Geçiş ' + x.no + ': arada ' + f(x.s.gap, 0) + ' saniyelik veri boşluğu var, debi yanlış olabilir. Geçişi tekrarlayın']); if (x.s.tail > 3) c.push([0, 'Geçiş ' + x.no + ': sonundaki ' + x.s.tail + ' örnek geçersiz, karşı kıyı eksik kalmış olabilir']); });
+  t.forEach(function (x) { var lost = 100 * (1 - x.s.goodN / Math.max(1, x.s.n)); if (lost > 10) c.push([0, 'Geçiş ' + x.no + ': verinin %' + f(lost, 0) + '’i kullanılamadı']); if (x.s.total < 0) c.push([0, 'Geçiş ' + x.no + ': debi eksi çıktı. Başlangıç kıyısı ters seçilmiş olabilir']); if (x.s.spike > 0.05 * x.s.n) c.push([0, 'Geçiş ' + x.no + ': taban takibi gürültülü (' + x.s.spike + ' sıçrama). Debi güvenilir olmayabilir, geçişi tekrarlayın']); if (x.s.gap > 8) c.push([0, 'Geçiş ' + x.no + ': arada ' + f(x.s.gap, 0) + ' saniyelik veri boşluğu var, debi yanlış olabilir. Geçişi tekrarlayın']); if (x.s.tail > 3) c.push([0, 'Geçiş ' + x.no + ': sonundaki ' + x.s.tail + ' örnek geçersiz, karşı kıyı eksik kalmış olabilir']); });
   if (!m.mb) c.push([0, 'Hareketli taban testi yapılmadı']);
   else if (!m.mb.ok) c.push([0, 'Hareketli taban testi sonuç vermedi, tekrarlayın']);
   else if (m.mb.moving) c.push([0, 'Taban hareketli (' + f(m.mb.mb, 3) + ' m/s, %' + f(m.mb.pct, 1) + '). Hesaplanan debi gerçekten düşük olabilir; bu sürüm düzeltme yapmaz']);
@@ -125,9 +125,12 @@ function table(m, act) {
 }
 function meas() {
   head(esc(M.station), trDate(M.date), true); var s = agg(M), on = M.t.filter(function (t) { return t.on; }).length, h = '';
+  var wr = M.t.filter(function (t) { return t.wr > 0; }), cmp = '';
+  if (wr.length) { var wa = A.mean(wr, function (t) { return t.wr; }), ba = A.mean(wr, function (t) { return t.s.total; }); cmp = '<h2>WinRiver II ile karşılaştırma (m³/s)</h2><section class="card"><div class="tw"><table><thead><tr><th>Geçiş</th><th>WinRiver II</th><th>Uygulama</th><th>Fark %</th></tr></thead><tbody>' + wr.map(function (t) { return '<tr><td>' + t.no + '</td><td>' + f(t.wr, 3) + '</td><td>' + f(t.s.total, 3) + '</td><td>' + f(100 * (t.s.total / t.wr - 1), 2) + '</td></tr>'; }).join('') + '<tr class="sum"><td>Ortalama</td><td>' + f(wa, 3) + '</td><td>' + f(ba, 3) + '</td><td>' + f(100 * (ba / wa - 1), 2) + '</td></tr></tbody></table></div></section>'; }
   h += '<section class="card"><div class="row"><div class="g"><span class="mut">Ortalama debi' + simTag(M) + '</span><div class="big">' + (on ? f(s.mean, qd(s.mean)) + '<i>m³/s</i>' : '–') + '</div><span class="mut">' + (on > 1 ? on + ' geçiş, sapma %' + f(s.cov, 2) : on ? '1 geçiş' : 'Geçiş alınmadı') + '</span></div><button class="ic" data-a="edit" aria-label="Ölçüm bilgilerini düzenle">✎</button></div></section>';
   if (M.cur && !L) h += '<section class="card"><b>Yarım kalan kayıt var</b><p class="mut">Ölçüm sürerken sayfa kapanmış. O ana kadar alınan veri duruyor.</p><div class="row"><button class="sec" data-a="kursil">Sil</button>' + (M.cur.mbt ? '' : '<button class="pri" data-a="kurtar">Veriyi aç</button>') + '</div></section>';
   M.t.forEach(function (t, i) { var d = s.mean && t.on ? 100 * (t.s.total - s.mean) / s.mean : null; h += '<button class="item" data-a="trans" data-i="' + i + '"><span class="g"><b>Geçiş ' + t.no + (t.on ? '' : ' (hesap dışı)') + '</b><span class="mut">' + (t.start === 'L' ? 'Sol → Sağ' : 'Sağ → Sol') + ', ' + t.time + ', ' + t.s.n + ' örnek</span></span><span style="text-align:right"><span class="q">' + f(t.s.total, 3) + '</span><br><span class="mut">' + (d === null ? '' : (d > 0 ? '+' : '') + f(d, 2) + '%') + '</span></span></button>'; });
+  h += cmp;
   if (M.t.length) h += '<h2>Debi özeti (m³/s)</h2><section class="card"><div class="tw">' + table(M) + '</div></section><h2>Kontroller</h2>' + checks(M).map(function (c) { return '<div class="chk ' + (c[0] ? 'ok' : 'w') + '">' + (c[0] ? '✓ ' : '! ') + esc(c[1]) + '</div>'; }).join('') + '<h2>Site</h2>' + syncBox() + '<h2>Dışarı aktar</h2><div class="row">' + '<button class="sec" data-a="pdf">PDF</button>' + '<button class="sec" data-a="xls">Excel</button>' + '<button class="sec" data-a="rawall">PD0 dosyaları</button>' + '</div>';
   h += '<h2>Diğer</h2><div class="row"><button class="sec" data-a="mbt">Hareketli taban testi</button><button class="sec" data-a="pick">PD0 dosyası aç</button></div><p style="text-align:center"><button data-a="delm" style="color:#9c2a19">Ölçümü sil</button></p>';
   $('#main').innerHTML = h; $('#foot').innerHTML = '<button class="go" data-a="start">' + (M.t.length ? 'Yeni geçiş' : 'İlk geçişe başla') + '</button>';
@@ -255,6 +258,32 @@ function begin(meta, mbt) {
   go({ n: 'live' }); D.start(function () { N.record(L.raw); D.str = null; });
 }
 function stopLive() { N.record(''); if (N.keep) N.keep(L.raw); N.keepOn(false); if (D.sim) { clearInterval(D.tim); D.st = 'idle'; } D.lost = false; var x = L; L = null; if (M && M.cur) { delete M.cur; persist(); } banner(''); return x; }
+/* WinRiver II .mmt + PD0 dosyalari */
+function decodeXml(b) { var h = String.fromCharCode.apply(null, b.subarray(0, 200)), m = /encoding=["']([\w-]+)["']/i.exec(h), enc = m ? m[1] : 'utf-8'; try { return new TextDecoder(enc, { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1254').decode(b); } }
+function parseMmt(b) {
+  var x = new DOMParser().parseFromString(decodeXml(b).replace(/<!DOCTYPE[^>]*>/i, ''), 'text/xml'); if (x.querySelector('parsererror')) return null;
+  function tx(e, n) { var k = e && e.getElementsByTagName(n)[0]; return k ? k.textContent.trim() : ''; }
+  var wr = {}, bt = x.querySelector('Discharge_Summary > BottomTrack'); if (bt) Array.prototype.forEach.call(bt.children, function (i) { wr[+tx(i, 'TransectNmb')] = parseFloat(tx(i, 'TotalQ')); });
+  var site = x.getElementsByTagName('Site_Information')[0], out = { name: tx(site, 'Name') || tx(site, 'Site_Name'), t: [] };
+  Array.prototype.forEach.call(x.getElementsByTagName('Transect'), function (t) {
+    var fl = Array.prototype.map.call(t.getElementsByTagName('File'), function (e) { return e.textContent.trim(); }).filter(function (n) { return /\.PD0$/i.test(n) && !/(SBT|LBT|SMBA)/i.test(n.slice(-12)); })[0]; if (!fl) return;
+    var cs = Array.prototype.filter.call(t.children, function (c) { return c.tagName === 'Configuration'; }), c = cs.filter(function (q) { return q.getAttribute('Checked') === '1'; }).pop() || cs.pop(); if (!c || !(parseFloat(tx(c, 'ADCP_Transducer_Depth')) >= 0)) return;
+    var L = tx(c, 'Begin_Left_Bank') === 'YES', sh = function (s) { var k = tx(c, 'River_' + s + '_Edge_Type'); return k === '1' ? 'rect' : k === '0' || k === '' ? 'tri' : 'custom'; }, co = function (s) { return parseFloat(tx(c, s + '_Edge_Slope_Coeff')) || 0.3535; }, no = /(\d{3})\.PD0$/i.exec(fl), a = L ? 'Left' : 'Right', z = L ? 'Right' : 'Left';
+    out.t.push({ file: fl, nmb: no ? +no[1] : out.t.length, on: t.getAttribute('Checked') !== '0', start: L ? 'L' : 'R', startDist: parseFloat(tx(c, 'Begin_Shore_Distance')) || 0, endDist: parseFloat(tx(c, 'End_Shore_Distance')) || 0, startShape: sh(a), endShape: sh(z), startC: co(a), endC: co(z), draft: parseFloat(tx(c, 'ADCP_Transducer_Depth')), exp: parseFloat(tx(c, 'Power_Curve_Coef')) || 0, other: (+tx(c, 'Top_Discharge_Estimate') || 0) + (+tx(c, 'Bottom_Discharge_Estimate') || 0) });
+  });
+  out.t.forEach(function (t) { t.wr = wr[t.nmb] || 0; }); return out;
+}
+function importMmt(files) {
+  var nm = function (s) { return String(s).split(/[\\/]/).pop().normalize('NFC').toLocaleLowerCase('tr'); }, mf = files.filter(function (q) { return /\.mmt$/i.test(q.name); })[0]; if (!mf) return toast('.mmt dosyasını da seçin'); var p = parseMmt(mf.bytes); if (!p || !p.t.length) return toast('Bu .mmt dosyası okunamadı');
+  var m = { id: Date.now().toString(36), t: [], station: p.name || mf.name.replace(/\.mmt$/i, '').replace(/_0$/, ''), stage: '', team: '', draft: p.t[0].draft, maxd: 2, dev: 'WinRiver II dosyası' }, miss = [];
+  p.t.forEach(function (t, i) {
+    var q = files.filter(function (x) { return nm(x.name) === nm(t.file); })[0] || files.filter(function (x) { return new RegExp('_' + ('00' + t.nmb).slice(-3) + '\\.PD0$', 'i').test(x.name); })[0]; if (!q) { if (t.wr) miss.push(t.file); return; }
+    var raw = 'ham_' + m.id + '_' + i + '.PD0', e; N.putBytes(raw, q.bytes); e = load({ raw: raw }); if (!e.length) { miss.push(t.file); return; }
+    var o = Object.assign({}, t, { raw: raw, no: m.t.length + 1, time: clk(e[0]) }); delete o.file; delete o.nmb; if (!m.date) m.date = '20' + p2(e[0].clock[0]) + '-' + p2(e[0].clock[1]) + '-' + p2(e[0].clock[2]); summarize(m, o); m.t.push(o);
+  });
+  if (!m.t.length) return toast('PD0 dosyaları eksik: .mmt ile aynı klasördeki bütün PD0 dosyalarını seçin'); DB.unshift(m); M = m; persist(); go({ n: 'm' });
+  if (miss.length) banner('Açılamayan dosya: ' + miss.join(', ')); else if (p.t.some(function (t) { return t.other; })) banner('WinRiver II bu ölçümde farklı bir üst/alt hesabı kullanmış, sonuçlar ayrılabilir.'); else toast(m.t.length + ' geçiş açıldı');
+}
 /* dosya secici sonucu */
 window.onPick = function (name, raw) { imp = { raw: raw, name: name }; var e = load({ raw: raw }); if (!e.length) { N.remove(raw); imp = null; return toast('Bu dosyada okunabilir PD0 verisi yok'); } edgeSheet({}, true); };
 var imp = null;
@@ -276,7 +305,7 @@ function excel() {
   M.t.forEach(function (t) { var r = result(M, t), e = load(t), q = [['Örnek no', 'Saat', 'Mesafe X (m)', 'Mesafe Y (m)', 'Derinlik (m)', 'Su hızı (m/s)', 'Tekne hızı (m/s)', 'Yön (°)', 'Sıcaklık (°C)', 'Geçerli']]; r.v.forEach(function (v, i) { q.push([e[i].num, clk(e[i]), v.x, v.y, v.D, v.w ? Math.hypot(v.w[0], v.w[1]) : '', e[i].bt ? Math.hypot(e[i].bt[0], e[i].bt[1]) : '', e[i].heading, e[i].temp, v.ok ? 'Evet' : 'Hayır']); }); sh.push({ name: 'Geçiş ' + t.no, rows: q, head: 0, w: [10, 11, 13, 13, 13, 14, 16, 10, 14, 9] }); });
   return window.makeXlsx(sh);
 }
-window.ADCPApp = { excel: excel, report: report, state: function () { return { M: M, L: L, D: D, view: view }; } };
+window.ADCPApp = { importMmt: importMmt, excel: excel, report: report, state: function () { return { M: M, L: L, D: D, view: view }; } };
 
 /* ---- olaylar ---- */
 var act = {
@@ -295,7 +324,7 @@ var act = {
   cancel: function () { sheet('<h3>Bu kayıt silinsin mi?</h3><p>Şu ana kadar alınan veri kaybolur.</p><div class="acts"><button class="sec" data-a="close">Ölçüme dön</button><button class="rec" data-a="cancel2">Kaydı sil</button></div>'); },
   cancel2: function () { var x = stopLive(); N.remove(x.raw); go({ n: 'm' }); },
   mbend: function () { var x = stopLive(), r = A.movingBed(x.ens, { draft: M.draft }); if (M.mb && M.mb.raw) N.remove(M.mb.raw); M.mb = r; r.raw = x.raw; persist(); go({ n: 'm' }); toast(!r.ok ? 'Yeterli veri yok, testi tekrarlayın' : r.moving ? 'Taban hareketli görünüyor' : 'Hareketli taban görülmedi'); },
-  pick: function () { N.pick(); }, edges: function () { edgeSheet(M.t[view.i]); },
+  pick: function () { N.pick(); }, mmt: function () { N.pickMany(importMmt); }, edges: function () { edgeSheet(M.t[view.i]); },
   toggle: function () { var t = M.t[view.i]; t.on = !t.on; persist(); render(); },
   kurtar: function () { var c = M.cur, e = load(c); if (!e.length) { toast('Kayıtta okunabilir veri yok'); return; } imp = { raw: c.raw, keep: true }; edgeSheet({ start: c.meta.start, startDist: c.meta.startDist, startShape: c.meta.startShape }, true); toast(e.length + ' örnek bulundu. Geçiş karşı kıyıya varmadıysa debi eksik çıkar.'); },
   kursil: function () { N.remove(M.cur.raw); delete M.cur; persist(); render(); },

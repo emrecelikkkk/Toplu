@@ -20,6 +20,7 @@ function decode(b) { // b: tek ensemble (checksum haric)
   var ang = [15, 20, 30, 0][b[F + 5] & 3] || (F + 58 < b.length ? b[F + 58] : 0);
   if (!(ang >= 10 && ang <= 45)) ang = 20;
   e.angle = ang;
+  e.lag = (u16(b, F + 40) + u16(b, F + 34)) / 100;
   var nc = b[F + 9], cs = u16(b, F + 12) / 100, d1 = u16(b, F + 32) / 100;
   e.frame = (b[F + 25] >> 3) & 3; // 0 isin 1 cihaz 2 tekne 3 dunya
   e.num = u16(b, V + 2) + (b[V + 11] << 16);
@@ -31,16 +32,22 @@ function decode(b) { // b: tek ensemble (checksum haric)
   // donusum matrisi
   var M = null, m = off[0x3200];
   if (m !== undefined && m + 34 <= b.length) {
-    M = [[], []];
-    for (i = 0; i < 2; i++) for (k = 0; k < 4; k++) M[i][k] = i16(b, m + 2 + i * 8 + k * 2) / 10000;
+    M = [[], [], [], []];
+    for (i = 0; i < 4; i++) for (k = 0; k < 4; k++) M[i][k] = i16(b, m + 2 + i * 8 + k * 2) / 10000;
     if (!M[0].some(Boolean) || !M[1].some(Boolean)) M = null;
   }
-  if (!M) { var a = 1 / (2 * Math.sin(ang * Math.PI / 180)); M = [[a, -a, 0, 0], [0, 0, -a, a]]; }
+  if (!M) { var a = 1 / (2 * Math.sin(ang * Math.PI / 180)); var ce = a * Math.SQRT1_2; M = [[a, -a, 0, 0], [0, 0, -a, a], [0, 0, 0, 0], [ce, ce, -ce, -ce]]; }
   var h = e.frame === 3 ? 0 : e.heading * Math.PI / 180, ch = Math.cos(h), sh = Math.sin(h);
-  function vel(o) { // m/s, pusula yonune dondurulmus [dogu, kuzey]
+  var uc = 0;
+  function vel(o, sinir) { // m/s, pusula yonune dondurulmus [dogu, kuzey]
     var v = [i16(b, o), i16(b, o + 2), i16(b, o + 4), i16(b, o + 6)], x, y;
     if (e.frame === 0) {
-      if (v.indexOf(BAD) >= 0) return null;
+      var kotu = v.indexOf(BAD);
+      if (kotu >= 0) { // uc isinli cozum: hata hizi sifir kabul edilir (WinRiver II gibi)
+        if (v.indexOf(BAD, kotu + 1) >= 0 || !M[3][kotu]) return null;
+        var t = 0; for (var j = 0; j < 4; j++) if (j !== kotu) t += M[3][j] * v[j];
+        v[kotu] = -t / M[3][kotu]; uc++;
+      } else if (sinir) { var er = 0; for (j = 0; j < 4; j++) er += M[3][j] * v[j]; if (Math.abs(er) > sinir * 1000) return null; }
       x = y = 0;
       for (var q = 0; q < 4; q++) { x += M[0][q] * v[q]; y += M[1][q] * v[q]; }
     } else { if (v[0] === BAD || v[1] === BAD) return null; x = v[0]; y = v[1]; }
@@ -55,14 +62,14 @@ function decode(b) { // b: tek ensemble (checksum haric)
       if (B + 81 <= b.length) rg += b[B + 77 + i] * 65536;
       if (rg > 0) r.push(rg / 100);
     }
-    var bv = vel(B + 24);
+    var bv = vel(B + 24, 1); // hata hizi 1 m/s uzeri taban takibi atilir
     if (bv) e.bt = [-bv[0], -bv[1]]; // tekne hizi
   }
   if (r.length >= 2) {
     // tek isin digerlerinden cok saparsa disla
     var s = r.slice().sort(function (p, q) { return p - q; }), md = (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2;
     var g = r.filter(function (x) { return Math.abs(x - md) <= 0.5 * md; });
-    if (g.length >= 2) { e.range = g.reduce(function (p, q) { return p + q; }, 0) / g.length; e.rmin = Math.min.apply(null, g); }
+    if (g.length >= 2) { var tp = g.reduce(function (p, q) { return p + q; }, 0), wt = 0, wd = 0; g.forEach(function (x) { var w = 1 - x / tp; wt += w; wd += w * x; }); e.range = wd / wt; e.rmin = Math.min.apply(null, g); }
   }
   function add(o, n, first, size) {
     for (var c = 0; c < n; c++) { if (o + 10 + c * 8 > b.length) break; e.cells.push({ r: first + c * size, h: size, v: vel(o + 2 + c * 8) }); }
@@ -95,17 +102,24 @@ Stream.prototype.push = function (chunk) {
 function parseAll(bytes) { var out = []; var s = new Stream(function (e) { out.push(e); }); s.push(bytes); out.bad = s.bad; return out; }
 
 /* ---------- debi ---------- */
-var EXP = 1 / 6, EDGE_N = 10;
+var KES = 1, EXP = 1 / 6, EDGE_N = 10;
 var SHAPE = { tri: 0.3535, rect: 0.91 };
 function shapeC(s, c) { return s === 'custom' ? (+c || 0.3535) : SHAPE[s] || 0.3535; }
 
 /* m: {draft,start:'L'|'R',startDist,endDist,startShape,endShape,startC,endC,edgeN} */
 function compute(ens, m) {
-  var b1 = EXP + 1, draft = +m.draft || 0, N = m.edgeN || EDGE_N;
-  var R = { n: ens.length, top: 0, mid: 0, bot: 0, left: 0, right: 0, total: 0, lostBt: 0, lostDepth: 0, lostW: 0, v: [], maxDepth: 0, area: 0, dur: 0, len: 0, tail: 0, gap: 0 };
+  var b1 = (m.exp > 0 && m.exp < 1 ? +m.exp : EXP) + 1, draft = +m.draft || 0, N = m.edgeN || EDGE_N;
+  var R = { n: ens.length, top: 0, mid: 0, bot: 0, left: 0, right: 0, total: 0, lostBt: 0, lostDepth: 0, lostW: 0, v: [], maxDepth: 0, area: 0, dur: 0, len: 0, tail: 0, gap: 0, fill: 0 };
   var sgn = m.start === 'R' ? 1 : -1, last = null, x = 0, y = 0, good = [], cosA;
-  for (var i = 0; i < ens.length; i++) {
-    var e = ens[i], t = e.t, q = { i: i, x: 0, y: 0, D: null, cells: [], ok: false, w: null };
+  /* taban takibi kopan orneklerde tekne hizi, onceki ve sonraki gecerli deger arasindan dogrusal alinir */
+  var BT = ens.map(function (e) { return e.bt; }), onc = -1, i;
+  for (i = 0; i < ens.length; i++) {
+    if (!ens[i].bt) continue;
+    if (onc >= 0 && i - onc > 1) { var T = ens[i].t - ens[onc].t; if (T > 0 && T <= 30) for (var g1 = onc + 1; g1 < i; g1++) { var kk = (ens[g1].t - ens[onc].t) / T; if (kk >= 0 && kk <= 1) BT[g1] = [ens[onc].bt[0] + kk * (ens[i].bt[0] - ens[onc].bt[0]), ens[onc].bt[1] + kk * (ens[i].bt[1] - ens[onc].bt[1])]; } }
+    onc = i;
+  }
+  for (i = 0; i < ens.length; i++) {
+    var e = ens[i], t = e.t, bt = BT[i], q = { i: i, x: 0, y: 0, D: null, cells: [], ok: false, w: null };
     if (last === null) last = t;
     var dt = t - last; if (dt < -43200) dt += 86400; if (!(dt >= 0)) dt = 0; // gece yarisi / saat geri
     cosA = Math.cos(e.angle * Math.PI / 180);
@@ -115,24 +129,25 @@ function compute(ens, m) {
       var D = draft + e.range, lim = draft + e.rmin * cosA; q.D = D; if (D > R.maxDepth) R.maxDepth = D;
       for (var c = 0; c < e.cells.length; c++) {
         var ce = e.cells[c], z = draft + ce.r;
-        if (!ce.v || !(ce.h > 0) || z + ce.h / 2 > lim + 1e-6) continue;
-        q.cells.push({ z: z, h: ce.h, v: e.bt ? [ce.v[0] + e.bt[0], ce.v[1] + e.bt[1]] : null });
+        if (!ce.v || !(ce.h > 0) || z + ce.h * KES > lim + 1e-6) continue;
+        q.cells.push({ z: z, h: ce.h, v: bt ? [ce.v[0] + bt[0], ce.v[1] + bt[1]] : null });
       }
       if (!q.cells.length) R.lostW++;
     }
-    if (e.bt && q.cells.length) {
-      var sf = 0, sz = 0, sx = 0, sy = 0, zt = 1e9, zb = 0, mq = 0;
+    if (bt && q.cells.length) {
+      var sf = 0, sz = 0, sx = 0, sy = 0, zt = 1e9, zb = 0, mq = 0, sh = 0;
       q.cells.forEach(function (k) {
-        var f = (k.v[0] * e.bt[1] - k.v[1] * e.bt[0]) * sgn;
-        mq += f * k.h; sx += k.v[0] * k.h; sy += k.v[1] * k.h;
+        var f = (k.v[0] * bt[1] - k.v[1] * bt[0]) * sgn;
+        mq += f * k.h; sh += k.h; sx += k.v[0] * k.h; sy += k.v[1] * k.h;
         sz += Math.pow(Math.max(0, q.D - k.z + k.h / 2), b1) - Math.pow(Math.max(0, q.D - k.z - k.h / 2), b1);
         zt = Math.min(zt, k.z - k.h / 2); zb = Math.max(zb, k.z + k.h / 2);
       });
       zt = Math.max(0, zt); var A = sz > 0 ? 1 / sz : 0, full = Math.pow(q.D, b1), pT = Math.pow(q.D - zt, b1), pB = Math.pow(Math.max(0, q.D - zb), b1);
       R.top += mq * A * (full - pT) * dt; R.bot += mq * A * pB * dt; R.mid += mq * A * (pT - pB) * dt;
       q.w = [sx * A * full / q.D, sy * A * full / q.D]; // derinlik ortalamasi hiz
+      q.wm = [sx / sh, sy / sh]; // olculen hucrelerin ortalamasi (kiyi hesabi)
       q.zt = zt; q.zb = zb; q.ok = true;
-      x += e.bt[0] * dt; y += e.bt[1] * dt; R.len += Math.hypot(e.bt[0], e.bt[1]) * dt;
+      x += bt[0] * dt; y += bt[1] * dt; R.len += Math.hypot(bt[0], bt[1]) * dt; if (!e.bt) R.fill++;
       if (good.length && dt > R.gap) R.gap = dt;
       last = t; good.push(q);
     }
@@ -143,7 +158,7 @@ function compute(ens, m) {
   function edge(list, L, C) {
     if (!list.length || !(L > 0)) return { q: 0, d: list.length ? mean(list, function (g) { return g.D; }) : 0, v: 0, a: 0 };
     var d = mean(list, function (g) { return g.D; });
-    var v = Math.hypot(mean(list, function (g) { return g.w[0]; }), mean(list, function (g) { return g.w[1]; }));
+    var v = Math.hypot(mean(list, function (g) { return g.wm[0]; }), mean(list, function (g) { return g.wm[1]; }));
     return { q: C * L * d * v, d: d, v: v, a: L * d * (C < 0.6 ? 0.5 : 1) };
   }
   var s0 = R.top + R.mid + R.bot, es = s0 < 0 ? -1 : 1;
@@ -162,9 +177,19 @@ function compute(ens, m) {
   R.meanV = R.area > 0 ? R.total / R.area : 0;
   R.boatV = R.dur > 0 ? R.len / R.dur : 0;
   R.waterV = good.length ? mean(good, function (g) { return Math.hypot(g.w[0], g.w[1]); }) : 0;
-  R.goodN = good.length;
+  R.goodN = good.length; R.spike = spikes(ens);
   R.measPct = R.total ? 100 * R.mid / R.total : 0;
   return R;
+}
+/* taban takibinde sicrama sayisi: yalniz kalite uyarisi icin, hesabi degistirmez */
+function spikes(ens) {
+  var med = function (a) { a = a.slice().sort(function (p, q) { return p - q; }); return a[a.length >> 1]; }, d = [], n = 0;
+  ens.forEach(function (e, c) {
+    if (!e.bt) return; var x = [], y = [];
+    for (var k = Math.max(0, c - 4); k <= Math.min(ens.length - 1, c + 4); k++) if (ens[k].bt) { x.push(ens[k].bt[0]); y.push(ens[k].bt[1]); }
+    if (x.length > 4) d.push(Math.hypot(e.bt[0] - med(x), e.bt[1] - med(y)));
+  });
+  if (d.length < 20) return 0; var es = Math.max(0.1, 6 * med(d)); d.forEach(function (v) { if (v > es) n++; }); return n;
 }
 function mean(a, f) { var s = 0; for (var i = 0; i < a.length; i++) s += f ? f(a[i]) : a[i]; return a.length ? s / a.length : 0; }
 function stats(a) { var m = mean(a), s = 0; a.forEach(function (v) { s += (v - m) * (v - m); }); s = a.length > 1 ? Math.sqrt(s / (a.length - 1)) : 0; return { mean: m, sd: s, cov: m ? Math.abs(100 * s / m) : 0 }; }

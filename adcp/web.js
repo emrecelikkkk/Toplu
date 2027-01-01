@@ -44,6 +44,8 @@ window.Native = {
   locate: function () { if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { window.onLoc(p.coords.latitude, p.coords.longitude); }, function () {}, { timeout: 10000, maximumAge: 300000 }); },
   devices: function () { return '[]'; }, btSettings: function () {}, vibrate: function () {}, print: function (n) { var t = document.title; document.title = n; window.print(); document.title = t; },
   keepOn: function (on) { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (x) { wl = x; }).catch(function () {}); else if (wl) { wl.release().catch(function () {}); wl = null; } },
+  putBytes: function (n, b) { mem[n] = [b]; put(n); },
+  pickMany: function (cb) { var i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.onchange = function () { Promise.all(Array.prototype.map.call(i.files, function (q) { return q.arrayBuffer().then(function (b) { return { name: q.name, bytes: new Uint8Array(b) }; }); })).then(cb); }; i.click(); },
   pick: function () { var i = document.createElement('input'); i.type = 'file'; i.onchange = function () { var q = i.files[0]; if (!q) return; var r = new FileReader(); r.onload = function () { var n = 'ham_dosya_' + Date.now() + '.PD0'; mem[n] = [new Uint8Array(r.result)]; put(n); window.onPick(q.name, n); }; r.readAsArrayBuffer(q); }; i.click(); },
   save: function (n, t, b) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b64d(b)], { type: t })); a.download = n; document.body.appendChild(a); a.click(); a.remove(); return 'x'; }
 };
