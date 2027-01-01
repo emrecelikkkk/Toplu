@@ -8,7 +8,8 @@ function http(method, path, body, head, bin) { // {s:durum, t:metin}; s=0 baglan
   var data = body === undefined || body === null ? null : bin ? body : JSON.stringify(body);
   if (N.http) return new Promise(function (ok) { var id = 'h' + (++seq); wait[id] = ok; N.http(id, method, BASE + path, JSON.stringify(h), data || '', !!bin); });
   var b = data; if (bin) { var s = atob(data); b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); }
-  return fetch(BASE + path, { method: method, headers: h, body: b }).then(function (r) { return r.text().then(function (t) { return { s: r.status, t: t }; }); }).catch(function () { return { s: 0, t: '' }; });
+  var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 25000);
+  return fetch(BASE + path, { method: method, headers: h, body: b, signal: ac.signal }).then(function (r) { return r.text().then(function (t) { clearTimeout(tm); return { s: r.status, t: t }; }); }).catch(function () { clearTimeout(tm); return { s: 0, t: '' }; });
 }
 function J(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function saveSes() { N.writeText('oturum.json', ses ? JSON.stringify(ses) : ''); }

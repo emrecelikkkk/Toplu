@@ -2,6 +2,7 @@
 (function () {
 'use strict';
 if (window.Native) return window.startApp();
+var PANEL = !!window.ADCP_PANEL, SK = 'hdo_oturum';
 var mem = {}, db = null, port = null, reader = null, rec = '', baud = 115200, want = false, wl = null, wq = Promise.resolve();
 function b64d(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
 function b64e(a) { var s = ''; for (var i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); }
@@ -22,8 +23,11 @@ async function run(p) {
   try { await p.close(); } catch (e) {}
   var lost = want && port === p; if (port === p) port = null; if (lost) window.onBt('lost', '');
 }
+/* olcum surerken ham veriyi 4 saniyede bir kalici yaz: sayfa kapansa da gecis kurtarilabilsin */
+setInterval(function () { if (rec && mem[rec]) put(rec); }, 4000);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+if (PANEL && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('../sw.js').catch(function () {});
 var chosen = null;
-var PANEL = !!window.ADCP_PANEL, SK = 'hdo_oturum';
 function mail(s) { if (s.user && s.user.email) return s.user.email; try { var p = s.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (p.length % 4) p += '='; return JSON.parse(atob(p)).email || ''; } catch (e) { return ''; } }
 function sesGet() { try { var s = JSON.parse(localStorage.getItem(SK) || 'null'); return s && s.refresh_token ? JSON.stringify({ a: s.access_token, r: s.refresh_token, x: s.expires_at || 0, e: mail(s) }) : ''; } catch (e) { return ''; } }
 function sesPut(t) { try { if (!t) return localStorage.removeItem(SK); var s = JSON.parse(t); localStorage.setItem(SK, JSON.stringify({ access_token: s.a, refresh_token: s.r, expires_at: Math.floor(s.x), user: { email: s.e } })); } catch (e) {} }
@@ -34,7 +38,7 @@ window.Native = {
   disconnect: function () { want = false; setTimeout(function () { if (!want && reader) reader.cancel().catch(function () {}); }, 400); },
   send: function (s) { wq = wq.then(async function () { if (!port || !port.writable) return; var w = port.writable.getWriter(); try { await w.write(new TextEncoder().encode(s)); } catch (e) {} finally { w.releaseLock(); } }); },
   readText: function (n) { if (PANEL && n === 'oturum.json') return sesGet(); return typeof mem[n] === 'string' ? mem[n] : ''; }, writeText: function (n, t) { if (PANEL && n === 'oturum.json') { sesPut(t); return true; } mem[n] = t; put(n); return true; },
-  readB64: function (n) { return b64e(flat(n)); }, appendB64: function (n, b) { app(n, b64d(b)); },
+  readB64: function (n) { return b64e(flat(n)); }, appendB64: function (n, b) { app(n, b64d(b)); if (!rec) rec = n; },
   remove: function (n) { delete mem[n]; if (db) try { db.transaction('d', 'readwrite').objectStore('d').delete(n); } catch (e) {} },
   record: function (n) { var o = rec; rec = n; if (o && o !== n && mem[o]) put(o); }, keep: put,
   locate: function () { if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { window.onLoc(p.coords.latitude, p.coords.longitude); }, function () {}, { timeout: 10000, maximumAge: 300000 }); },

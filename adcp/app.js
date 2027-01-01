@@ -126,6 +126,7 @@ function table(m, act) {
 function meas() {
   head(esc(M.station), trDate(M.date), true); var s = agg(M), on = M.t.filter(function (t) { return t.on; }).length, h = '';
   h += '<section class="card"><div class="row"><div class="g"><span class="mut">Ortalama debi' + simTag(M) + '</span><div class="big">' + (on ? f(s.mean, qd(s.mean)) + '<i>m³/s</i>' : '–') + '</div><span class="mut">' + (on > 1 ? on + ' geçiş, sapma %' + f(s.cov, 2) : on ? '1 geçiş' : 'Geçiş alınmadı') + '</span></div><button class="ic" data-a="edit" aria-label="Ölçüm bilgilerini düzenle">✎</button></div></section>';
+  if (M.cur && !L) h += '<section class="card"><b>Yarım kalan kayıt var</b><p class="mut">Ölçüm sürerken sayfa kapanmış. O ana kadar alınan veri duruyor.</p><div class="row"><button class="sec" data-a="kursil">Sil</button>' + (M.cur.mbt ? '' : '<button class="pri" data-a="kurtar">Veriyi aç</button>') + '</div></section>';
   M.t.forEach(function (t, i) { var d = s.mean && t.on ? 100 * (t.s.total - s.mean) / s.mean : null; h += '<button class="item" data-a="trans" data-i="' + i + '"><span class="g"><b>Geçiş ' + t.no + (t.on ? '' : ' (hesap dışı)') + '</b><span class="mut">' + (t.start === 'L' ? 'Sol → Sağ' : 'Sağ → Sol') + ', ' + t.time + ', ' + t.s.n + ' örnek</span></span><span style="text-align:right"><span class="q">' + f(t.s.total, 3) + '</span><br><span class="mut">' + (d === null ? '' : (d > 0 ? '+' : '') + f(d, 2) + '%') + '</span></span></button>'; });
   if (M.t.length) h += '<h2>Debi özeti (m³/s)</h2><section class="card"><div class="tw">' + table(M) + '</div></section><h2>Kontroller</h2>' + checks(M).map(function (c) { return '<div class="chk ' + (c[0] ? 'ok' : 'w') + '">' + (c[0] ? '✓ ' : '! ') + esc(c[1]) + '</div>'; }).join('') + '<h2>Site</h2>' + syncBox() + '<h2>Dışarı aktar</h2><div class="row">' + '<button class="sec" data-a="pdf">PDF</button>' + '<button class="sec" data-a="xls">Excel</button>' + '<button class="sec" data-a="rawall">PD0 dosyaları</button>' + '</div>';
   h += '<h2>Diğer</h2><div class="row"><button class="sec" data-a="mbt">Hareketli taban testi</button><button class="sec" data-a="pick">PD0 dosyası aç</button></div><p style="text-align:center"><button data-a="delm" style="color:#9c2a19">Ölçümü sil</button></p>';
@@ -199,7 +200,7 @@ var D = {
   label: function () { return this.st === 'off' ? 'Cihaz bağla' : this.st === 'conn' ? 'Bağlanıyor…' : this.st === 'setup' ? 'Hazırlanıyor…' : this.sim ? 'Deneme modu' : (this.model || this.name || 'Bağlı'); },
   set: function (s) { this.st = s; var c = $('.conn'); if (c) { c.textContent = this.label(); c.classList.toggle('on', this.ready()); } },
   connect: function (a, n) { this.addr = a; this.name = n; this.sim = null; this.model = ''; this.set('conn'); N.connect(a); },
-  close: function () { linking = false; if (this.sim) { clearInterval(this.tim); this.sim = null; } else { if (this.st === 'ping') N.send('==='); N.disconnect(); } this.lost = false; banner(''); this.set('off'); },
+  close: function () { if (this.sim) { clearInterval(this.tim); this.sim = null; } else { if (this.st === 'ping') N.send('==='); N.disconnect(); } this.lost = false; banner(''); this.set('off'); },
   /* metin cevabi bekle */
   expect: function (re, ms, ok, no) { var me = this; clearTimeout(this.wtm); this.txt = ''; this.wait = { re: re, ok: ok }; this.wtm = setTimeout(function () { var t = me.txt; me.wait = null; no(t); }, ms); },
   wake: function (ok, no, n) { var me = this; n = n || 0; this.expect(/(BREAK|Teledyne|RD Instruments|Firmware)[\s\S]*>\s*$/i, 5000, function (t) { var m = /StreamPro|RiverRay|RiverPro|RioPro/i.exec(t); if (m) me.model = m[0]; var v = /Firmware Version:?\s*([\d.]+)/i.exec(t); if (v) { me.fw = v[1]; if (!m) me.model = /^31/.test(v[1]) ? 'StreamPro' : /^44/.test(v[1]) ? 'RiverRay' : ''; } ok(); }, function () { if (n < 3) me.wake(ok, no, n + 1); else no(); }); N.send('==='); },
@@ -216,7 +217,7 @@ var D = {
         if (errs.length && deep) me.cmd(['WS0010', 'WN020'], function () { toast('Bu StreamPro 2 m’den derini ölçmüyor. 10 cm’lik hücrelerle devam ediliyor.'); run(); });
         else { if (errs.length) toast('Cihaz şu ayarı kabul etmedi: ' + errs.join(', ')); run(); }
       });
-    }, function () { me.set('idle'); L = null; N.record(''); go({ n: 'm' }); banner('Cihaz cevap vermiyor. Cihazı kapatıp açın, WinRiver II’nin bağlı olmadığından emin olun.', true); });
+    }, function () { me.set('idle'); L = null; N.record(''); if (M && M.cur) { N.remove(M.cur.raw); delete M.cur; persist(); } go({ n: 'm' }); banner('Cihaz cevap vermiyor. Cihazı kapatıp açın, WinRiver II’nin bağlı olmadığından emin olun.', true); });
   },
   simTick: function () { var s = this.sim; if (!L || !s) return; var b = s.next(); N.appendB64(L.raw, b64e(b)); this.data(b); },
   data: function (b) {
@@ -250,9 +251,10 @@ function simBoat() { if (D.sim) { var dir = L.meta.start === 'R' ? -1 : 1; D.sim
 function begin(meta, mbt) {
   var id = Date.now().toString(36), no = M.t.reduce(function (a, t) { return Math.max(a, t.no); }, 0) + 1; if (D.sim) M.sim = true;
   L = { raw: 'ham_' + M.id + '_' + id + '.PD0', ens: [], meta: meta, phase: 1, mark: 0, no: no, mbt: mbt }; L.meta.draft = M.draft; simBoat(); N.keepOn(true);
+  M.cur = { raw: L.raw, meta: Object.assign({}, meta), mbt: !!mbt, at: Date.now() }; persist();
   go({ n: 'live' }); D.start(function () { N.record(L.raw); D.str = null; });
 }
-function stopLive() { N.record(''); if (N.keep) N.keep(L.raw); N.keepOn(false); if (D.sim) { clearInterval(D.tim); D.st = 'idle'; } D.lost = false; var x = L; L = null; banner(''); return x; }
+function stopLive() { N.record(''); if (N.keep) N.keep(L.raw); N.keepOn(false); if (D.sim) { clearInterval(D.tim); D.st = 'idle'; } D.lost = false; var x = L; L = null; if (M && M.cur) { delete M.cur; persist(); } banner(''); return x; }
 /* dosya secici sonucu */
 window.onPick = function (name, raw) { imp = { raw: raw, name: name }; var e = load({ raw: raw }); if (!e.length) { N.remove(raw); imp = null; return toast('Bu dosyada okunabilir PD0 verisi yok'); } edgeSheet({}, true); };
 var imp = null;
@@ -279,7 +281,7 @@ window.ADCPApp = { excel: excel, report: report, state: function () { return { M
 /* ---- olaylar ---- */
 var act = {
   back: function () { if (!$('#sheet').hidden) return sheet(''); if (view.n === 't') go({ n: 'm' }); else if (view.n === 'm') { M = null; go({ n: 'home' }); } else if (N.panel) location.href = '../index.html'; },
-  close: function () { if (imp) { N.remove(imp.raw); imp = null; } sheet(''); }, conn: connSheet, new: pickSheet, free: freeSheet, yeniyer: newPlace, yer: function (b) { newSheet(null, places().filter(function (x) { return x.k === b.dataset.k; })[0]); }, man: function () { newSheet(); }, acc: accSheet, st: function (b) { var a = S.list().filter(function (x) { return x.k === b.dataset.k; })[0]; if (linking) { linking = false; M.kod = a.k; M.station = (a.ad || a.k) + (a.ad ? ' (' + a.k + ')' : ''); persist(); sheet(''); render(); act.send(); } else newSheet(null, a); },
+  close: function () { linking = false; if (imp) { if (!imp.keep) N.remove(imp.raw); imp = null; } sheet(''); }, conn: connSheet, new: pickSheet, free: freeSheet, yeniyer: newPlace, yer: function (b) { newSheet(null, places().filter(function (x) { return x.k === b.dataset.k; })[0]); }, man: function () { newSheet(); }, acc: accSheet, st: function (b) { var a = S.list().filter(function (x) { return x.k === b.dataset.k; })[0]; if (linking) { linking = false; M.kod = a.k; M.station = (a.ad || a.k) + (a.ad ? ' (' + a.k + ')' : ''); persist(); sheet(''); render(); act.send(); } else newSheet(null, a); },
   link: function () { linking = true; pickSheet(); }, send: function () { var s = agg(M); if (!(s.mean > 0)) return toast('Debi sıfırdan büyük olmalı. Başlangıç kıyısını kontrol edin.'); if (!M.siteId) M.siteId = Date.now(); M.sync = 'wait'; M.serr = ''; persist(); render(); flush(true); },
   out: function () { S.logout(); sheet(''); render(); }, ref: function () { S.stations().then(function (l) { toast(l.length + ' istasyon güncellendi'); sheet(''); render(); }, function (e) { toast(e.message === 'net' ? 'İnternet yok' : e.message === 'auth' ? 'Oturum kapanmış, yeniden giriş yapın' : e.message); if (e.message === 'auth') accSheet(); }); }, edit: function () { newSheet(M); },
   open: function (b) { M = DB[+b.dataset.i]; go({ n: 'm' }); }, trans: function (b) { go({ n: 't', i: +b.dataset.i }); },
@@ -295,10 +297,12 @@ var act = {
   mbend: function () { var x = stopLive(), r = A.movingBed(x.ens, { draft: M.draft }); if (M.mb && M.mb.raw) N.remove(M.mb.raw); M.mb = r; r.raw = x.raw; persist(); go({ n: 'm' }); toast(!r.ok ? 'Yeterli veri yok, testi tekrarlayın' : r.moving ? 'Taban hareketli görünüyor' : 'Hareketli taban görülmedi'); },
   pick: function () { N.pick(); }, edges: function () { edgeSheet(M.t[view.i]); },
   toggle: function () { var t = M.t[view.i]; t.on = !t.on; persist(); render(); },
+  kurtar: function () { var c = M.cur, e = load(c); if (!e.length) { toast('Kayıtta okunabilir veri yok'); return; } imp = { raw: c.raw, keep: true }; edgeSheet({ start: c.meta.start, startDist: c.meta.startDist, startShape: c.meta.startShape }, true); toast(e.length + ' örnek bulundu. Geçiş karşı kıyıya varmadıysa debi eksik çıkar.'); },
+  kursil: function () { N.remove(M.cur.raw); delete M.cur; persist(); render(); },
   delt: function () { sheet('<h3>Geçiş silinsin mi?</h3><p>Ham verisi de silinir, geri alınamaz.</p><div class="acts"><button class="sec" data-a="close">Vazgeç</button><button class="rec" data-a="delt2">Sil</button></div>'); },
   delt2: function () { var t = M.t.splice(view.i, 1)[0]; N.remove(t.raw); persist(); go({ n: 'm' }); },
   delm: function () { sheet('<h3>Ölçüm silinsin mi?</h3><p>' + esc(M.station) + ' ölçümünün bütün geçişleri silinir, geri alınamaz.</p><div class="acts"><button class="sec" data-a="close">Vazgeç</button><button class="rec" data-a="delm2">Sil</button></div>'); },
-  delm2: function () { M.t.forEach(function (t) { N.remove(t.raw); }); if (M.mb && M.mb.raw) N.remove(M.mb.raw); DB.splice(DB.indexOf(M), 1); M = null; persist(); go({ n: 'home' }); },
+  delm2: function () { M.t.forEach(function (t) { N.remove(t.raw); }); if (M.cur) N.remove(M.cur.raw); if (M.mb && M.mb.raw) N.remove(M.mb.raw); DB.splice(DB.indexOf(M), 1); M = null; persist(); go({ n: 'home' }); },
   pdf: function () { report(); setTimeout(function () { N.print(fname(M, '')); }, 300); },
   xls: function () { var n = N.save(fname(M, '.xlsx'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', b64e(excel())); toast(n ? N.web ? 'Dosya indiriliyor' : 'İndirilenler / ADCP Debi klasörüne kaydedildi' : 'Dosya kaydedilemedi'); },
   rawall: function () { var k = 0; M.t.forEach(function (t) { if (N.save(fname(M, '_' + ('00' + (t.no - 1)).slice(-3) + '.PD0'), 'application/octet-stream', N.readB64(t.raw))) k++; }); toast(k + (N.web ? ' dosya indiriliyor' : ' dosya İndirilenler / ADCP Debi klasöründe')); }
@@ -323,7 +327,7 @@ document.addEventListener('submit', function (ev) {
     if (!load(t).length) cache[t.raw] = x.ens; M.dev = D.sim ? 'Deneme modu' : D.model + (D.fw ? ' ' + D.fw : ''); summarize(M, t); M.t.push(t); persist(); go({ n: 'm' });
   } else if (k === 'edges') {
     var a = dist('d1'); if (a === null) return; var b = dist('d2'); if (b === null) return; var tt2;
-    if (imp) { var e = load(imp); tt2 = { raw: imp.raw, no: M.t.reduce(function (q, z) { return Math.max(q, z.no); }, 0) + 1, on: true, time: clk(e[0]) }; M.t.push(tt2); imp = null; } else tt2 = M.t[view.i];
+    if (imp) { var e = load(imp); tt2 = { raw: imp.raw, no: M.t.reduce(function (q, z) { return Math.max(q, z.no); }, 0) + 1, on: true, time: clk(e[0]) }; M.t.push(tt2); if (imp.keep) delete M.cur; imp = null; } else tt2 = M.t[view.i];
     tt2.start = v.start; tt2.startDist = a; tt2.endDist = b; tt2.startShape = v.s1; tt2.endShape = v.s2; summarize(M, tt2); persist(); sheet(''); render();
   }
 });

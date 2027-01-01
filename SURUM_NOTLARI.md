@@ -67,3 +67,8 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 - Eski sürümün örnek sayılarını içeren kayıtlar geçmişte ⚠ ile işaretlenir; kendiliğinden silinmez.
 - İnternet yokken oturum süresi dolsa bile site son indirilen listeyle açılır; kayıtlar cihazda bekler, bağlantı gelince gönderilir. Fotoğraflar internet ister.
 - Harita konumu İstasyonlar sayfasının yazdığı alandan okur; eski enlem/boylam alanları da desteklenir. Harita bütün menülere eklendi.
+
+## v19 – İnternetsiz ADCP ölçümü
+- ADCP sayfası internetsiz açılır, ölçer ve kaydeder; bağlantı gelince sayfa açıkken gönderir.
+- Zayıf çekimde sayfa 3 saniye sonra telefondaki kopyadan açılır.
+- Ölçüm sürerken sayfa kapanırsa alınan veri durur, "Yarım kalan kayıt" olarak açılabilir.
