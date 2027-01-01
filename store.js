@@ -24,6 +24,8 @@
     for (var k in ek) h[k] = ek[k];
     return h;
   }
+  function agYok(e) { var x = new Error("İnternet yok. Kayıt bu cihazda bekliyor, bağlantı gelince kendiliğinden gönderilecek; yeniden kaydetmeyin."); x.bekliyor = true; x.ag = true; return x; }
+  function agMi(e) { return !!(e && (e.ag || e.name === "TypeError" || e.name === "AbortError" || /failed to fetch|network|load failed/i.test(e.message || ""))); }
   function hata(r) {
     if (r.status === 401) { oturumYaz(null); location.reload(); return new Promise(function () {}); }
     return r.text().then(function (t) {
@@ -31,7 +33,7 @@
     });
   }
   function yerelOku() { try { return JSON.parse(localStorage.getItem(YEREL) || "{}") || {}; } catch (e) { return {}; } }
-  function yerelYaz() { try { localStorage.setItem(YEREL, JSON.stringify(onbellek)); } catch (e) {} }
+  function yerelYaz() { try { localStorage.setItem(YEREL, JSON.stringify(onbellek)); localStorage.setItem(YEREL + "_s", JSON.stringify(serbest)); } catch (e) {} }
   function klasor(kod) {
     var b = new TextEncoder().encode(kod), s = "";
     for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2);
@@ -54,7 +56,7 @@
     return fetch(BASE + yol, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(govde) })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Giriş başarısız");
+          if (!r.ok) { var x = new Error(j.error_description || j.msg || j.message || "Giriş başarısız"); x.ag = r.status >= 500 || r.status === 429; throw x; }
           return j;
         });
       });
@@ -62,11 +64,13 @@
   function girisYap(eposta, sifre) {
     return istekJson("/auth/v1/token?grant_type=password", { email: eposta, password: sifre }).then(tokenKaydet);
   }
+  var yenileme = null;
   function oturumHazirla() {
     var s = oturumOku();
     if (!s || !s.refresh_token) return Promise.reject(new Error("giris"));
     if (s.expires_at && s.expires_at - 60 > Date.now() / 1000) { token = s.access_token; return Promise.resolve(s); }
-    return istekJson("/auth/v1/token?grant_type=refresh_token", { refresh_token: s.refresh_token }).then(tokenKaydet);
+    if (!yenileme) yenileme = istekJson("/auth/v1/token?grant_type=refresh_token", { refresh_token: s.refresh_token }).then(tokenKaydet).then(function (x) { yenileme = null; return x; }, function (e) { yenileme = null; throw e; });
+    return yenileme;
   }
   function girisEkrani() {
     return new Promise(function (coz) {
@@ -180,7 +184,10 @@
   function bekleyenGonder() {
     var b = bekleyenOku();
     return Promise.all(Object.keys(b).map(function (k) {
-      return birlestirYaz(k, b[k].veri, b[k].taban, 0).then(function () { bekleyenYaz(k, null); }, function () {});
+      return birlestirYaz(k, b[k].veri, b[k].taban, 0).then(function () {
+        var s = bekleyenOku()[k]; if (s && ayni(s.veri, b[k].veri)) bekleyenYaz(k, null);
+        taban[k] = b[k].veri;
+      }, function () {});
     }));
   }
   function ayni(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
@@ -212,7 +219,7 @@
   }
   function birlestirYaz(kod, veri, t, deneme) {
     var sorgu = TABLO + "?kod=eq." + encodeURIComponent(kod);
-    return fetch(sorgu + "&select=veri,guncellendi", { headers: baslik(), cache: "no-store" }).then(function (r) {
+    return oturumHazirla().then(function () { return fetch(sorgu + "&select=veri,guncellendi", { headers: baslik(), cache: "no-store" }); }).then(function (r) {
       if (!r.ok) return hata(r);
       return r.json();
     }).then(function (s) {
@@ -230,7 +237,8 @@
   function yaz(kod, veri) {
     if (!UZAK) return Promise.resolve();
     veri = kopya(veri);
-    bekleyenYaz(kod, { veri: veri, taban: taban[kod] });
+    var onceki = bekleyenOku()[kod];
+    bekleyenYaz(kod, { veri: veri, taban: onceki ? onceki.taban : taban[kod] }); // gönderilememiş değişiklik varsa ilk tabanı koru
     var is = (sira[kod] || Promise.resolve()).catch(function () {}).then(function () {
       return birlestirYaz(kod, veri, taban[kod], 0).then(function () {
         taban[kod] = veri;
@@ -239,11 +247,14 @@
       });
     });
     sira[kod] = is;
-    return is;
+    return is.catch(function (e) { throw agMi(e) ? agYok() : e; });
   }
 
   var giris = !UZAK ? Promise.resolve() :
-    oturumHazirla().catch(function () { return girisEkrani(); });
+    oturumHazirla().catch(function (e) {
+      if (agMi(e) && oturumOku()) return; // internet yok: giriş isteme, telefondaki son listeyle aç
+      return girisEkrani();
+    });
 
   var hazir = giris.then(function () { return UZAK ? bekleyenGonder() : null; }).then(function () { return cek(); }).then(function (o) {
     var goc = eskiVeri(o);
@@ -255,16 +266,33 @@
     });
   }).then(function (o) {
     taban = kopya(o);
+    var kalan = bekleyenOku(); // hâlâ gönderilemeyen değişiklikler ekranda görünsün, sonraki kayıtta kaybolmasın
+    Object.keys(kalan).forEach(function (k) { o[k] = birlestir(kalan[k].taban, kalan[k].veri, o[k]); });
     Object.keys(o).forEach(function (k) { if (o[k] && o[k].tur === "serbest") { serbest[k] = o[k]; delete o[k]; } });
-    onbellek = o; yerelYaz();
+    onbellek = o; konumTamamla(); yerelYaz();
     if (UZAK) cikisDugmesi();
     return { mode: UZAK ? "sunucu" : "yerel", error: null };
   }, function (e) {
-    onbellek = yerelOku();
-    return { mode: UZAK ? "sunucu" : "yerel", error: (e && e.message) || String(e) };
+    onbellek = yerelOku(); konumTamamla();
+    try { serbest = JSON.parse(localStorage.getItem(YEREL + "_s") || "{}") || {}; } catch (x) { serbest = {}; }
+    var b = bekleyenOku();
+    taban = {};
+    [onbellek, serbest].forEach(function (h) { Object.keys(h).forEach(function (k) { taban[k] = b[k] ? b[k].taban : kopya(h[k]); }); });
+    return { mode: UZAK ? "sunucu" : "yerel", cevrimdisi: agMi(e), error: agMi(e) ? "internet yok; bu cihazdaki son liste gösteriliyor" : (e && e.message) || String(e) };
   });
 
+  // Eski kayıtlarda konum enlem/boylam alanlarında olabilir; her sayfa aynı yerden (konum) okusun.
+  function konumTamamla() {
+    Object.keys(onbellek).forEach(function (k) {
+      var s = onbellek[k]; if (!s || s.konum) return;
+      var a = parseFloat(String(s.enlem == null ? "" : s.enlem).replace(",", ".")), b = parseFloat(String(s.boylam == null ? "" : s.boylam).replace(",", "."));
+      if (isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b)) s.konum = { lat: a, lng: b };
+    });
+  }
+  window.addEventListener("online", function () { if (UZAK && Object.keys(bekleyenOku()).length) bekleyenGonder(); });
+
   window.Store = {
+    bekleyen: function () { return Object.keys(bekleyenOku()).length; },
     mode: UZAK ? "sunucu" : "yerel",
     ready: hazir,
     cached: function () { return kopya(onbellek); },
@@ -273,11 +301,12 @@
     serbestKaydet: function (kod, veri) {
       if (!UZAK) return Promise.reject(new Error(BULUT));
       veri.tur = "serbest"; veri.kod = kod;
-      return yaz(kod, veri).then(function () { serbest[kod] = kopya(veri); });
+      serbest[kod] = kopya(veri); yerelYaz();
+      return yaz(kod, veri);
     },
     serbestSil: function (kod) {
       if (!UZAK) return Promise.reject(new Error(BULUT));
-      return fetch(TABLO + "?kod=eq." + encodeURIComponent(kod), { method: "DELETE", headers: baslik() })
+      return oturumHazirla().then(function () { return fetch(TABLO + "?kod=eq." + encodeURIComponent(kod), { method: "DELETE", headers: baslik() }); })
         .then(function (r) { if (!r.ok) return hata(r); delete serbest[kod]; delete taban[kod]; bekleyenYaz(kod, null); });
     },
     put: function (kod, veri) {
@@ -287,7 +316,7 @@
     remove: function (kod) {
       delete onbellek[kod]; delete taban[kod]; bekleyenYaz(kod, null); yerelYaz();
       if (!UZAK) return Promise.resolve();
-      return fetch(TABLO + "?kod=eq." + encodeURIComponent(kod), { method: "DELETE", headers: baslik() })
+      return oturumHazirla().then(function () { return fetch(TABLO + "?kod=eq." + encodeURIComponent(kod), { method: "DELETE", headers: baslik() }); })
         .then(function (r) { if (!r.ok) return hata(r); });
     },
 
@@ -305,14 +334,14 @@
       // o: { kod, tur ("kayit" | "olcum" | "adcp"), olcum_id, tarih, not, blob (isteğe bağlı) }
       if (!UZAK) return Promise.reject(new Error(BULUT));
       var id = uuid(), dosya = null, email = window.Store.yukleyen();
-      var ilk = Promise.resolve();
+      var ilk = oturumHazirla();
       if (o.blob) {
         dosya = klasor(o.kod) + "/" + id + ".jpg";
-        ilk = fetch(BASE + "/storage/v1/object/" + FOTO + "/" + dosya, {
+        ilk = ilk.then(function () { return fetch(BASE + "/storage/v1/object/" + FOTO + "/" + dosya, {
           method: "POST",
           headers: baslik({ "Content-Type": "image/jpeg", "x-upsert": "true" }),
           body: o.blob
-        }).then(function (r) { if (!r.ok) return hata(r); });
+        }); }).then(function (r) { if (!r.ok) return hata(r); });
       }
       return ilk.then(function () {
         return fetch(OLCUM, {
@@ -324,12 +353,12 @@
     },
     olcumListe: function (kod) {
       if (!UZAK) return Promise.reject(new Error(BULUT));
-      return fetch(OLCUM + "?kod=eq." + encodeURIComponent(kod) + "&select=*&order=yuklenme.desc", { headers: baslik() })
+      return oturumHazirla().then(function () { return fetch(OLCUM + "?kod=eq." + encodeURIComponent(kod) + "&select=*&order=yuklenme.desc", { headers: baslik() }); })
         .then(function (r) { if (!r.ok) return hata(r); return r.json(); });
     },
     dosyaGetir: function (yol) {
       if (!UZAK) return Promise.reject(new Error(BULUT));
-      return fetch(BASE + "/storage/v1/object/authenticated/" + FOTO + "/" + yol, { headers: baslik() })
+      return oturumHazirla().then(function () { return fetch(BASE + "/storage/v1/object/authenticated/" + FOTO + "/" + yol, { headers: baslik() }); })
         .then(function (r) { if (!r.ok) return hata(r); return r.blob(); })
         .then(function (b) { return URL.createObjectURL(b); });
     }

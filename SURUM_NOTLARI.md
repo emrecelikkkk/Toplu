@@ -60,3 +60,10 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 ## v17
 - ADCP sayfası Android'de Chrome üzerinden cihaza doğrudan Bluetooth ile bağlanır (Chrome 138 ve üstü). Telefon uygulaması yedek yol olarak kalır.
 - Yeni `serbest.html` (Diğer yerler): istasyon olmayan yerlerin ölçümleri. Aynı tabloda `veri.tur = "serbest"` olarak durur, istasyon listelerinde görünmez; yeni SQL gerekmez.
+
+## v18 – Veri güvenliği düzeltmeleri
+- Hız-Alan formu artık boş açılır. Örnek veri yalnızca düğmeyle gelir ve kaydedilemez, paylaşılamaz.
+- Boş hücre sıfır sayılmaz: eksik mesafe, derinlik, hız, devir veya süre varken debi hesaplanmaz ve kayıt yapılmaz. Hesap formülü değişmedi.
+- Eski sürümün örnek sayılarını içeren kayıtlar geçmişte ⚠ ile işaretlenir; kendiliğinden silinmez.
+- İnternet yokken oturum süresi dolsa bile site son indirilen listeyle açılır; kayıtlar cihazda bekler, bağlantı gelince gönderilir. Fotoğraflar internet ister.
+- Harita konumu İstasyonlar sayfasının yazdığı alandan okur; eski enlem/boylam alanları da desteklenir. Harita bütün menülere eklendi.

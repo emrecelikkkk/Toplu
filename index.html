@@ -69,7 +69,7 @@ a{color:#9be4f5}
 </head>
 <body>
 <style>.sekme{display:flex;gap:6px;background:#083d57;padding:10px;margin:0 0 14px;border-radius:0 0 14px 14px}.sekme a{flex:1;text-align:center;color:#cfe6ef;text-decoration:none;padding:9px 4px;border-radius:9px;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}.sekme a.on{background:#fff;color:#083d57}.sekme a:focus-visible{outline:3px solid #4cc3e6}</style>
-<style>.sekme{flex-wrap:wrap}.sekme a{flex:1 0 auto!important;white-space:nowrap;padding-left:9px!important;padding-right:9px!important}</style><nav class="sekme" aria-label="Sayfalar"><a href="index.html" class="on">İstasyonlar</a><a href="serbest.html">Diğer yerler</a><a href="havza.html">Debi ölçümü</a><a href="adcp/">ADCP ölç</a><a href="limnigraf.html">Limnigraf</a></nav>
+<style>.sekme{flex-wrap:wrap}.sekme a{flex:1 0 auto!important;white-space:nowrap;padding-left:9px!important;padding-right:9px!important}</style><nav class="sekme" aria-label="Sayfalar"><a href="index.html" class="on">İstasyonlar</a><a href="serbest.html">Diğer yerler</a><a href="havza.html">Debi ölçümü</a><a href="harita.html">Harita</a><a href="adcp/">ADCP ölç</a><a href="limnigraf.html">Limnigraf</a></nav>
 <main>
 <h1>İstasyonlar</h1>
 <p class="lead">İstasyonları bir kez kaydedin. Konum ve yol tarifi burada, fotoğraf ve notlar Debi ölçümü sayfasında eklenir.</p>
@@ -198,7 +198,7 @@ function kaydet(){
   if(yeniKayit&&!dosya){mesaj("Yeni istasyon için bir fotoğraf eklemeniz gerekli.",true);return}
   var o=tum[kod]||{ol:[]};
   o.kod=kod;ALANLAR.forEach(function(f){o[f]=$(f).value.trim()});
-  o.konum=kon.bos?null:{lat:kon.lat,lng:kon.lng};
+  o.konum=kon.bos?null:{lat:kon.lat,lng:kon.lng};delete o.enlem;delete o.boylam;
   mesaj("Kaydediliyor…");
   var adim=yeniKayit?kucult(dosya).then(function(blob){
     return Store.olcumKaydet({kod:kod,tur:"kayit",tarih:null,not:null,blob:blob});
@@ -206,6 +206,7 @@ function kaydet(){
   adim.then(function(){tum[kod]=o;return Store.put(kod,o)}).then(function(){
     mesaj(kod+" kaydedildi.");yeni();
   },function(e){
+    if(e&&e.bekliyor){mesaj(e.message);yeni();return}
     mesaj("Kaydedilemedi: "+hata(e)+". Bağlantıyı kontrol edip tekrar deneyin.",true);
   });
 }
@@ -268,11 +269,13 @@ function lightbox(){
   document.body.appendChild(lb);
   return lb;
 }
+function ornekMi(m){var o=[[1,0.35,0.18],[2,0.62,0.36],[3,0.80,0.44],[4,0.70,0.40],[5,0.45,0.25]],k=0;(m&&Array.isArray(m.r)?m.r:[]).forEach(function(r){if(r&&o.some(function(x){return x[0]===r[0]&&x[1]===r[1]&&x[2]===r[2]}))k++});return k>=2}
 function olKart(m){
   var hv=[m.hava?esc(m.hava):"",m.sicaklik!=null?esc(String(m.sicaklik).replace(".",","))+" °C":""].filter(Boolean).join(" · ");
   return '<div style="border-top:1px solid var(--bd);padding:10px 0">'+
     '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(tarihYaz(m.t))+(m.saat?' · '+esc(m.saat):'')+'</b><span style="color:var(--ac);font-weight:700">'+fx(m.Q,3)+' m³/s</span></div>'+
     '<div class="n" style="margin-top:4px">H '+fx(m.H,2)+' m · A '+fx(m.A,2)+' m² · V '+fx(m.V,3)+' m/s'+(hv?' · '+hv:'')+'</div>'+
+    (ornekMi(m)?'<div style="color:#fbbf24;margin-top:4px">⚠ Örnek veri içeriyor olabilir, föyle karşılaştırın</div>':'')+
     (m.not?'<div style="white-space:pre-wrap;margin-top:6px">'+esc(m.not)+'</div>':'')+
     (m.fotoBekl?'<div style="color:#fbbf24;margin-top:4px">⚠ '+m.fotoBekl+' fotoğraf yüklenemedi</div>':'')+
     '<div class="fotos" data-tur="olcum" data-id="'+esc(String(m.id))+'" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px"></div></div>';
@@ -362,7 +365,7 @@ $("kod").addEventListener("keydown",function(e){if(e.key==="Enter")kaydet()});
 Store.ready.then(function(r){
   tum=Store.cached();
   var d=$("durum");
-  if(r.error){d.textContent="Sunucuya bağlanılamadı";d.className="durum hata";mesaj("Liste yüklenemedi: "+r.error+". Değişiklikler kaydedilmeyebilir.",true)}
+  if(r.error){d.textContent=r.cevrimdisi?"İnternet yok · son liste":"Sunucuya bağlanılamadı";d.className="durum "+(r.cevrimdisi?"uyari":"hata");mesaj(r.cevrimdisi?"İnternet yok; bu cihazdaki son liste gösteriliyor. Değişiklikler bağlantı gelince gönderilir.":"Liste yüklenemedi: "+r.error+". Değişiklikler kaydedilmeyebilir.",!r.cevrimdisi)}
   else if(r.mode==="sunucu"){d.textContent="Paylaşımlı · yalnızca giriş yapanlar görür";d.className="durum tamam"}
   else{d.textContent="Yalnızca bu tarayıcıda";d.className="durum uyari";mesaj("Paylaşım kapalı: config.js dosyasına Supabase bilgileri girilmemiş. Veriler bu tarayıcıda kalır.")}
   liste();

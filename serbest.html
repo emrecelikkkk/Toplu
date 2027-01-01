@@ -70,7 +70,7 @@ a{color:#9be4f5}
 </head>
 <body>
 <style>.sekme{display:flex;gap:6px;background:#083d57;padding:10px;margin:0 0 14px;border-radius:0 0 14px 14px}.sekme a{flex:1;text-align:center;color:#cfe6ef;text-decoration:none;padding:9px 4px;border-radius:9px;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}.sekme a.on{background:#fff;color:#083d57}.sekme a:focus-visible{outline:3px solid #4cc3e6}</style>
-<style>.sekme{flex-wrap:wrap}.sekme a{flex:1 0 auto!important;white-space:nowrap;padding-left:9px!important;padding-right:9px!important}</style><nav class="sekme" aria-label="Sayfalar"><a href="index.html">İstasyonlar</a><a href="serbest.html" class="on">Diğer yerler</a><a href="havza.html">Debi ölçümü</a><a href="adcp/">ADCP ölç</a><a href="limnigraf.html">Limnigraf</a></nav>
+<style>.sekme{flex-wrap:wrap}.sekme a{flex:1 0 auto!important;white-space:nowrap;padding-left:9px!important;padding-right:9px!important}</style><nav class="sekme" aria-label="Sayfalar"><a href="index.html">İstasyonlar</a><a href="serbest.html" class="on">Diğer yerler</a><a href="havza.html">Debi ölçümü</a><a href="harita.html">Harita</a><a href="adcp/">ADCP ölç</a><a href="limnigraf.html">Limnigraf</a></nav>
 <main>
 <h1>Diğer yerler</h1>
 <p class="lead">İstasyon olmayan yerlerde yapılan ölçümler. İstasyon listesine karışmaz.</p>
@@ -127,7 +127,7 @@ $("form").onsubmit=function(e){
     if(!duz){var q=sayi($("fQ").value),es=$("fE").value.trim()===""?null:sayi($("fE").value);if(!$("fT").value)throw new Error("Tarih seçin.");if(!(q>0))throw new Error("Debiyi m³/s olarak yazın, 0'dan büyük olmalı.");if(es!==null&&!isFinite(es))throw new Error("Eşel sayı olmalı.");if(!Array.isArray(s.adcp))s.adcp=[];s.adcp.push({id:Date.now(),t:$("fT").value,Q:q,esel:es,saat:$("fS").value||null,yontem:$("fY").value,ekip:$("fEk").value.trim()||null,not:$("fN").value.trim()||null,kaydeden:Store.yukleyen()||null})}
   }catch(x){mesaj(x.message,true);$("mesaj").scrollIntoView({block:"center"});return}
   $("fKaydet").disabled=true;mesaj("Kaydediliyor…");
-  Store.serbestKaydet(k,s).then(function(){$("formKart").hidden=true;sec=k;yenile();mesaj("Kaydedildi.")},function(x){mesaj("Kaydedilemedi: "+(x.message||x),true)}).then(function(){$("fKaydet").disabled=false});
+  Store.serbestKaydet(k,s).then(function(){$("formKart").hidden=true;sec=k;yenile();mesaj("Kaydedildi.")},function(x){if(x.bekliyor){$("formKart").hidden=true;sec=k;yenile();mesaj(x.message);return}mesaj("Kaydedilemedi: "+(x.message||x),true)}).then(function(){$("fKaydet").disabled=false});
 };
 $("fYer").onchange=yerDegis;$("fVazgec").onclick=function(){$("formKart").hidden=true};$("elle").onclick=function(){form()};$("ara").oninput=liste;
 $("fGps").onclick=function(){if(!navigator.geolocation)return mesaj("Bu tarayıcı konum veremiyor.",true);mesaj("Konum alınıyor…");navigator.geolocation.getCurrentPosition(function(p){$("fKonum").value=p.coords.latitude.toFixed(6)+", "+p.coords.longitude.toFixed(6);mesaj("")},function(){mesaj("Konum alınamadı, elle yazın.",true)},{enableHighAccuracy:true,timeout:15000})};
@@ -143,7 +143,7 @@ $("excel").onclick=function(){
   var r=[["Yer","Akarsu","Enlem","Boylam","Tarih","Saat","Debi (m³/s)","Eşel (m)","Yöntem","Ekip","Not"]];Object.keys(tum).forEach(function(k){var s=tum[k],c=kon(s);olc(s).forEach(function(o){r.push([s.ad||"",s.ark||"",c?+c.lat:"",c?+c.lng:"",tarih(o.t),o.saat||"",+o.Q,o.esel==null?"":+o.esel,o.yontem||(o.kaynak?"ADCP":""),o.ekip||"",o.not||""])})});
   if(r.length<2)return mesaj("İndirilecek ölçüm yok.");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([makeXlsx([{name:"Diğer yerler",rows:r,head:0,w:[26,18,12,12,12,8,13,10,12,18,60]}])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download="Diğer yerler ölçümleri.xlsx";document.body.appendChild(a);a.click();a.remove();
 };
-Store.ready.then(function(r){var d=$("durum");yenile();if(r.error){d.textContent="Sunucuya bağlanılamadı";d.className="durum hata";mesaj("Liste yüklenemedi: "+r.error,true)}else if(r.mode==="sunucu"){d.textContent="Paylaşımlı · yalnızca giriş yapanlar görür";d.className="durum tamam"}else{d.textContent="Bu ekran için Supabase bağlantısı gerekir";d.className="durum uyari"}});
+Store.ready.then(function(r){var d=$("durum");yenile();if(r.error){d.textContent=r.cevrimdisi?"İnternet yok · son liste":"Sunucuya bağlanılamadı";d.className="durum "+(r.cevrimdisi?"uyari":"hata");mesaj("Dikkat: "+r.error+".",!r.cevrimdisi)}else if(r.mode==="sunucu"){d.textContent="Paylaşımlı · yalnızca giriş yapanlar görür";d.className="durum tamam"}else{d.textContent="Bu ekran için Supabase bağlantısı gerekir";d.className="durum uyari"}});
 })();
 </script>
 </body>
