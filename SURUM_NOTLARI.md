@@ -48,3 +48,11 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 - PWA önbellek sürümü `hidrometri-v14` olarak yükseltildi.
 - Doğrulama: HTML içindeki JavaScript blokları ve bağımsız JS dosyaları Node.js sözdizimi kontrolünden geçti; yinelenen HTML ID bulunmadı; eski kayıt veri yapısı için uyumluluk testi başarılı.
 - Canlı Supabase ağı ve gerçek fotoğraf yüklemesi bu ortamdan uçtan uca test edilemedi.
+
+
+## v16 – ADCP ile ölçüm
+- Yeni `adcp/` sayfası: bilgisayarda Chrome/Edge ile USB Bluetooth adaptörünün COM portundan StreamPro ve RiverRay ölçümü; PD0 dosyası açma. Panelin girişini kullanır, sonuç istasyonun ADCP kayıtlarına yazılır.
+- `indir/ADCP-Debi.apk`: telefon uygulaması (Android 10+). İstasyondaki "ADCP ile ölç" düğmesi uygulamayı o istasyonla açar.
+- `store.js`: kaydederken sunucudaki güncel kayıtla birleştirir; sayfa açıkken başka cihazdan eklenen ölçümler silinmez.
+- Uygulamanın imza anahtarı bu depoya konmamalıdır.
+- ADCP hesabı gerçek cihaz verisiyle henüz doğrulanmadı; sonuçlar WinRiver II ile karşılaştırılmalıdır.

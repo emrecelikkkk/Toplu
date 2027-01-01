@@ -69,7 +69,7 @@ a{color:#9be4f5}
 </head>
 <body>
 <style>.sekme{display:flex;gap:6px;background:#083d57;padding:10px;margin:0 0 14px;border-radius:0 0 14px 14px}.sekme a{flex:1;text-align:center;color:#cfe6ef;text-decoration:none;padding:9px 4px;border-radius:9px;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}.sekme a.on{background:#fff;color:#083d57}.sekme a:focus-visible{outline:3px solid #4cc3e6}</style>
-<nav class="sekme" aria-label="Sayfalar"><a href="index.html" class="on">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="limnigraf.html">Limnigraf</a></nav>
+<nav class="sekme" aria-label="Sayfalar"><a href="index.html" class="on">İstasyonlar</a><a href="havza.html">Debi ölçümü</a><a href="adcp/">ADCP ölç</a><a href="limnigraf.html">Limnigraf</a></nav>
 <main>
 <h1>İstasyonlar</h1>
 <p class="lead">İstasyonları bir kez kaydedin. Konum ve yol tarifi burada, fotoğraf ve notlar Debi ölçümü sayfasında eklenir.</p>
@@ -331,7 +331,7 @@ function detayGoster(k){
   $("detay").innerHTML='<div style="font-size:14px;line-height:1.7"><div><b>Havza:</b> '+esc(s.hav||"-")+'</div><div><b>Akarsu:</b> '+esc(s.ark||"-")+'</div>'+
     (s.yol?'<div style="white-space:pre-wrap"><b>Yol tarifi:</b> '+esc(s.yol)+'</div>':'')+
     (kon?'<div><b>Konum:</b> '+kon.lat.toFixed(6)+', '+kon.lng.toFixed(6)+'</div>':'')+'</div>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+yol+'<button type="button" id="detayDuz" style="min-height:44px">Düzenle</button></div>';
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+yol+'<a href="adcp/?kod='+encodeURIComponent(k)+'" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;background:var(--ac);color:#06243d;font-weight:700;text-decoration:none">ADCP ile ölç</a><button type="button" id="detayDuz" style="min-height:44px">Düzenle</button></div>';
   $("dtBas").value="";$("dtBit").value="";
   $("detayKart").hidden=false;
   $("detayDuz").onclick=function(){duzenle(k)};

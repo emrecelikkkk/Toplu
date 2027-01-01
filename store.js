@@ -169,19 +169,83 @@
       return e.st;
     } catch (x) { return null; }
   }
-  function yaz(kod, veri) {
-    if (!UZAK) return Promise.resolve();
+  /* Kayıt birleştirme: sayfa açıkken başka telefondan (veya ADCP uygulamasından) eklenen ölçümler silinmesin.
+     taban = bu sayfanın sunucudan gördüğü son hâl, benim = sayfadaki hâl, sunucu = şu anki kayıt. */
+  var taban = {}, sira = {}, BEKLEYEN = "hdo_bekleyen";
+  // Sayfa kaydetme bitmeden kapanırsa değişiklik burada bekler, bir sonraki açılışta gönderilir.
+  function bekleyenOku() { try { return JSON.parse(localStorage.getItem(BEKLEYEN) || "{}") || {}; } catch (e) { return {}; } }
+  function bekleyenYaz(kod, x) {
+    try { var b = bekleyenOku(); if (x) b[kod] = x; else delete b[kod]; localStorage.setItem(BEKLEYEN, JSON.stringify(b)); } catch (e) {}
+  }
+  function bekleyenGonder() {
+    var b = bekleyenOku();
+    return Promise.all(Object.keys(b).map(function (k) {
+      return birlestirYaz(k, b[k].veri, b[k].taban, 0).then(function () { bekleyenYaz(k, null); }, function () {});
+    }));
+  }
+  function ayni(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function birlestir(t, benim, sunucu) {
+    t = t || {}; sunucu = sunucu || {};
+    var sonuc = {}, alan = {};
+    [benim, sunucu].forEach(function (o) { Object.keys(o).forEach(function (k) { alan[k] = 1; }); });
+    function anahtar(x) { return x && x.id != null ? "i" + x.id : "j" + JSON.stringify(x); }
+    function harita(d) { var h = {}; (Array.isArray(d) ? d : []).forEach(function (x) { h[anahtar(x)] = x; }); return h; }
+    Object.keys(alan).forEach(function (k) {
+      if (k === "ol" || k === "adcp") {
+        var ht = harita(t[k]), hb = harita(benim[k]), hs = harita(sunucu[k]);
+        var liste = (Array.isArray(benim[k]) ? benim[k] : []).filter(function (x) {
+          var a = anahtar(x); return !(a in ht) || a in hs || !ayni(x, ht[a]); // başkası sildiyse ve ben değiştirmediysem silinmiş kalsın
+        }).map(function (x) { var a = anahtar(x); return a in ht && a in hs && ayni(x, ht[a]) ? hs[a] : x; });
+        (Array.isArray(sunucu[k]) ? sunucu[k] : []).forEach(function (x) { var a = anahtar(x); if (!(a in hb) && !(a in ht)) liste.push(x); });
+        sonuc[k] = liste;
+      } else if (ayni(benim[k], t[k])) { if (k in sunucu) sonuc[k] = sunucu[k]; }
+      else if (k in benim) sonuc[k] = benim[k];
+    });
+    return sonuc;
+  }
+  function ustuneYaz(kod, veri) {
     return fetch(TABLO, {
       method: "POST",
       headers: baslik({ Prefer: "resolution=merge-duplicates,return=minimal" }),
       body: JSON.stringify([{ kod: kod, veri: veri, guncellendi: new Date().toISOString() }])
     }).then(function (r) { if (!r.ok) return hata(r); });
   }
+  function birlestirYaz(kod, veri, t, deneme) {
+    var sorgu = TABLO + "?kod=eq." + encodeURIComponent(kod);
+    return fetch(sorgu + "&select=veri,guncellendi", { headers: baslik(), cache: "no-store" }).then(function (r) {
+      if (!r.ok) return hata(r);
+      return r.json();
+    }).then(function (s) {
+      if (!s.length) return ustuneYaz(kod, veri);
+      return fetch(sorgu + "&guncellendi=eq." + encodeURIComponent(s[0].guncellendi), {
+        method: "PATCH", headers: baslik({ Prefer: "return=representation" }),
+        body: JSON.stringify({ veri: birlestir(t, veri, s[0].veri), guncellendi: new Date().toISOString() })
+      }).then(function (r) { if (!r.ok) return hata(r); return r.json(); }).then(function (y) {
+        if (y.length) return;
+        if (deneme >= 5) throw new Error("kayıt şu anda başkası tarafından değiştiriliyor, tekrar deneyin");
+        return birlestirYaz(kod, veri, t, deneme + 1);
+      });
+    });
+  }
+  function yaz(kod, veri) {
+    if (!UZAK) return Promise.resolve();
+    veri = kopya(veri);
+    bekleyenYaz(kod, { veri: veri, taban: taban[kod] });
+    var is = (sira[kod] || Promise.resolve()).catch(function () {}).then(function () {
+      return birlestirYaz(kod, veri, taban[kod], 0).then(function () {
+        taban[kod] = veri;
+        var b = bekleyenOku()[kod];
+        if (b && ayni(b.veri, veri)) bekleyenYaz(kod, null);
+      });
+    });
+    sira[kod] = is;
+    return is;
+  }
 
   var giris = !UZAK ? Promise.resolve() :
     oturumHazirla().catch(function () { return girisEkrani(); });
 
-  var hazir = giris.then(function () { return cek(); }).then(function (o) {
+  var hazir = giris.then(function () { return UZAK ? bekleyenGonder() : null; }).then(function () { return cek(); }).then(function (o) {
     var goc = eskiVeri(o);
     if (!goc) return o;
     Object.keys(goc).forEach(function (k) { o[k] = goc[k]; });
@@ -190,7 +254,7 @@
       return o;
     });
   }).then(function (o) {
-    onbellek = o; yerelYaz();
+    onbellek = o; taban = kopya(o); yerelYaz();
     if (UZAK) cikisDugmesi();
     return { mode: UZAK ? "sunucu" : "yerel", error: null };
   }, function (e) {
@@ -207,7 +271,7 @@
       return yaz(kod, veri);
     },
     remove: function (kod) {
-      delete onbellek[kod]; yerelYaz();
+      delete onbellek[kod]; delete taban[kod]; bekleyenYaz(kod, null); yerelYaz();
       if (!UZAK) return Promise.resolve();
       return fetch(TABLO + "?kod=eq." + encodeURIComponent(kod), { method: "DELETE", headers: baslik() })
         .then(function (r) { if (!r.ok) return hata(r); });

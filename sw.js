@@ -1,6 +1,7 @@
 /* Çevrimdışı önbellek. Sayfalar ve dosyalar telefonda saklanır; veri istekleri (Supabase) her zaman ağdan geçer. */
-const V = "hidrometri-v15";
+const V = "hidrometri-v16";
 const KABUK = ["./", "index.html", "havza.html", "limnigraf.html", "harita.html", "store.js", "config.js",
+               "adcp/", "adcp/index.html", "adcp/app.css", "adcp/core.js", "adcp/xlsx.js", "adcp/site.js", "adcp/app.js", "adcp/web.js",
                "pwa.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
@@ -13,12 +14,12 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   var u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== self.location.origin) return;
+  if (e.request.method !== "GET" || u.origin !== self.location.origin || /\.apk$/.test(u.pathname)) return;
   if (e.request.mode === "navigate") {
     e.respondWith(fetch(e.request).then(function (r) {
       var k = r.clone(); caches.open(V).then(function (c) { c.put(e.request, k); }); return r;
     }).catch(function () {
-      return caches.match(e.request).then(function (m) { return m || caches.match("index.html"); });
+      return caches.match(e.request, { ignoreSearch: true }).then(function (m) { return m || caches.match("index.html"); });
     }));
     return;
   }
