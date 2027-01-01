@@ -78,3 +78,4 @@ Etkileşimli harita katmanı Leaflet ve OpenStreetMap döşemelerini çevrimiçi
 - Taban takibi sağlam 8 geçişte toplam debi WinRiver II'den en çok %0,3 farklı. Taban takibi çok kopan 2 geçişte fark büyüktür; uygulama bunları "tekrarlayın" diye işaretler.
 - StreamPro ve RiverRay dosyasıyla henüz karşılaştırılmadı.
 - "WinRiver II ölçümü aç": .mmt ve PD0 birlikte açılır, iki sonuç yan yana gösterilir.
+- Cihaz bağla penceresine "Bağlantı kaydını indir" eklendi: cihazla konuşma metin dosyası olarak alınır.

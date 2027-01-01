@@ -196,6 +196,19 @@ function trans() {
   contour($('#cv'), r); track($('#ct'), r);
 }
 
+/* ---- baglanti kaydi: cihazla konusma metin olarak tutulur ---- */
+var LOG = [], logBin = 0;
+function log(yon, x) {
+  var s = typeof x === 'string' ? x : '', i, d = new Date();
+  if (typeof x !== 'string') {
+    if (D.st === 'ping') { if (logBin >= 6000) return; logBin += x.length; for (i = 0; i < x.length; i++) s += ('0' + x[i].toString(16)).slice(-2); s = 'hex ' + s; }
+    else for (i = 0; i < x.length; i++) s += x[i] === 13 ? '\\r' : x[i] === 10 ? '\\n' : x[i] >= 32 && x[i] < 127 ? String.fromCharCode(x[i]) : '<' + ('0' + x[i].toString(16)).slice(-2) + '>';
+  } else s = s.replace(/\r/g, '\\r').replace(/\n/g, '\\n');
+  LOG.push(p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + '.' + ('00' + d.getMilliseconds()).slice(-3) + ' ' + yon + ' ' + s); if (LOG.length > 3000) LOG.splice(0, 500);
+}
+function yolla(s) { log('GIDEN', s); N.send(s); }
+function logBtn() { return LOG.length ? '<div class="acts"><button class="sec" data-a="logs">Bağlantı kaydını indir</button></div>' : ''; }
+
 /* ---- cihaz ---- */
 var D = {
   st: 'off', name: '', addr: '', model: '', fw: '', txt: '', sim: null, tim: null, lost: false, lastData: 0, wait: null, note: '',
@@ -203,12 +216,12 @@ var D = {
   label: function () { return this.st === 'off' ? 'Cihaz bağla' : this.st === 'conn' ? 'Bağlanıyor…' : this.st === 'setup' ? 'Hazırlanıyor…' : this.sim ? 'Deneme modu' : (this.model || this.name || 'Bağlı'); },
   set: function (s) { this.st = s; var c = $('.conn'); if (c) { c.textContent = this.label(); c.classList.toggle('on', this.ready()); } },
   connect: function (a, n) { this.addr = a; this.name = n; this.sim = null; this.model = ''; this.set('conn'); N.connect(a); },
-  close: function () { if (this.sim) { clearInterval(this.tim); this.sim = null; } else { if (this.st === 'ping') N.send('==='); N.disconnect(); } this.lost = false; banner(''); this.set('off'); },
+  close: function () { if (this.sim) { clearInterval(this.tim); this.sim = null; } else { if (this.st === 'ping') yolla('==='); N.disconnect(); } this.lost = false; banner(''); this.set('off'); },
   /* metin cevabi bekle */
   expect: function (re, ms, ok, no) { var me = this; clearTimeout(this.wtm); this.txt = ''; this.wait = { re: re, ok: ok }; this.wtm = setTimeout(function () { var t = me.txt; me.wait = null; no(t); }, ms); },
-  wake: function (ok, no, n) { var me = this; n = n || 0; this.expect(/(BREAK|Teledyne|RD Instruments|Firmware)[\s\S]*>\s*$/i, 5000, function (t) { var m = /StreamPro|RiverRay|RiverPro|RioPro/i.exec(t); if (m) me.model = m[0]; var v = /Firmware Version:?\s*([\d.]+)/i.exec(t); if (v) { me.fw = v[1]; if (!m) me.model = /^31/.test(v[1]) ? 'StreamPro' : /^44/.test(v[1]) ? 'RiverRay' : ''; } ok(); }, function () { if (n < 3) me.wake(ok, no, n + 1); else no(); }); N.send('==='); },
+  wake: function (ok, no, n) { var me = this; n = n || 0; this.expect(/(BREAK|Teledyne|RD Instruments|Firmware)[\s\S]*>\s*$/i, 5000, function (t) { var m = /StreamPro|RiverRay|RiverPro|RioPro/i.exec(t); if (m) me.model = m[0]; var v = /Firmware Version:?\s*([\d.]+)/i.exec(t); if (v) { me.fw = v[1]; if (!m) me.model = /^31/.test(v[1]) ? 'StreamPro' : /^44/.test(v[1]) ? 'RiverRay' : ''; } ok(); }, function () { if (n < 3) me.wake(ok, no, n + 1); else no(); }); yolla('==='); },
   cmd: function (list, done) { // her komuttan sonra > bekle
-    var me = this, errs = []; (function next() { if (!list.length) return done(errs); var c = list.shift(); me.expect(/>\s*$/, 4000, function (t) { if (/ERR/i.test(t)) errs.push(c); setTimeout(next, 60); }, function () { errs.push(c); next(); }); N.send(c + '\r'); })(); },
+    var me = this, errs = []; (function next() { if (!list.length) return done(errs); var c = list.shift(); me.expect(/>\s*$/, 4000, function (t) { if (/ERR/i.test(t)) errs.push(c); setTimeout(next, 60); }, function () { errs.push(c); next(); }); yolla(c + '\r'); })(); },
   start: function (ok) { // veri akisini baslat
     var me = this; if (this.st === 'ping') return ok(); this.set('setup');
     if (this.sim) { this.set('ping'); this.tim = setInterval(function () { me.simTick(); }, 275); return ok(); }
@@ -216,7 +229,7 @@ var D = {
       var d = new Date(), ts = 'TS' + p2(d.getFullYear() % 100) + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ',' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), c = ['CR1', ts];
       var deep = false; if (/StreamPro/i.test(me.model)) { var md = Math.max(0.3, M.maxd || 2), ws = Math.max(2, Math.ceil(md * 100 / 20)); deep = ws > 10; c.push('WS' + ('000' + Math.min(20, ws)).slice(-4), 'WN' + (deep ? '030' : '020')); } else if (/RiverRay/i.test(me.model)) c.push('EX10111');
       me.cmd(c, function (errs) {
-        function run() { N.send('CS\r'); me.lastData = Date.now(); me.str = null; me.set('ping'); ok(); }
+        function run() { yolla('CS\r'); me.lastData = Date.now(); me.str = null; me.set('ping'); ok(); }
         if (errs.length && deep) me.cmd(['WS0010', 'WN020'], function () { toast('Bu StreamPro 2 m’den derini ölçmüyor. 10 cm’lik hücrelerle devam ediliyor.'); run(); });
         else { if (errs.length) toast('Cihaz şu ayarı kabul etmedi: ' + errs.join(', ')); run(); }
       });
@@ -231,7 +244,8 @@ var D = {
   ens: function (e) { this.lastData = Date.now(); if (this.lost) { this.lost = false; banner(''); } this.last = e; if (L) { L.ens.push(e); if (view.n === 'live') live(false); } }
 };
 window.onBt = function (ev, arg) {
-  if (ev === 'd') return D.data(b64d(arg));
+  if (ev === 'd') { var gb = b64d(arg); log('GELEN', gb); return D.data(gb); }
+  log('DURUM', ev); if (ev === 'ok') logBin = 0;
   if (ev === 'ok') { if (D.lost) { D.set('ping'); toast('Bağlantı geri geldi, ölçüm sürüyor'); } else { D.set('setup'); D.wake(function () { D.set('idle'); toast((D.model || 'Cihaz') + ' bağlandı' + (D.fw ? ', yazılım ' + D.fw : '')); }, function () { D.set('idle'); banner(N.web && !DROID ? 'Port açıldı ama cihaz cevap vermedi. COM numarası doğru mu, adaptör cihaza bağlı mı?' : 'Bluetooth bağlandı ama cihaz cevap vermedi. Doğru cihazı seçtiniz mi?', true); }); } return; }
   if (ev === 'lost' || ev === 'fail') {
     if (L && !D.sim) { D.lost = true; D.set('conn'); banner('Bluetooth koptu, yeniden bağlanılıyor. Cihaza yaklaşın, olduğunuz yerde bekleyin.', true); setTimeout(function () { if (L && D.lost) N.connect(D.addr); }, 2500); }
@@ -242,13 +256,13 @@ window.onBt = function (ev, arg) {
 };
 setInterval(function () { if (L && D.st === 'ping' && !D.sim && Date.now() - D.lastData > 12000) banner('12 saniyedir veri gelmiyor. Cihaza yaklaşın.', true); }, 3000);
 function connSheet() {
-  if (D.st !== 'off') return sheet('<h3>' + esc(D.label()) + '</h3><p class="mut">' + (D.sim ? 'Veriler yapay üretiliyor, gerçek ölçüm değildir.' : esc(D.name) + (D.fw ? ', yazılım ' + esc(D.fw) : '')) + '</p><div class="acts"><button class="sec" data-a="close">Kapat</button><button class="rec" data-a="disc">Bağlantıyı kes</button></div>');
+  if (D.st !== 'off') return sheet('<h3>' + esc(D.label()) + '</h3><p class="mut">' + (D.sim ? 'Veriler yapay üretiliyor, gerçek ölçüm değildir.' : esc(D.name) + (D.fw ? ', yazılım ' + esc(D.fw) : '')) + '</p><div class="acts"><button class="sec" data-a="close">Kapat</button><button class="rec" data-a="disc">Bağlantıyı kes</button></div>' + logBtn());
   if (N.web) return sheet('<h3>Cihaz bağla</h3>' + (!N.serial ? '<p>Bu tarayıcı cihaza bağlanamıyor. Sayfayı ' + (DROID ? 'telefonda güncel <b>Chrome</b> ile açın.' : 'bilgisayarda <b>Chrome</b> veya <b>Edge</b> ile açın.') + '</p>'
     : DROID ? '<p>ADCP açık olsun, telefonun Bluetooth ayarından bir kez eşleştirin (şifre 0000, Ağustos 2017 öncesi cihazlarda 0). Bilgisayara bağlıysa önce onu kapatın.</p><input type="hidden" id="baud" value="115200"><div class="acts"><button class="go" data-a="com">Cihazı seç ve bağlan</button></div>'
-    : '<p>Bluetooth adaptörü takılı, cihaz açık ve ParaniWin ile eşleşmiş olsun. WinRiver II, ParaniWin ve TRDI Toolz kapalı olmalı.</p><label>Hız (baud)<select id="baud"><option>115200</option><option>57600</option><option>38400</option><option>19200</option><option>9600</option></select></label><div class="acts"><button class="go" data-a="com">COM portu seç ve bağlan</button></div>') + '<div class="acts"><button class="sec" data-a="close">Vazgeç</button><button class="sec" data-a="simon">Deneme modu</button></div>' + alt());
+    : '<p>Bluetooth adaptörü takılı, cihaz açık ve ParaniWin ile eşleşmiş olsun. WinRiver II, ParaniWin ve TRDI Toolz kapalı olmalı.</p><label>Hız (baud)<select id="baud"><option>115200</option><option>57600</option><option>38400</option><option>19200</option><option>9600</option></select></label><div class="acts"><button class="go" data-a="com">COM portu seç ve bağlan</button></div>') + '<div class="acts"><button class="sec" data-a="close">Vazgeç</button><button class="sec" data-a="simon">Deneme modu</button></div>' + logBtn() + alt());
   var l = []; try { l = JSON.parse(N.devices()); } catch (e) {}
   if (l.perm) { sheet(''); return; }
-  sheet('<h3>Cihaz seç</h3>' + (l.length ? l.map(function (d) { return '<button class="item" data-a="dev" data-d="' + esc(d.a) + '" data-n="' + esc(d.n) + '"><span class="g"><b>' + esc(d.n) + '</b><span class="mut">' + esc(d.a) + '</span></span></button>'; }).join('') : '<p>Telefonla eşleşmiş cihaz yok.</p>') + '<p class="mut">Cihaz listede yoksa önce telefonun Bluetooth ayarından eşleştirin. Şifre 0000, Ağustos 2017 öncesi cihazlarda 0.</p><div class="acts"><button class="sec" data-a="bts">Bluetooth ayarı</button><button class="sec" data-a="simon">Deneme modu</button></div><div class="acts"><button class="sec" data-a="close">Vazgeç</button></div>');
+  sheet('<h3>Cihaz seç</h3>' + (l.length ? l.map(function (d) { return '<button class="item" data-a="dev" data-d="' + esc(d.a) + '" data-n="' + esc(d.n) + '"><span class="g"><b>' + esc(d.n) + '</b><span class="mut">' + esc(d.a) + '</span></span></button>'; }).join('') : '<p>Telefonla eşleşmiş cihaz yok.</p>') + '<p class="mut">Cihaz listede yoksa önce telefonun Bluetooth ayarından eşleştirin. Şifre 0000, Ağustos 2017 öncesi cihazlarda 0.</p><div class="acts"><button class="sec" data-a="bts">Bluetooth ayarı</button><button class="sec" data-a="simon">Deneme modu</button></div><div class="acts"><button class="sec" data-a="close">Vazgeç</button></div>' + logBtn());
 }
 function simBoat() { if (D.sim) { var dir = L.meta.start === 'R' ? -1 : 1; D.sim = new A.Sim({ dir: dir, draft: M.draft, seed: 1 + Math.floor(Math.random() * 1e6), lossy: 0.03, t: Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60 }); if (L.mbt) D.sim.x = D.sim.W / 2; } }
 function begin(meta, mbt) {
@@ -316,7 +330,7 @@ var act = {
   open: function (b) { M = DB[+b.dataset.i]; go({ n: 'm' }); }, trans: function (b) { go({ n: 't', i: +b.dataset.i }); },
   start: function () { if (!D.ready()) return connSheet(); startSheet(); },
   mbt: function () { if (!D.ready()) return connSheet(); begin({ start: 'L', startDist: 0, endDist: 0 }, true); },
-  dev: function (b) { sheet(''); banner(''); D.connect(b.dataset.d, b.dataset.n); }, bts: function () { N.btSettings(); },
+  dev: function (b) { sheet(''); banner(''); D.connect(b.dataset.d, b.dataset.n); }, bts: function () { N.btSettings(); }, logs: function () { var t = 'ADCP Debi baglanti kaydi\r\n' + new Date().toString() + '\r\n' + navigator.userAgent + '\r\nmodel ' + D.model + ' yazilim ' + D.fw + '\r\n\r\n' + LOG.join('\r\n'); var n = N.save('ADCP baglanti kaydi.txt', 'text/plain', b64e(new TextEncoder().encode(t))); toast(n ? 'Kayıt İndirilenler klasöründe' : 'Kaydedilemedi'); },
   com: function () { N.choose(+$('#baud').value).then(function (r) { if (r === 'ok') { sheet(''); banner(''); D.connect('com', DROID ? 'ADCP' : 'COM portu'); } else if (r === 'deny') { sheet(''); banner(DROID ? 'Chrome cihaza erişemedi. Telefon ayarlarında Chrome için “Yakındaki cihazlar” iznini açıp yeniden deneyin.' : 'Tarayıcı COM portuna izin vermedi. Sayfayı Chrome veya Edge ile açın.', true); } else toast(DROID ? 'Cihaz seçilmedi' : 'Port seçilmedi'); }); },
   simon: function () { D.sim = new A.Sim({}); D.model = 'Deneme'; D.set('idle'); sheet(''); toast('Deneme modu açık: veriler yapay'); }, disc: function () { if (L) return toast('Önce geçişi bitirin'); D.close(); sheet(''); },
   leave: function () { L.phase = 2; L.buzz = true; if (D.sim) D.sim.moving = true; live(false); }, arrive: function () { L.phase = 3; L.buzz = false; L.mark = L.ens.length; if (D.sim) D.sim.moving = false; live(false); },
