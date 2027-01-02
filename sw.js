@@ -1,11 +1,11 @@
 /* Çevrimdışı önbellek. Sayfalar ve dosyalar telefonda saklanır; veri istekleri (Supabase) her zaman ağdan geçer. */
-const V = "hidrometri-v26";
+const V = "hidrometri-v27";
 const KABUK = ["./", "index.html", "serbest.html", "havza.html", "limnigraf.html", "harita.html", "store.js", "config.js",
                "adcp/", "adcp/index.html", "adcp/app.css", "adcp/core.js", "adcp/xlsx.js", "adcp/site.js", "adcp/app.js", "adcp/web.js",
                "pwa.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(V).then(function (c) { return c.addAll(KABUK); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(V).then(function (c) { return c.addAll(KABUK.map(function (y) { return new Request(y, { cache: "no-cache" }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
@@ -16,7 +16,8 @@ self.addEventListener("activate", function (e) {
 function agdan(istek) {
   return new Promise(function (coz, hata) {
     var t = setTimeout(function () { hata(new Error("yavaş")); }, 3000);
-    fetch(istek).then(function (r) { clearTimeout(t); coz(r); }, function (x) { clearTimeout(t); hata(x); });
+    /* GitHub dosyaları 10 dakika eski gösterebilir: no-cache ile her açılışta en yeni sürüm sorulur. */
+    fetch(istek, { cache: "no-cache" }).then(function (r) { clearTimeout(t); coz(r); }, function (x) { clearTimeout(t); hata(x); });
   });
 }
 function kopya(istek) {
