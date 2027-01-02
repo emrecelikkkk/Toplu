@@ -636,18 +636,24 @@ window.olcumAc=function(m){
   window.aktifOlcum=m;
   $("ek_not").value=m.not||"";
   $("ek_foto").value="";ekMsg("");
+  function eksikUyari(){
+    var eksik=m.fotoBekl||0;
+    if(eksik)$("ek_kayitli").insertAdjacentHTML("afterbegin",'<div class="card" style="padding:10px;margin:6px 0;border-color:#fbbf24"><div>⚠ Bu ölçümde '+eksik+' fotoğraf yüklenemedi. Fotoğrafı “Ölçüm fotoğrafı ekle” ile seçip tekrar yükleyin.</div><button type="button" class="b p" id="ek_tekrar" style="margin-top:8px">Eksik fotoğrafları yükle</button></div>');
+  }
   $("ek_kayitli").innerHTML='<div class="n">Kayıtlı fotoğraflar yükleniyor…</div>';
+  eksikUyari();
   Store.olcumListe(k).then(function(rows){rows=rows||[];
     if(my!==seq||DB.sel!==k)return;
     var ilgili=rows.filter(function(r){return r.dosya&&r.tur==="olcum"&&r.olcum_id===String(m.id)});
     $("ek_kayitli").innerHTML=ilgili.length
       ?'<div style="font-weight:600;margin-bottom:2px">Bu ölçümün kayıtlı fotoğrafları</div>'+ilgili.map(fotoKart).join("")
       :'<div class="n">Bu ölçüme kayıtlı fotoğraf yok.</div>';
-    var eksik=m.fotoBekl||0;
-    if(eksik)$("ek_kayitli").insertAdjacentHTML("afterbegin",'<div class="card" style="padding:10px;margin:6px 0;border-color:#fbbf24"><div>⚠ Bu ölçümde '+eksik+' fotoğraf yüklenemedi. Fotoğrafı “Ölçüm fotoğrafı ekle” ile seçip tekrar yükleyin.</div><button type="button" class="b p" id="ek_tekrar" style="margin-top:8px">Eksik fotoğrafları yükle</button></div>');
+    eksikUyari();
     resimleriDoldur($("ek_kayitli"),k);
   }).catch(function(e){
+    if(my!==seq)return;
     $("ek_kayitli").innerHTML='<div class="n" style="color:#b03a2e">Fotoğraflar yüklenemedi: '+esc(e.message||e)+'</div>';
+    eksikUyari();
   });
 };
 $("ek_kayitli").addEventListener("click",function(e){
