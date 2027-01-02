@@ -272,12 +272,12 @@ setInterval(function () { if (!L || D.st !== 'ping' || D.sim || D.lost) return; 
 var ptw = false; // ping testi icin baglaniliyor: baglaninca test penceresi acilir
 function ptAc() { if (ptw) { ptw = false; $('#toast').classList.remove('s'); connSheet(); } }
 function testSheet() {
-  var p = D.pt, e = D.last; if (!p) return; var sn = Math.floor((Date.now() - p.t0) / 1000), a = function (c, k, t) { return '<button class="' + c + '" data-a="' + k + '">' + t + '</button>'; }, h = '<h3>Ping testi</h3>';
+  var p = D.pt, e = D.last; if (!p) return; var sn = Math.floor((Date.now() - p.t0) / 1000), a = function (c, k, t) { return '<button class="' + c + '" data-a="' + k + '">' + t + '</button>'; }, h = '', b;
   if (p.dur < 2) h += '<p><b>' + (p.dur ? 'Ping durduruluyor…' : p.n ? 'Cihaz ping atıyor, veri geliyor' : sn > 10 ? 'Cihazdan veri gelmedi. Ping’i durdurun.' : 'Ping başlatıldı, veri bekleniyor…') + '</b></p>';
   else h += '<p><b>' + (p.dur === 2 ? '✓ Ping durdu, cihaz beklemede' : 'Cihaz durduğunu bildirmedi') + '</b></p>' + (p.dur === 3 ? '<p>Yeniden deneyin. Yine olmazsa cihazı düğmesinden kapatın.</p>' : '');
   h += '<p>Gelen örnek: <b>' + p.n + '</b>' + (e ? '<br>Su/sensör sıcaklığı: <b>' + f(e.temp, 1) + ' °C</b><br>Pusula: <b>' + f(e.heading, 0) + '°</b>' : '') + '</p><p class="mut">' + (D.sim ? 'Deneme modu: veriler yapay.' : 'Cihaza ayar gönderilmez. Su dışında hız ve derinlik çıkmaması normaldir.') + (p.dur ? '' : ' 60 saniyede kendiliğinden durur.') + '</p>';
-  h += '<div class="acts">' + (p.dur === 0 ? a('rec', 'ptdur', 'Ping’i durdur') : p.dur === 2 ? a('sec', 'close', 'Kapat') + a('rec', 'disc', 'Bağlantıyı kes') : p.dur === 3 ? a('rec', 'ptdur', 'Yeniden durdur') + a('sec', 'disc', 'Bağlantıyı kes') : '') + '</div>' + (p.dur >= 2 ? logBtn() : '');
-  if (h !== p.h) { p.h = h; sheet(h); }
+  b = '<div class="acts">' + (p.dur === 0 ? a('rec', 'ptdur', 'Ping’i durdur') : p.dur === 2 ? a('sec', 'close', 'Kapat') + a('rec', 'disc', 'Bağlantıyı kes') : p.dur === 3 ? a('rec', 'ptdur', 'Yeniden durdur') + a('sec', 'disc', 'Bağlantıyı kes') : '') + '</div>' + (p.dur >= 2 ? logBtn() : '');
+  if (p.h !== b || !$('#ptb')) { p.h = b; sheet('<h3>Ping testi</h3><div id="ptb">' + h + '</div>' + b); } else $('#ptb').innerHTML = h; // dugme yeniden cizilmez, dokunus bosa gitmez
 }
 function connSheet() {
   if (D.pt && D.st === 'ping') { D.pt.h = ''; return testSheet(); }
