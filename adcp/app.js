@@ -270,7 +270,7 @@ window.onBt = function (ev, arg) {
 };
 setInterval(function () { if (!L || D.st !== 'ping' || D.sim || D.lost) return; var g = Date.now() - D.lastData; if (g > 20000) D.resume(); else if (g > 12000) banner('12 saniyedir veri gelmiyor. Cihaza yaklaşın.', true); }, 3000);
 var ptw = false; // ping testi icin baglaniliyor: baglaninca test penceresi acilir
-function ptAc() { if (ptw) { ptw = false; connSheet(); } }
+function ptAc() { if (ptw) { ptw = false; $('#toast').classList.remove('s'); connSheet(); } }
 function testSheet() {
   var p = D.pt, e = D.last; if (!p) return; var sn = Math.floor((Date.now() - p.t0) / 1000), a = function (c, k, t) { return '<button class="' + c + '" data-a="' + k + '">' + t + '</button>'; }, h = '<h3>Ping testi</h3>';
   if (p.dur < 2) h += '<p><b>' + (p.dur ? 'Ping durduruluyor…' : p.n ? 'Cihaz ping atıyor, veri geliyor' : sn > 10 ? 'Cihazdan veri gelmedi. Ping’i durdurun.' : 'Ping başlatıldı, veri bekleniyor…') + '</b></p>';
