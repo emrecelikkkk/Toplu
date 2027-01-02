@@ -2,6 +2,7 @@
 
 ## Bu pakette yapılanlar
 
+- ADCP: **Ping testi** ekranı. Cihaza yalnızca başlat (`CS`) ve durdur (`===`) gider, ayar gönderilmez; 60 saniyede kendiliğinden durur, cihazın durduğu doğrulanır.
 - İstasyon kartına enlem ve boylam alanları eklendi.
 - İstasyon konumu, İstasyonlar sayfasındaki etkileşimli haritadan seçilebilir; cihaz konumu izni verilirse mevcut GPS konumu koordinat olarak alınabilir.
 - Yeni `harita.html` sayfası eklendi. Kayıtlı istasyonlar listelenir, koordinatlı istasyonlar haritada gösterilir ve Google Maps yol tarifi bağlantısı açılır.

@@ -49,7 +49,7 @@ window.Native = {
   pick: function () { var i = document.createElement('input'); i.type = 'file'; i.onchange = function () { var q = i.files[0]; if (!q) return; var r = new FileReader(); r.onload = function () { var n = 'ham_dosya_' + Date.now() + '.PD0'; mem[n] = [new Uint8Array(r.result)]; put(n); window.onPick(q.name, n); }; r.readAsArrayBuffer(q); }; i.click(); },
   save: function (n, t, b) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b64d(b)], { type: t })); a.download = n; document.body.appendChild(a); a.click(); a.remove(); return 'x'; }
 };
-window.addEventListener('beforeunload', function (e) { if (window.ADCPApp && ADCPApp.state().L) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', function (e) { if (window.ADCPApp && (ADCPApp.state().L || ADCPApp.state().D.pt && ADCPApp.state().D.st === 'ping')) { e.preventDefault(); e.returnValue = ''; } });
 var done = false; function boot() { if (!done) { done = true; window.startApp(); } }
 try {
   var rq = indexedDB.open('adcp-debi', 1); rq.onupgradeneeded = function () { rq.result.createObjectStore('d'); }; rq.onerror = boot;

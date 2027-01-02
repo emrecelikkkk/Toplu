@@ -216,7 +216,16 @@ var D = {
   label: function () { return this.st === 'off' ? 'Cihaz bağla' : this.st === 'conn' ? 'Bağlanıyor…' : this.st === 'setup' ? 'Hazırlanıyor…' : this.sim ? 'Deneme modu' : (this.model || this.name || 'Bağlı'); },
   set: function (s) { this.st = s; var c = $('.conn'); if (c) { c.textContent = this.label(); c.classList.toggle('on', this.ready()); } },
   connect: function (a, n) { this.addr = a; this.name = n; this.sim = null; this.model = ''; this.set('conn'); N.connect(a); },
-  close: function () { if (this.sim) { clearInterval(this.tim); this.sim = null; } else { if (this.st === 'ping') yolla('==='); N.disconnect(); } this.lost = false; banner(''); this.set('off'); },
+  close: function () { this.testEnd(); clearTimeout(this.wtm); this.wait = null; if (this.sim) { clearInterval(this.tim); this.sim = null; } else { if (this.st === 'ping') yolla('==='); N.disconnect(); } this.lost = false; banner(''); this.set('off'); },
+  /* ping testi: cihaza yalniz CS (baslat) ve === (durdur) gider, hic ayar gonderilmez */
+  pt: null,
+  testStart: function () { var me = this; if (this.st !== 'idle' || L) return; clearTimeout(this.wtm); this.wait = null; this.str = null; this.last = null; logBin = 0; this.lastData = Date.now(); this.pt = { n: 0, t0: Date.now(), dur: 0 }; this.set('ping');
+    if (this.sim) this.tim = setInterval(function () { me.data(me.sim.next()); }, 275); else yolla('CS\r');
+    this.pt.tim = setInterval(function () { if (!me.pt) return; if (!me.pt.dur && Date.now() - me.pt.t0 > 60000) me.testStop(); else testSheet(); }, 500); testSheet(); },
+  testStop: function () { var me = this, p = this.pt || (this.pt = { n: 0, t0: Date.now(), dur: 0 }); if (p.dur === 1 || this.st !== 'ping') return; p.dur = 1; testSheet();
+    function son(ok) { if (me.pt !== p) return; clearInterval(p.tim); p.dur = ok ? 2 : 3; if (ok) { me.str = null; me.set('idle'); } testSheet(); }
+    if (this.sim) { clearInterval(this.tim); return son(true); } this.wake(function () { son(true); }, function () { son(false); }); },
+  testEnd: function () { if (this.pt) clearInterval(this.pt.tim); this.pt = null; },
   /* metin cevabi bekle */
   expect: function (re, ms, ok, no) { var me = this; clearTimeout(this.wtm); this.txt = ''; this.wait = { re: re, ok: ok }; this.wtm = setTimeout(function () { var t = me.txt; me.wait = null; no(t); }, ms); },
   wake: function (ok, no, n) { var me = this; n = n || 0; this.expect(/(BREAK|Teledyne|RD Instruments|Firmware)[\s\S]*>\s*$/i, 5000, function (t) { var m = /StreamPro|RiverRay|RiverPro|RioPro/i.exec(t); if (m) me.model = m[0]; var v = /Firmware Version:?\s*([\d.]+)/i.exec(t); if (v) { me.fw = v[1]; if (!m) me.model = /^31/.test(v[1]) ? 'StreamPro' : /^44/.test(v[1]) ? 'RiverRay' : ''; } ok(); }, function () { if (n < 3) me.wake(ok, no, n + 1); else no(); }); yolla('==='); },
@@ -245,7 +254,7 @@ var D = {
     if (this.st !== 'ping') return; var me = this;
     if (!this.str) this.str = new A.Stream(function (e) { me.ens(e); }); this.str.push(b);
   },
-  ens: function (e) { this.lastData = Date.now(); if (this.lost) { this.lost = false; banner(''); } this.last = e; if (L) { L.ens.push(e); if (view.n === 'live') live(false); } }
+  ens: function (e) { this.lastData = Date.now(); if (this.lost) { this.lost = false; banner(''); } this.last = e; if (this.pt) this.pt.n++; if (L) { L.ens.push(e); if (view.n === 'live') live(false); } }
 };
 window.onBt = function (ev, arg) {
   if (ev === 'd') { var gb = b64d(arg); log('GELEN', gb); return D.data(gb); }
@@ -253,14 +262,24 @@ window.onBt = function (ev, arg) {
   if (ev === 'ok') { if (D.lost) { D.res = false; D.cb = null; clearTimeout(D.wtm); D.wait = null; D.set('ping'); var oncekiVeri = D.lastData; setTimeout(function () { if (L && D.st === 'ping' && D.lastData === oncekiVeri) D.resume(); }, 6000); toast('Bağlantı geri geldi, ölçüm sürüyor'); } else { D.set('setup'); D.wake(function () { D.set('idle'); toast((D.model || 'Cihaz') + ' bağlandı' + (D.fw ? ', yazılım ' + D.fw : '')); }, function () { D.set('idle'); banner(N.web && !DROID ? 'Port açıldı ama cihaz cevap vermedi. COM numarası doğru mu, adaptör cihaza bağlı mı?' : 'Bluetooth bağlandı ama cihaz cevap vermedi. Doğru cihazı seçtiniz mi?', true); }); } return; }
   if (ev === 'lost' || ev === 'fail') {
     if (L && !D.sim) { D.lost = true; D.set('conn'); banner('Bluetooth koptu, yeniden bağlanılıyor. Cihaza yaklaşın, olduğunuz yerde bekleyin.', true); setTimeout(function () { if (L && D.lost) N.connect(D.addr); }, 2500); }
+    else if (D.pt && D.st === 'ping') { D.testEnd(); clearTimeout(D.wtm); D.wait = null; sheet(''); D.set('off'); banner('Bağlantı koptu, cihaz hâlâ ping atıyor olabilir. Cihazı düğmesinden kapatın.', true); }
     else { D.set('off'); banner(ev === 'fail' ? N.web && !DROID ? 'COM portu açılamadı. WinRiver II, ParaniWin veya TRDI Toolz açıksa kapatıp yeniden deneyin.' : 'Bağlanılamadı. Cihaz açık ve yakında mı? Başka bilgisayara bağlıysa önce onu kapatın.' : 'Cihaz bağlantısı kesildi.', true); }
   }
   if (ev === 'perm') { D.set('off'); banner('Bluetooth izni verilmedi. Telefon ayarlarından “Yakındaki cihazlar” iznini açın.', true); }
   if (ev === 'off') { D.set('off'); banner('Telefonun Bluetooth’u kapalı.', true); }
 };
 setInterval(function () { if (!L || D.st !== 'ping' || D.sim || D.lost) return; var g = Date.now() - D.lastData; if (g > 20000) D.resume(); else if (g > 12000) banner('12 saniyedir veri gelmiyor. Cihaza yaklaşın.', true); }, 3000);
+function testSheet() {
+  var p = D.pt, e = D.last; if (!p) return; var sn = Math.floor((Date.now() - p.t0) / 1000), a = function (c, k, t) { return '<button class="' + c + '" data-a="' + k + '">' + t + '</button>'; }, h = '<h3>Ping testi</h3>';
+  if (p.dur < 2) h += '<p><b>' + (p.dur ? 'Ping durduruluyor…' : p.n ? 'Cihaz ping atıyor, veri geliyor' : sn > 10 ? 'Cihazdan veri gelmedi. Ping’i durdurun.' : 'Ping başlatıldı, veri bekleniyor…') + '</b></p>';
+  else h += '<p><b>' + (p.dur === 2 ? '✓ Ping durdu, cihaz beklemede' : 'Cihaz durduğunu bildirmedi') + '</b></p>' + (p.dur === 3 ? '<p>Yeniden deneyin. Yine olmazsa cihazı düğmesinden kapatın.</p>' : '');
+  h += '<p>Gelen örnek: <b>' + p.n + '</b>' + (e ? '<br>Su/sensör sıcaklığı: <b>' + f(e.temp, 1) + ' °C</b><br>Pusula: <b>' + f(e.heading, 0) + '°</b>' : '') + '</p><p class="mut">' + (D.sim ? 'Deneme modu: veriler yapay.' : 'Cihaza ayar gönderilmez. Su dışında hız ve derinlik çıkmaması normaldir.') + (p.dur ? '' : ' 60 saniyede kendiliğinden durur.') + '</p>';
+  h += '<div class="acts">' + (p.dur === 0 ? a('rec', 'ptdur', 'Ping’i durdur') : p.dur === 2 ? a('sec', 'close', 'Kapat') + a('rec', 'disc', 'Bağlantıyı kes') : p.dur === 3 ? a('rec', 'ptdur', 'Yeniden durdur') + a('sec', 'disc', 'Bağlantıyı kes') : '') + '</div>' + (p.dur >= 2 ? logBtn() : '');
+  if (h !== p.h) { p.h = h; sheet(h); }
+}
 function connSheet() {
-  if (D.st !== 'off') return sheet('<h3>' + esc(D.label()) + '</h3><p class="mut">' + (D.sim ? 'Veriler yapay üretiliyor, gerçek ölçüm değildir.' : esc(D.name) + (D.fw ? ', yazılım ' + esc(D.fw) : '')) + '</p><div class="acts"><button class="sec" data-a="close">Kapat</button><button class="rec" data-a="disc">Bağlantıyı kes</button></div>' + logBtn());
+  if (D.pt && D.st === 'ping') { D.pt.h = ''; return testSheet(); }
+  if (D.st !== 'off') return sheet('<h3>' + esc(D.label()) + '</h3><p class="mut">' + (D.sim ? 'Veriler yapay üretiliyor, gerçek ölçüm değildir.' : esc(D.name) + (D.fw ? ', yazılım ' + esc(D.fw) : '')) + '</p>' + (L ? '' : D.st === 'idle' ? '<div class="acts"><button class="sec" data-a="pt">Ping testi</button></div>' : D.st === 'ping' ? '<div class="acts"><button class="sec" data-a="ptdur">Ping’i durdur</button></div>' : '') + '<div class="acts"><button class="sec" data-a="close">Kapat</button><button class="rec" data-a="disc">Bağlantıyı kes</button></div>' + logBtn());
   if (N.web) return sheet('<h3>Cihaz bağla</h3>' + (!N.serial ? '<p>Bu tarayıcı cihaza bağlanamıyor. Sayfayı ' + (DROID ? 'telefonda güncel <b>Chrome</b> ile açın.' : 'bilgisayarda <b>Chrome</b> veya <b>Edge</b> ile açın.') + '</p>'
     : DROID ? '<p>ADCP açık olsun, telefonun Bluetooth ayarından bir kez eşleştirin (şifre 0000, Ağustos 2017 öncesi cihazlarda 0). Bilgisayara bağlıysa önce onu kapatın.</p><input type="hidden" id="baud" value="115200"><div class="acts"><button class="go" data-a="com">Cihazı seç ve bağlan</button></div>'
     : '<p>Bluetooth adaptörü takılı, cihaz açık ve ParaniWin ile eşleşmiş olsun. WinRiver II, ParaniWin ve TRDI Toolz kapalı olmalı.</p><label>Hız (baud)<select id="baud"><option>115200</option><option>57600</option><option>38400</option><option>19200</option><option>9600</option></select></label><div class="acts"><button class="go" data-a="com">COM portu seç ve bağlan</button></div>') + '<div class="acts"><button class="sec" data-a="close">Vazgeç</button><button class="sec" data-a="simon">Deneme modu</button></div>' + logBtn() + alt());
@@ -327,8 +346,9 @@ window.ADCPApp = { importMmt: importMmt, excel: excel, report: report, state: fu
 
 /* ---- olaylar ---- */
 var act = {
-  back: function () { if (!$('#sheet').hidden) return sheet(''); if (view.n === 't') go({ n: 'm' }); else if (view.n === 'm') { M = null; go({ n: 'home' }); } else if (N.panel) location.href = '../index.html'; },
-  close: function () { linking = false; if (imp) { if (!imp.keep) N.remove(imp.raw); imp = null; } sheet(''); }, conn: connSheet, new: pickSheet, free: freeSheet, yeniyer: newPlace, yer: function (b) { newSheet(null, places().filter(function (x) { return x.k === b.dataset.k; })[0]); }, man: function () { newSheet(); }, acc: accSheet, st: function (b) { var a = S.list().filter(function (x) { return x.k === b.dataset.k; })[0]; if (linking) { linking = false; M.kod = a.k; M.station = (a.ad || a.k) + (a.ad ? ' (' + a.k + ')' : ''); persist(); sheet(''); render(); act.send(); } else newSheet(null, a); },
+  back: function () { if (!$('#sheet').hidden) return act.close(); if (view.n === 't') go({ n: 'm' }); else if (view.n === 'm') { M = null; go({ n: 'home' }); } else if (N.panel) location.href = '../index.html'; },
+  pt: function () { D.testStart(); }, ptdur: function () { if (!L) D.testStop(); },
+  close: function () { if (D.pt) { if (D.pt.dur !== 2) return toast('Önce ping’i durdurun'); D.testEnd(); } linking = false; if (imp) { if (!imp.keep) N.remove(imp.raw); imp = null; } sheet(''); }, conn: connSheet, new: pickSheet, free: freeSheet, yeniyer: newPlace, yer: function (b) { newSheet(null, places().filter(function (x) { return x.k === b.dataset.k; })[0]); }, man: function () { newSheet(); }, acc: accSheet, st: function (b) { var a = S.list().filter(function (x) { return x.k === b.dataset.k; })[0]; if (linking) { linking = false; M.kod = a.k; M.station = (a.ad || a.k) + (a.ad ? ' (' + a.k + ')' : ''); persist(); sheet(''); render(); act.send(); } else newSheet(null, a); },
   link: function () { linking = true; pickSheet(); }, send: function () { var s = agg(M); if (!(s.mean > 0)) return toast('Debi sıfırdan büyük olmalı. Başlangıç kıyısını kontrol edin.'); if (!M.siteId) M.siteId = Date.now(); M.sync = 'wait'; M.serr = ''; persist(); render(); flush(true); },
   out: function () { S.logout(); sheet(''); render(); }, ref: function () { S.stations().then(function (l) { toast(l.length + ' istasyon güncellendi'); sheet(''); render(); }, function (e) { toast(e.message === 'net' ? 'İnternet yok' : e.message === 'auth' ? 'Oturum kapanmış, yeniden giriş yapın' : e.message); if (e.message === 'auth') accSheet(); }); }, edit: function () { newSheet(M); },
   open: function (b) { M = DB[+b.dataset.i]; go({ n: 'm' }); }, trans: function (b) { go({ n: 't', i: +b.dataset.i }); },
