@@ -61,7 +61,7 @@ a{color:#9be4f5}
 </head>
 <body>
 <style>.sekme{display:flex;gap:6px;background:#083d57;padding:10px;margin:-14px -14px 14px;border-radius:0 0 14px 14px}.sekme a{flex:1;text-align:center;color:#cfe6ef;text-decoration:none;padding:9px 4px;border-radius:9px;font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}.sekme a.on{background:#fff;color:#083d57}.sekme a:focus-visible{outline:3px solid #4cc3e6}</style>
-<style>.sekme{flex-wrap:wrap}.sekme a{flex:1 0 auto!important;white-space:nowrap;padding-left:9px!important;padding-right:9px!important}</style><nav class="sekme" aria-label="Sayfalar"><a href="index.html">İstasyonlar</a><a href="serbest.html">Diğer yerler</a><a href="havza.html" class="on">Debi ölçümü</a><a href="harita.html">Harita</a><a href="adcp/">ADCP ölç</a><a href="limnigraf.html">Limnigraf</a></nav>
+<style>.sekme{flex-wrap:wrap}.sekme a{flex:1 0 auto!important;white-space:nowrap;padding-left:9px!important;padding-right:9px!important}</style><nav class="sekme" aria-label="Sayfalar"><a href="index.html">İstasyonlar</a><a href="serbest.html">Diğer yerler</a><a href="havza.html" class="on">Debi ölçümü</a><a href="harita.html">Harita</a><a href="adcp/index.html">ADCP ölç</a><a href="limnigraf.html">Limnigraf</a></nav>
 <div id="sw" class="card" style="display:none;border-color:#c0392b"><b class="w">⚠ Kayıt saklanamıyor.</b> <span class="n">Dosya WhatsApp üzerinden doğrudan açılmış olabilir. Dosyayı indirip «Dosyalar» uygulamasından Chrome ile açın; aksi halde istasyon ve geçmiş kayıtları kapanınca kaybolur.</span></div>
 <div class="tabs" role="tablist"><button id="t1" class="on">Hız-Alan</button><button id="t2" style="display:none">Manning</button><button id="t3" style="display:none">Taşkın</button><button id="t4" style="display:none">Limnigraf</button><button id="t5">ADCP</button></div>
 
@@ -71,8 +71,11 @@ a{color:#9be4f5}
   <div class="n" id="st_msg"></div>
  </div>
  <div class="card"><h2>Ölçüm bilgisi</h2><div class="g">
-  <div><label>Tarih</label><input id="m_dt" type="date"></div><div></div>
- </div></div>
+  <div><label>Tarih</label><input id="m_dt" type="date"></div><div><label>Saat</label><input id="m_saat" type="time"></div>
+  <div style="grid-column:1/-1"><label>Hava durumu</label><select id="m_hava"><option value="">Seçin</option><option>Açık</option><option>Çoğunlukla açık</option><option>Parçalı bulutlu</option><option>Bulutlu</option><option>Sisli</option><option>Çiseleme</option><option>Yağmur</option><option>Kar</option><option>Sağanak</option><option>Gök gürültülü</option></select></div><div><label>Sıcaklık (°C)</label><input id="m_sic" type="number" step="0.1" inputmode="decimal"></div>
+ </div>
+ <button class="b" id="m_oto" style="width:100%;margin-top:8px">⟳ Tarih, saat ve havayı otomatik doldur</button>
+ <div class="n" id="m_oto_msg" style="margin-top:6px"></div></div>
  <div class="card" id="pc" style="display:none"><h2>Föy fotoğrafından oku</h2><input id="pf" type="file" accept="image/*" style="display:none">
   <button class="b p" id="pb" style="width:100%;margin:0;padding:15px;font-size:16px">📷 Föy fotoğrafı çek / yükle</button>
   <img id="pimg" alt="Föy" style="display:none;width:100%;max-height:240px;object-fit:contain;margin-top:8px;border:1px solid var(--bd);border-radius:10px;background:#fff">
@@ -151,7 +154,7 @@ a{color:#9be4f5}
 </div>
 
 <div id="p5" class="hide">
- <div class="card"><h2>Cihazdan ölç</h2><div class="n">StreamPro veya RiverRay ile ölçüp sonucu doğrudan istasyona kaydedin.</div><div style="margin-top:8px"><a class="b p" href="adcp/" style="display:inline-block;text-decoration:none">ADCP ile ölç</a></div></div>
+ <div class="card"><h2>Cihazdan ölç</h2><div class="n">StreamPro veya RiverRay ile ölçüp sonucu doğrudan istasyona kaydedin.</div><div style="margin-top:8px"><a class="b p" href="adcp/index.html" style="display:inline-block;text-decoration:none">ADCP ile ölç</a></div></div>
  <div class="card"><h2>ADCP ölçümü</h2>
   <div class="n" id="ad_st">Önce Hız-Alan sekmesinden bir istasyon seçin.</div>
   <div id="ad_form" style="display:none;margin-top:8px">
@@ -393,7 +396,7 @@ $("m_save").onclick=function(){var s=S();if(window.photoPending&&!$("pchk").chec
  if(ol.mtip==="p1399"){ol.a=num($("ma").value);ol.b=num($("mb").value)}
  $("m_save").disabled=true;msg("Saat ve hava durumu alınıyor…");
  window.havaAl(s).then(function(a){
-   ol.saat=a.saat;ol.hava=a.hava;ol.sicaklik=a.sicaklik;ol.ruzgar=a.ruzgar;
+   ol.saat=$("m_saat").value||a.saat;ol.hava=$("m_hava").value||a.hava;ol.sicaklik=isFinite(num($("m_sic").value))?num($("m_sic").value):a.sicaklik;ol.ruzgar=a.ruzgar;
    if(!a.hava)msg("Hava durumu alınamadı (internet ya da konum yok); ölçüm yine kaydediliyor.");
    $("m_save").disabled=false;
    window.olcumEkKaydet(s,ol);
@@ -556,6 +559,21 @@ $("m_shr").onclick=function(){if(ORNEK){msg("Tabloda örnek veri var, paylaşıl
  dolu().forEach(function(r){L.push([c(hz(r[0])),c(hz(r[1])),c(hz(r[2])),r[1]>=0.4&&r[4]>0?c(r[4]):""].join(";"))});
  var t=L.join("\n"),a=$("shr");a.style.display="block";a.value=t;a.focus();a.select();
  if(navigator.share){navigator.share({title:"Havza Debi Ölçümü",text:t}).catch(function(){})}else{try{document.execCommand("copy");msg("Metin kopyalandı.")}catch(e){msg("Metni kutudan kopyalayın.")}}};
+$("m_oto").onclick=function(){
+  var b=$("m_oto"),ms=$("m_oto_msg");b.disabled=true;ms.textContent="Otomatik çekiliyor…";
+  var d=new Date();$("m_dt").value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  $("m_saat").value=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  var st=DB.sel?DB.st[DB.sel]:null;
+  window.havaAl(st).then(function(a){
+    if(a.hava){
+      var sel=$("m_hava");
+      var bulundu=false;for(var j=0;j<sel.options.length;j++)if(sel.options[j].text===a.hava){sel.selectedIndex=j;bulundu=true}
+      if(!bulundu){var o=document.createElement("option");o.text=a.hava;sel.add(o);sel.value=a.hava}
+    }
+    if(a.sicaklik!=null&&isFinite(a.sicaklik))$("m_sic").value=String(Math.round(a.sicaklik*10)/10);
+    ms.textContent=a.hava?"Tarih, saat, hava ve sıcaklık dolduruldu.":"Tarih ve saat dolduruldu; hava alınamadı (konum ya da internet yok). Hava durumunu listeden seçebilirsiniz.";
+  }).catch(function(){ms.textContent="Hava alınamadı; tarih ve saat dolduruldu."}).then(function(){b.disabled=false});
+};
 try{localStorage.setItem("hdo_t","1");localStorage.removeItem("hdo_t")}catch(e){$("sw").style.display=""}
 Store.ready.then(function(r){dbLoad();fillSel();fillFields();showM();drawRas();(function(){var d=new Date();$("m_dt").value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)})();drawAll();if(r.error)msg("Sunucuya bağlanılamadı ("+r.error+"). Değişiklikler kaydedilmeyebilir.");else if(r.mode!=="sunucu")msg("Paylaşım kapalı: config.js içine Supabase bilgileri girilmemiş. Veriler yalnızca bu tarayıcıda kalır.");});
 
