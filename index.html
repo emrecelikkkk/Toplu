@@ -326,6 +326,12 @@ function detayCiz(){
     $("detayFotoNot").textContent="Fotoğraflar yalnızca sunucu bağlıyken görünür.";
   });
 }
+function limOzet(s){
+  var l=s&&s.limnigraf;if(!l||!l.v||!l.v.length)return '';
+  var d=l.dt*60000,adet=l.v.filter(function(x){return x!==null}).length,son=l.ilk+(l.v.length-1)*d;
+  var f=function(ms){var t=new Date(ms),z=function(n){return("0"+n).slice(-2)};return z(t.getUTCDate())+"/"+z(t.getUTCMonth()+1)+"/"+t.getUTCFullYear()+" "+z(t.getUTCHours())+":"+z(t.getUTCMinutes())};
+  return '<div><b>Limnigraf verisi:</b> '+adet+' kayıt, '+f(l.ilk)+' – '+f(son)+' ('+l.dt+' dk) · <a href="limnigraf.html">Limnigraf sayfasından indir</a></div>';
+}
 function detayGoster(k){
   var s=tum[k]||{};
   detayK=k;
@@ -333,7 +339,7 @@ function detayGoster(k){
   var yol=kon?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+kon.lat+','+kon.lng+'&travelmode=driving" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;background:var(--ac);color:#06243d;font-weight:700;text-decoration:none">🧭 Yol tarifi al</a>':'<span class="n" style="color:var(--mu)">Konum girilmemiş.</span>';
   $("detay").innerHTML='<div style="font-size:14px;line-height:1.7"><div><b>Havza:</b> '+esc(s.hav||"-")+'</div><div><b>Akarsu:</b> '+esc(s.ark||"-")+'</div>'+
     (s.yol?'<div style="white-space:pre-wrap"><b>Yol tarifi:</b> '+esc(s.yol)+'</div>':'')+
-    (kon?'<div><b>Konum:</b> '+kon.lat.toFixed(6)+', '+kon.lng.toFixed(6)+'</div>':'')+'</div>'+
+    (kon?'<div><b>Konum:</b> '+kon.lat.toFixed(6)+', '+kon.lng.toFixed(6)+'</div>':'')+limOzet(s)+'</div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+yol+'<a href="adcp/?kod='+encodeURIComponent(k)+'" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;background:var(--ac);color:#06243d;font-weight:700;text-decoration:none">ADCP ile ölç</a><button type="button" id="detayDuz" style="min-height:44px">Düzenle</button></div>';
   $("dtBas").value="";$("dtBit").value="";
   $("detayKart").hidden=false;
