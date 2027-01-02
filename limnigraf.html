@@ -110,6 +110,16 @@ a{color:#9be4f5}
     <p class="not" id="gdurum" style="white-space:pre-wrap">Cihazın hafızasındaki tüm kayıtları Akım programının “Veri Aktar” sırasıyla çeker, sonra TXT ve Excel olarak kaydeder. Kayıt miktarına göre bir iki dakika sürebilir. Telefon ekranı açık kalır. Çekerken kabloyu çıkarma.</p>
     <div class="sira"><button id="gX" class="ana" disabled>Excel indir</button><button id="gT" disabled>TXT indir</button><button id="gB" disabled>Ham veri (.bin)</button><button id="gB2" style="display:none">Tüm çekimler (.bin)</button></div>
     <div id="gOnizle" class="kap" style="padding:6px;font:.8rem/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre"></div>
+    <div id="kBlok" style="display:none;margin-top:12px">
+      <h3 style="margin:6px 0">İstasyona kaydet</h3>
+      <p class="not">Çekilen veri seçtiğin istasyonun kaydına eklenir. Önceki çekimlerle zamanına göre birleşir, aynı kayıt iki kez yazılmaz. İlk kullanımda giriş istenir.</p>
+      <div class="sira"><button id="kAc">İstasyon listesini aç</button></div>
+      <div id="kSec" style="display:none">
+        <label class="tam">İstasyon<select id="kIst"></select></label>
+        <div class="sira"><button id="kKaydet" class="ana">İstasyona kaydet</button><button id="kIndir">İstasyondaki kayıtlı veriyi indir (Excel)</button></div>
+      </div>
+      <p id="kDurum" class="not"></p>
+    </div>
     <details>
       <summary>Gerekirse zaman düzeltme</summary>
       <div class="alan"><label class="tam">İlk kayıt zamanı<input id="gT0" type="datetime-local"></label></div>
@@ -460,7 +470,7 @@ function goster(t0){
   var P=[],f=function(w){P.push(tarihU(new Date(w.t))+"  "+dkU(new Date(w.t))+"   "+w.sev.toFixed(2))};
   r.rec.slice(0,5).forEach(f);if(n>10)P.push("…");r.rec.slice(Math.max(5,n-5)).forEach(f);
   $("gOnizle").textContent=P.join("\n");
-  $("gYeni").disabled=false;$("gUydur").disabled=false;$("gX").disabled=!n;$("gT").disabled=!n;$("gB").disabled=false;
+  $("kBlok").style.display=n?"":"none";$("gYeni").disabled=false;$("gUydur").disabled=false;$("gX").disabled=!n;$("gT").disabled=!n;$("gB").disabled=false;
   return ok;
 }
 function ekAd(){var s=G&&G.setup,g=function(i){return s&&i<s.length?s[i]:0};return S.ist?"hafiza":"hafiza-"+g(11)+"-"+g(12)+"-"+(g(13)+g(14)*256)}
@@ -687,6 +697,79 @@ $("aSifirla").addEventListener("click",function(){S=Object.assign({},DEF);sakla(
 $("bKop").addEventListener("click",function(){if(navigator.clipboard)navigator.clipboard.writeText(hamLog.join("\n"))});
 if(!navigator.serial)$("bCom").title="Bu tarayıcıda seri port yok";
 baslikKur();ayarDoldur();ciz();
+
+/* ---- İstasyona kaydet (Toplu: Store) ---- */
+var storeHazir=null;
+function storeYukle(){
+  if(window.Store&&storeHazir)return storeHazir;
+  storeHazir=new Promise(function(coz,red){
+    if(window.Store){coz();return}
+    var e=document.createElement("script");e.src="store.js";
+    e.onload=function(){coz()};e.onerror=function(){storeHazir=null;red(new Error("store.js yüklenemedi (internet yok olabilir)"))};
+    document.head.appendChild(e);
+  }).then(function(){return window.Store.ready});
+  return storeHazir;
+}
+function kDurum(t,h){var e=$("kDurum");e.textContent=t;e.style.color=h?"var(--bad,#c0392b)":""}
+function kListe(){
+  var tum=Store.cached()||{},sel=$("kIst"),ks=Object.keys(tum).filter(function(k){return tum[k]&&tum[k].tur!=="serbest"}).sort();
+  var g=function(i){return G&&G.setup&&i<G.setup.length?G.setup[i]:0};
+  var cihaz=G&&G.setup?g(11)+"-"+g(12)+"-"+(g(13)+g(14)*256):"";
+  sel.innerHTML="";
+  var ops=ks.map(function(k){var o=document.createElement("option");o.value=k;o.textContent=k+(tum[k].ad?"  ·  "+tum[k].ad:"")+(tum[k].limnigraf?"  ·  ▣ kayıtlı":"");return o});
+  ops.forEach(function(o){sel.appendChild(o)});
+  var es=ks.filter(function(k){return cihaz&&(k.replace(/\s/g,"")===cihaz||(tum[k].ad||"").indexOf(cihaz)>=0)});
+  if(es.length===1)sel.value=es[0];
+  $("kSec").style.display=ks.length?"":"none";
+  kDurum(ks.length?(es.length===1?"Cihazdaki numara ("+cihaz+") ile eşleşen istasyon seçildi. Emin ol.":"İstasyonu sen seç. Cihazdaki numara: "+cihaz+"."):"Kayıtlı istasyon yok. Önce İstasyonlar sayfasından istasyon ekle.",!ks.length);
+}
+$("kAc").addEventListener("click",function(){
+  kDurum("Liste açılıyor…");$("kAc").disabled=true;
+  storeYukle().then(function(){kListe()},function(e){kDurum("Açılamadı: "+e.message,true)}).then(function(){$("kAc").disabled=false});
+});
+function kBirlestir(eski,rec,sum,dt){
+  var d=dt*60000,yeni=rec.map(function(r){return[r.t,r.sev]});
+  var ilk=yeni[0][0],son=yeni[yeni.length-1][0],not_="";
+  if(eski&&eski.v&&eski.v.length&&eski.dt===dt){
+    var kayma=((eski.ilk-ilk)%d+d)%d;
+    if(kayma===0||Math.min(kayma,d-kayma)<=60000){ilk=Math.min(ilk,eski.ilk);son=Math.max(son,eski.ilk+(eski.v.length-1)*d);not_="birleştirildi"}
+    else if(!confirm("Bu istasyondaki eski kayıtların saat düzeni farklı. Eski kayıtlar silinip yenisi yazılsın mı?"))return null;
+    else eski=null;
+  }else if(eski&&eski.v&&eski.v.length&&!confirm("Bu istasyondaki eski kayıtların aralığı ("+eski.dt+" dk) farklı ("+dt+" dk). Eski kayıtlar silinip yenisi yazılsın mı?"))return null;
+  else eski=null;
+  var n=Math.round((son-ilk)/d)+1,v=new Array(n).fill(null);
+  if(eski)eski.v.forEach(function(x,i){if(x!==null){var j=Math.round((eski.ilk+i*d-ilk)/d);if(j>=0&&j<n)v[j]=x}});
+  var eklenen=0;
+  yeni.forEach(function(r){var j=Math.round((r[0]-ilk)/d);if(j>=0&&j<n){var x=Math.round(r[1]*100);if(v[j]!==x){eklenen++;v[j]=x}}});
+  var oz={};(eski&&eski.ozet||[]).forEach(function(z){oz[z.g]=z});
+  Object.keys(sum).forEach(function(k){var z=sum[k];oz[z.gun]={g:z.gun,mx:z.mx,mxs:z.mxs,mxd:z.mxd,mn:z.mn,mns:z.mns,mnd:z.mnd}});
+  var ozl=Object.keys(oz).map(function(k){return oz[k]}).sort(function(a,b){return a.g-b.g});
+  return{veri:{dt:dt,ilk:ilk,v:v,ozet:ozl},eklenen:eklenen,toplam:v.filter(function(x){return x!==null}).length};
+}
+$("kKaydet").addEventListener("click",function(){
+  if(!G||!G.r||!G.r.rec.length){kDurum("Önce cihazdan veri çek.",true);return}
+  var kod=$("kIst").value;if(!kod){kDurum("İstasyon seç.",true);return}
+  var tum=Store.cached()||{},o=tum[kod];if(!o){kDurum("İstasyon bulunamadı.",true);return}
+  var b=kBirlestir(o.limnigraf,G.r.rec,G.r.sum,G.dt);if(!b)return;
+  var g=function(i){return i<G.setup.length?G.setup[i]:0};
+  var gun=(o.limnigraf&&o.limnigraf.cekimler||[]).slice(-19);
+  gun.push({zaman:new Date().toISOString(),adet:G.r.rec.length,ilk:G.r.rec[0].t,son:G.r.rec[G.r.rec.length-1].t,dogrulama:(G.dogr||"").replace(/^⚠\s*/,"").slice(0,120)});
+  var yeni=Object.assign({},b.veri,{cihaz:{bolge:g(11),havza:g(12),ist:g(13)+g(14)*256,seri:g(163)+g(164)*256},cekimler:gun,guncelleme:new Date().toISOString()});
+  o.limnigraf=yeni;$("kKaydet").disabled=true;kDurum("Kaydediliyor…");
+  Store.put(kod,o).then(function(){
+    kDurum(kod+" istasyonuna kaydedildi. Toplam "+b.toplam+" kayıt, bu çekimde "+b.eklenen+" yeni ya da değişen.");
+  },function(e){
+    if(e&&e.bekliyor){kDurum(e.message)}else kDurum("Kaydedilemedi: "+(e&&e.message||e),true);
+  }).then(function(){$("kKaydet").disabled=false;kListe2(kod)});
+});
+function kListe2(kod){var s=$("kIst");for(var i=0;i<s.options.length;i++)if(s.options[i].value===kod&&s.options[i].text.indexOf("▣")<0)s.options[i].text+="  ·  ▣ kayıtlı"}
+$("kIndir").addEventListener("click",function(){
+  var kod=$("kIst").value,o=(Store.cached()||{})[kod],l=o&&o.limnigraf;
+  if(!l||!l.v||!l.v.length){kDurum("Bu istasyonda kayıtlı limnigraf verisi yok.",true);return}
+  var d=l.dt*60000,list=[];l.v.forEach(function(x,i){if(x!==null)list.push({t:l.ilk+i*d,sev:x/100})});
+  xlsx(list,true,"istasyon-"+kod.replace(/[^\wığüşöçİĞÜŞÖÇ-]+/g,"_"));
+  kDurum(kod+": "+list.length+" kayıt Excel olarak indirildi.");
+});
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&window.top===window.self&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 })();
 </script>
