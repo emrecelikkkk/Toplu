@@ -44,8 +44,11 @@ details summary{cursor:pointer;font-weight:700;font-size:1.05rem;min-height:44px
 .alan label{display:flex;flex-direction:column;font-size:.82rem;color:var(--soluk);gap:3px}
 .alan .tam{grid-column:1/-1}
 input[type=text],input[type=number],select{font:inherit;color:var(--murekkep);background:var(--kagit);border:1px solid var(--soluk);border-radius:6px;padding:9px 8px;min-height:44px;width:100%}
-#ham{max-height:180px;overflow:auto;font:.75rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:var(--kagit);border:1px solid var(--cizgi);border-radius:6px;padding:6px;margin-top:8px}
+#ham,#mCikti{max-height:180px;overflow:auto;font:.75rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:var(--kagit);border:1px solid var(--cizgi);border-radius:6px;padding:6px;margin-top:8px}
 footer{color:var(--soluk);font-size:.82rem;text-align:center;line-height:1.7;margin-top:8px;padding-top:12px;border-top:1px solid var(--cizgi)}
+.ltab{display:flex;gap:8px;margin:14px 0}
+.ltab button{flex:1;background:transparent;border:1.5px solid var(--cizgi,#9bbdd6);color:inherit;border-radius:999px;padding:10px 6px;font-weight:600}
+.ltab button.on,.ltab button.acik{background:var(--ana,#0a5d91);color:#fff;border-color:var(--ana,#0a5d91)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -91,15 +94,21 @@ a{color:#9be4f5}
     <p class="not" id="durum">Kabloyu taktıysan ve cihaz açıksa bağlanabiliriz. Telefonda “USB ile bağlan”, laptopta “COM / seri port” işini görür.</p>
   </section>
 
+  <nav class="ltab" id="ltab">
+    <button id="sLim" class="on">Limnigraf (OEL)</button>
+    <button id="sMlog">M-LOG / MCD500</button>
+  </nav>
+  <div id="tabLim">
   <section>
     <h2><span>2.</span>Cihazdaki geçmiş verileri çek</h2>
     <div class="sira">
       <button id="bGec" class="ana" disabled>Tüm geçmiş verileri çek</button>
     </div>
     <label class="c"><input id="gOto" type="checkbox" checked> Bitince Excel ve TXT’yi otomatik indir</label>
+    <label class="c"><input id="gDog" type="checkbox" checked> Doğrulamalı çek: iki kez çekip karşılaştır (süre uzar, bozuk veriyi yakalar)</label>
     <progress id="gIlerle" max="100" value="0" style="width:100%;display:none"></progress>
     <p class="not" id="gdurum" style="white-space:pre-wrap">Cihazın hafızasındaki tüm kayıtları Akım programının “Veri Aktar” sırasıyla çeker, sonra TXT ve Excel olarak kaydeder. Kayıt miktarına göre bir iki dakika sürebilir. Telefon ekranı açık kalır. Çekerken kabloyu çıkarma.</p>
-    <div class="sira"><button id="gX" class="ana" disabled>Excel indir</button><button id="gT" disabled>TXT indir</button><button id="gB" disabled>Ham veri (.bin)</button></div>
+    <div class="sira"><button id="gX" class="ana" disabled>Excel indir</button><button id="gT" disabled>TXT indir</button><button id="gB" disabled>Ham veri (.bin)</button><button id="gB2" style="display:none">Tüm çekimler (.bin)</button></div>
     <div id="gOnizle" class="kap" style="padding:6px;font:.8rem/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre"></div>
     <details>
       <summary>Gerekirse zaman düzeltme</summary>
@@ -130,6 +139,30 @@ a{color:#9be4f5}
     <div class="kap" id="kap"><table><thead><tr><th>No</th><th>Tarih</th><th>Saat</th><th>Veri</th></tr></thead><tbody id="tb"></tbody></table></div>
     <p class="not">Kayıtlar yalnızca bu telefonda saklanır, hiçbir yere gönderilmez. Excel ve TXT dosyaları Akım programının kayıt satırıyla aynı biçimdedir. Tarih ve saat varsayılan olarak cihazın saatinden alınır.</p>
   </section>
+  </div>
+
+  <div id="tabMlog" style="display:none">
+  <section>
+    <h2><span>2.</span>M-LOG / MCD500 cihazı</h2>
+    <p class="not">Aquadata M-LOG ve Akım MCD500 çok kanallı kayıtçılar. Aşağıdaki düğmeler cihaza yalnızca <strong>okuma</strong> komutu gönderir, ayar yazmaz. Önce yukarıdan bağlan. USB (sanal COM) bağlı cihazlarda “COM / seri port”, RS232-USB kablosunda “USB ile bağlan” kullan. Baud’u Ayarlar’dan seç (M-LOG yazılımı 9600–115200 arası seçenek sunuyor).</p>
+    <div class="sira">
+      <button id="mKml" disabled>Kimlik oku (KML)</button>
+      <button id="mAnl" disabled>Anlık değerler (ANL)</button>
+      <button id="mOku" disabled>Ayarları oku (OKU)</button>
+    </div>
+    <details>
+      <summary>Kayıtlı veri iste (AKT, deneysel)</summary>
+      <div class="alan">
+        <label>Başlangıç (8 hane)<input id="mTar" type="number" value="0"></label>
+        <label>Adet (4 hane)<input id="mAdet" type="number" value="10"></label>
+      </div>
+      <div class="sira"><button id="mAkt" disabled>AKT gönder</button></div>
+    </details>
+    <pre id="mCikti" style="min-height:6em">Henüz komut gönderilmedi.</pre>
+    <div class="sira"><button id="mKopya">Yanıtı kopyala</button><button id="mIndir">Yanıt günlüğünü indir (.txt)</button><button id="mTemiz">Temizle</button></div>
+    <p class="not">Yanıtlar henüz tabloya çevrilmiyor. Ham baytlar gösterilir ve dosyaya kaydedilir. Bu günlüğü bana atarsan kayıt çözümünü buna göre tamamlarım.</p>
+  </section>
+  </div>
 
   <section>
     <details id="ayarlar">
@@ -156,7 +189,7 @@ a{color:#9be4f5}
     </details>
   </section>
 
-  <footer id="alt">Geliştirici: <strong>Emre Çelik</strong><br>© 2026 Emre Çelik · Tüm hakları saklıdır.<br>Sürüm 1.1 · Sahada kullanılmak üzere.</footer>
+  <footer id="alt">Geliştirici: <strong>Emre Çelik</strong><br>© 2026 Emre Çelik · Tüm hakları saklıdır.<br>Sürüm 1.5 · Sahada kullanılmak üzere.</footer>
 </main>
 
 <script>
@@ -187,7 +220,7 @@ function baslikKur(){
   $("selam").textContent=s+(S.ad?", "+S.ad:"")+(S.ist?" · "+S.ist:"");
 }
 function durum(t,acik){$("durum").textContent=t;var m=$("muhur");m.textContent=acik?"Bağlı":"Bağlı değil";m.className="muhur"+(acik?" acik":"")}
-function ui(on){$("bUsb").disabled=on;$("bCom").disabled=on;$("bKes").disabled=!on;$("bOku").disabled=!on;$("bGec").disabled=!on}
+function ui(on){$("bUsb").disabled=on;$("bCom").disabled=on;$("bKes").disabled=!on;$("bOku").disabled=!on;$("bGec").disabled=!on;["mKml","mAnl","mOku","mAkt"].forEach(function(i){if($(i))$(i).disabled=!on})}
 
 /* ---- bağlantı: COM (Web Serial) ---- */
 async function bagCom(){
@@ -222,12 +255,12 @@ async function bagUsb(){
     await ctl(0,0,1); await ctl(3,bv[0],bv[1]); await ctl(4,8,1); await ctl(2,0,1); await ctl(1,0x0303,1);
     W=function(b){return usb.transferOut(eo,b).then(function(r){if(r.status!=="ok")throw new Error("yazma hatası: "+r.status)})};
     keep=true;
-    (async function(){while(usb&&keep){try{
-      var r=await usb.transferIn(ei,pkt*8);
+    (async function(){var hata=0;while(usb&&keep){try{
+      var r=await usb.transferIn(ei,pkt*8);hata=0;
       if(r.status==="ok"&&r.data&&r.data.byteLength>2){var u=new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength);
         for(var o=0;o<u.length;o+=pkt){var e=Math.min(o+pkt,u.length);for(var i=o+2;i<e;i++)rxq.push(u[i])}}
       else if(r.status==="stall")await usb.clearHalt("in",ei);
-    }catch(e){break}}})();
+    }catch(e){if(!usb||!keep)break;hata++;hamLog.push(saat(new Date())+" USB okuma hatası: "+(e&&e.message||e));if(hata>8)break;await sleep(60)}}})();
     kapat=async function(){keep=false;try{await usb.releaseInterface(0)}catch(e){}try{await usb.close()}catch(e){}usb=null};
     ui(true);durum("USB bağlandı (FTDI), "+S.baud+" baud. Şimdi okuyabilirsin.",true);
   }catch(e){
@@ -343,32 +376,86 @@ function tarihU(d){return pad(d.getUTCDate())+"/"+pad(d.getUTCMonth()+1)+"/"+d.g
 function dkU(d){return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())}
 function utcStr(ms){var d=new Date(ms);return tarihU(d)+"  "+dkU(d)}
 function yerel(ms){var d=new Date(ms);return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())+"T"+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())}
-function cozum(t0){
-  var img=G.img,L=G.L,dt=G.dt*60000,rec=[],sum={},p=0,t=t0;
-  while(p+2<=L){
-    rec.push({t:t,sev:(img[p]*256+img[p+1])/100});p+=2;
-    var d=new Date(t);
-    if(d.getUTCHours()===0&&d.getUTCMinutes()===0&&p<L){
-      if(p+8<=L){
-        var h1=bcd(img[p+2]),m1=bcd(img[p+3]),h2=bcd(img[p+6]),m2=bcd(img[p+7]);
-        sum[rec.length-1]={gun:t-dt,mx:(img[p]*256+img[p+1])/100,mxs:h1<24?h1:23,mxd:m1<60?m1:59,mn:(img[p+4]*256+img[p+5])/100,mns:h2<24?h2:23,mnd:m2<60?m2:59};
-        p+=8;
-      }else p=L;
+function bcdOk(a,b){var f=function(x){return (x>>4)<=9&&(x&15)<=9};return f(a)&&f(b)&&bcd(a)<24&&bcd(b)<60}
+function ozetYer(img,L,dt){
+  /* Günlük özet (8 bayt = 4 yuva) her gün bir kez araya girer: periyot = 1440/dt + 4 yuva. Yeri saat değil, veri yapısından bulunur. */
+  var ns=Math.floor(L/2);if(!dt||1440%dt)return null;
+  var P=1440/dt+4;if(ns<P*2)return null;
+  var v=function(i){return img[2*i]*256+img[2*i+1]},best=-1,bs=-1,sc=[];
+  for(var f=0;f<P;f++){
+    var ok=0,tot=0;
+    for(var q=f;q+3<ns;q+=P){
+      tot++;
+      var mx=v(q),t1=v(q+1),mn=v(q+2),t2=v(q+3);
+      if(bcdOk(img[2*(q+1)],img[2*(q+1)+1])&&bcdOk(img[2*(q+3)],img[2*(q+3)+1])&&mx>=mn&&mx<60000)ok++;
     }
-    t+=dt;
+    sc.push(tot?ok/tot:0);
   }
-  return{rec:rec,sum:sum};
+  for(f=0;f<P;f++)if(sc[f]>bs){bs=sc[f];best=f}
+  var ikinci=0;for(f=0;f<P;f++)if(f!==best&&sc[f]>ikinci)ikinci=sc[f];
+  if(bs<0.85||bs-ikinci<0.1)return null;
+  var out=[];for(var q=best;q+3<ns;q+=P)out.push(q);
+  return{f:best,P:P,yer:out,skor:bs};
+}
+function ozetSaatle(img,L,dt,t0){
+  /* 2 günden kısa veride periyot bulunamaz: günü kapatan kaydın ardındaki 4 yuva geçerli özet gibi görünüyorsa kabul et */
+  var ns=Math.floor(L/2),gun=86400000,d=dt*60000,yer=[],t=t0,i=0,say=0,gec=0;
+  if(!isFinite(t0))return null;
+  while(i<ns){
+    var kapat=Math.floor((t+d)/gun)>Math.floor(t/gun);
+    i++;t+=d;
+    if(kapat&&i+4<=ns){
+      say++;
+      var a=2*(i+1),b=2*(i+3);
+      if(bcdOk(img[a],img[a+1])&&bcdOk(img[b],img[b+1])&&(img[2*i]*256+img[2*i+1])>=(img[2*(i+2)]*256+img[2*(i+2)+1])){gec++;yer.push(i);i+=4}
+      else return null;
+    }
+  }
+  return gec?{f:yer[0],P:1440/dt+4,yer:yer,skor:1,saatli:true}:null;
+}
+function cozum(t0){
+  var img=G.img,L=G.L,dt=G.dt*60000,rec=[],sum={},p=0,t=t0,bad=0,ns=Math.floor(L/2);
+  var oz=G.oz,set={};if(oz)oz.yer.forEach(function(q){set[q]=1});
+  for(var i=0;i<ns;i++){
+    if(oz){
+      if(set[i]){
+        if(rec.length){
+          var a=2*i,h1=bcd(img[a+2]),m1=bcd(img[a+3]),h2=bcd(img[a+6]),m2=bcd(img[a+7]),lt=rec[rec.length-1].t;
+          var gun=(lt%86400000===0)?lt-86400000:lt;
+          sum[rec.length-1]={gun:gun,mx:(img[a]*256+img[a+1])/100,mxs:h1<24?h1:23,mxd:m1<60?m1:59,mn:(img[a+4]*256+img[a+5])/100,mns:h2<24?h2:23,mnd:m2<60?m2:59};
+        }
+        i+=3;continue;
+      }
+    }
+    rec.push({t:t,sev:(img[2*i]*256+img[2*i+1])/100});t+=dt;
+  }
+  return{rec:rec,sum:sum,bad:0,oz:oz};
 }
 function oner(){
-  var dt=G.dt*60000,N=Math.max(1,Math.floor(G.L/2));
-  for(var k=0;k<15;k++){var n=cozum(G.tl-(N-1)*dt).rec.length;if(n===N)break;N=Math.max(1,n)}
-  return G.tl-(N-1)*dt;
+  var dt=G.dt*60000,n=cozum(0).rec.length;
+  return G.tl-(Math.max(1,n)-1)*dt;
+}
+function suphe(rec){
+  var n=rec.length;if(n<20)return[];
+  var d=[],i;for(i=1;i<n;i++)d.push(Math.abs(rec[i].sev-rec[i-1].sev));
+  var s2=d.slice().sort(function(a,b){return a-b}),med=s2[Math.floor(s2.length/2)],lim=Math.max(3,med*40),out=[];
+  for(i=1;i<n-1;i++){if(Math.abs(rec[i].sev-rec[i-1].sev)>lim&&Math.abs(rec[i].sev-rec[i+1].sev)>lim)out.push(i)}
+  return out;
 }
 function goster(t0){
   var r=cozum(t0),n=r.rec.length;G.r=r;G.t0=t0;
   var son=n?r.rec[n-1].t:0,ok=n>0&&Math.abs(son-G.tl)<=G.dt*60000;
   $("gdurum").textContent="Hafızada "+G.L+" bayt, "+n+" kayıt. Kayıt aralığı "+G.dt+" dk.\n"+(n?"İlk: "+utcStr(r.rec[0].t)+"   Son: "+utcStr(son)+"\n":"")+
     "Cihazın son kayıt saati: "+utcStr(G.tl)+(ok?"  (uyumlu)":"  (UYUMSUZ: ilk kayıt zamanını kontrol et)");
+  var w=[];
+  if(r.oz)w.push("Günlük özet blokları ayıklandı: "+r.oz.yer.length+" adet (her "+r.oz.P+" yuvada bir).");
+  else if(G.L>=2*(1440/G.dt+4)*2)w.push("⚠ Günlük özet yapısı bulunamadı: kayıtlar arasında özet baytları olabilir.");
+  if(r.bad)w.push("⚠ Günlük özet satırlarında "+r.bad+" geçersiz saat var: çözümleme kaymış olabilir.");
+  var bos=0;r.rec.forEach(function(x){if(x.sev>=655.35)bos++});
+  if(bos)w.push("⚠ "+bos+" kayıt boş bellek değeri (655.35) taşıyor.");
+  var sp=suphe(r.rec);
+  if(sp.length)w.push("⚠ "+sp.length+" kayıtta ani sıçrama: "+sp.slice(0,3).map(function(i){return utcStr(r.rec[i].t)+" → "+r.rec[i].sev.toFixed(2)}).join(", ")+(sp.length>3?" …":""));
+  $("gdurum").textContent+=(G.dogr?"\n"+G.dogr:"")+(w.length?"\n"+w.join("\n"):"");
   $("gT0").value=yerel(t0);
   var P=[],f=function(w){P.push(tarihU(new Date(w.t))+"  "+dkU(new Date(w.t))+"   "+w.sev.toFixed(2))};
   r.rec.slice(0,5).forEach(f);if(n>10)P.push("…");r.rec.slice(Math.max(5,n-5)).forEach(f);
@@ -380,48 +467,100 @@ function ekAd(){var s=G&&G.setup,g=function(i){return s&&i<s.length?s[i]:0};retu
 var kilit=null;
 async function ekranTut(){try{if(navigator.wakeLock)kilit=await navigator.wakeLock.request("screen")}catch(e){}}
 function ekranBirak(){try{if(kilit){kilit.release();kilit=null}}catch(e){}}
+async function susTemizle(){
+  for(var i=0;i<12;i++){var n=rxq.length;await sleep(150);if(n===0&&rxq.length===0)break;rxq.length=0}
+}
+async function tekCekim(ilerle){
+  await susTemizle();
+  await yaz([0x30]);await oku(2,1500);
+  await yaz([0x44,0x00]);var h=await oku(7,1500);
+  var sl=h[5]+h[6]*256;if(sl<166||sl>4096)throw new Error("Beklenmeyen kurulum uzunluğu: "+sl);
+  var setup=await oku(sl,4000);
+  var g=function(i){return i<setup.length?setup[i]:0};
+  var hb=((g(150)&15)>>1)*32+Math.floor((g(148)+g(149)*256)/1024);
+  var maxB=$("gRing").checked?256:Math.min(256,hb+1);
+  var img=new Uint8Array(256*1024),L=0,kismi="";
+  try{
+    for(var n=0;n<maxB;n++){
+      ilerle(n,maxB);
+      await yaz([0x43,0x41]);
+      var r=await oku(3,5000),len=r[1]+r[2]*256;
+      if(len===0){await yaz([0x43,0x41]);break}
+      if(len>1024)throw new Error("Beklenmeyen blok uzunluğu: "+len);
+      img.set(await oku(len,8000),n*1024);L=n*1024+len;
+    }
+  }catch(e2){
+    if(L===0)throw e2;
+    kismi="Aktarım yarıda kesildi ("+e2.message+")";
+  }
+  return{setup:setup,img:img,L:L,kismi:kismi};
+}
+function fark(a,b){
+  var n=Math.min(a.L,b.L),lim=(a.L===b.L)?n:Math.max(0,n-16),c=0;
+  for(var i=0;i<lim;i++)if(a.img[i]!==b.img[i])c++;
+  return{n:c};
+}
+function oyla(P){
+  var a=P[0],b=P[1],c=P[2],n=Math.min(a.L,b.L,c.L),en=P.slice().sort(function(x,y){return y.L-x.L})[0];
+  var out=new Uint8Array(en.img),coz=0,farkli=0;
+  for(var i=0;i<n;i++){
+    var x=a.img[i],y=b.img[i],z=c.img[i];
+    if(x===y&&y===z)continue;
+    farkli++;
+    if(x===y||x===z)out[i]=x;else if(y===z)out[i]=y;else{out[i]=x;coz++}
+  }
+  return{img:out,L:en.L,setup:en.setup,farkli:farkli,cozulmeyen:coz};
+}
 async function gecmisCek(){
   if(!W||mesgul)return;mesgul=true;oto(false);$("oto").checked=false;
   var st=function(t){$("gdurum").textContent=t},pr=$("gIlerle");
-  $("bGec").disabled=true;pr.style.display="block";pr.value=0;
+  $("bGec").disabled=true;pr.style.display="block";pr.value=0;$("gB2").style.display="none";
   await ekranTut();
-  var kismi="";
+  var dog=$("gDog").checked,toplam=dog?2:1,P=[],dogr="";
+  var cek=async function(no){
+    var ilerle=function(n,m){st("Çekim "+no+" / "+toplam+" · Blok "+(n+1)+" / "+m+" okunuyor…");pr.value=Math.round(100*((no-1)+n/m)/toplam)};
+    st("Çekim "+no+" / "+toplam+" · cihazla konuşuluyor…");
+    var x;
+    try{x=await tekCekim(ilerle)}catch(e){if(no>1){await sleep(1000);x=await tekCekim(ilerle)}else throw e}
+    P.push(x);return x;
+  };
   try{
-    await sleep(30);rxq.length=0;
-    st("Cihazla konuşuluyor…");
-    await yaz([0x30]);await oku(2,1500);
-    await yaz([0x44,0x00]);var h=await oku(7,1500);
-    var sl=h[5]+h[6]*256;if(sl<166||sl>4096)throw new Error("Beklenmeyen kurulum uzunluğu: "+sl);
-    var setup=await oku(sl,4000);
-    var g=function(i){return i<setup.length?setup[i]:0};
-    var hb=((g(150)&15)>>1)*32+Math.floor((g(148)+g(149)*256)/1024);
-    var maxB=$("gRing").checked?256:Math.min(256,hb+1);
-    var img=new Uint8Array(256*1024),L=0;
-    try{
-      for(var n=0;n<maxB;n++){
-        st("Blok "+(n+1)+" / "+maxB+" okunuyor…");pr.value=Math.round(100*n/maxB);
-        await yaz([0x43,0x41]);
-        var r=await oku(3,5000),len=r[1]+r[2]*256;
-        if(len===0){await yaz([0x43,0x41]);break}
-        if(len>1024)throw new Error("Beklenmeyen blok uzunluğu: "+len);
-        img.set(await oku(len,8000),n*1024);L=n*1024+len;
+    var A=await cek(1),son=A;
+    if(A.L===0){st("Cihazın hafızasında kayıtlı veri görünmüyor.");return}
+    if(A.kismi){dogr="Doğrulanamadı: ilk çekim yarım kaldı."}
+    else if(dog){
+      var B=await cek(2);
+      if(B.kismi){son=(B.L>A.L)?B:A;dogr="Doğrulanamadı: ikinci çekim yarım kaldı."}
+      else{
+        var f=fark(A,B);
+        if(f.n===0){son=(B.L>=A.L)?B:A;dogr="Doğrulandı: iki çekim birebir aynı."}
+        else{
+          toplam=3;var C=await cek(3);
+          if(C.kismi){son=(B.L>A.L)?B:A;dogr="⚠ Çekimler birbirinden farklı ("+f.n+" bayt) ve üçüncüsü yarım kaldı: veri güvenilir değil."}
+          else{
+            son=oyla([A,B,C]);
+            dogr="⚠ İki çekim farklıydı ("+f.n+" bayt), üçüncü çekimle oylandı. "+(son.cozulmeyen?son.cozulmeyen+" bayt üç çekimde de farklı: veri güvenilir değil.":"Farklar düzeltildi.");
+          }
+        }
       }
-    }catch(e2){
-      if(L===0)throw e2;
-      kismi="Aktarım yarıda kesildi ("+e2.message+"). Okunan kısım kaydedildi.";
     }
     pr.value=100;
-    if(L===0){st("Cihazın hafızasında kayıtlı veri görünmüyor.");return}
+    var setup=son.setup,img=son.img,L=son.L,kismi=son.kismi||"";
+    var g=function(i){return i<setup.length?setup[i]:0};
     var dt=g(17)*g(18);if(!dt)throw new Error("Kayıt aralığı sıfır görünüyor.");
     var tl=Date.UTC(2000+bcd(g(142)),bcd(g(143))-1,bcd(g(144)),bcd(g(146)),bcd(g(147)));
     var ts_=Date.UTC(2000+bcd(g(4)),bcd(g(5))-1,bcd(g(6)),bcd(g(8)),bcd(g(9)));
-    G={setup:setup,img:img,L:L,dt:dt,tl:tl,tsetup:ts_};
+    G={setup:setup,img:img,L:L,dt:dt,tl:tl,tsetup:ts_,dogr:dogr,pas:P};
+    G.oz=ozetYer(img,L,dt);
+    if(!G.oz){var tt=ts_+((g(2)+g(3)*256)+dt)*60000;G.oz=ozetSaatle(img,L,dt,tt)}
     var t0=ts_+((g(2)+g(3)*256)+dt)*60000;
     if(!isFinite(t0))t0=tl-(Math.floor(L/2)-1)*dt*60000;
+    if(G.oz)t0=oner();
     var ok=goster(t0),ek="";
     if(!ok&&!kismi){goster(oner());ek="\nİlk kayıt zamanı, cihazın son kayıt saatine göre otomatik düzeltildi."}
     if(kismi)$("gdurum").textContent=$("gdurum").textContent.replace(/\(UYUMSUZ[^)]*\)/,"(veri yarım olduğu için son saat uyuşmaz)");
-    $("gdurum").textContent+=ek+(kismi?"\n"+kismi:"");
+    $("gdurum").textContent+=ek+(kismi?"\n"+kismi+". Okunan kısım kaydedildi.":"");
+    if(P.length>1&&!/^Doğrulandı/.test(dogr))$("gB2").style.display="inline-block";
     if(G.r.rec.length&&$("gOto").checked){
       gecmisTxt();await sleep(900);xlsx(G.r.rec,true,ekAd());
       $("gdurum").textContent+="\nTXT ve Excel indirildi. Tarayıcı birden fazla dosya için izin sorarsa “İzin ver” de.";
@@ -456,6 +595,62 @@ function gecmisTxt(){
   indir(new Blob([L.join("\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"}),dosyaAdi("txt",ekAd()));
 }
 $("bGec").addEventListener("click",gecmisCek);
+/* ---- M-LOG / MCD500 sekmesi: yalnızca okuma komutları ---- */
+var mGun=[];
+function crc16m(a){var c=0xFFFF;for(var i=0;i<a.length;i++){c^=a[i];for(var k=0;k<8;k++){if(c&1)c=((c>>1)^0xBEEF)&0xFFFF;else c>>=1}}return c}
+function mAnaliz(a){
+  /* M-LOG yazılımının çözümünden: yanıt = 3 harf komut + ... + 25. bayta kadar başlık, ardından 2 bayt CRC16 (BE). CRC16: başlangıç FFFF, ters çok terimli BEEF. */
+  var o=[];
+  if(a.length<27){o.push("Çözümleme: yanıt 27 bayttan kısa, başlık beklenenden küçük.");return o.join("\n")}
+  var cmd=mAsc(a.slice(0,3)),c=crc16m(a.slice(0,25)),g=a[25]*256+a[26];
+  o.push("Komut: "+cmd+"   Başlık CRC: "+(c===g?"DOĞRU":"YANLIŞ (hesap "+c.toString(16)+", gelen "+g.toString(16)+")"));
+  var alan=a.slice(4,23),ay=[],cur=[];alan.forEach(function(x){if(x===2){ay.push(cur);cur=[]}else cur.push(x)});ay.push(cur);
+  o.push("Başlık metni: "+ay.map(function(z){return mAsc(z)}).join(" | "));
+  o.push("Bayt 23-24: "+(a[23]*256+a[24])+"   Gövde: "+(a.length-27)+" bayt");
+  if(a.length>29){var gv=a.slice(27),cc=crc16m(gv.slice(0,gv.length-2)),gg=gv[gv.length-2]*256+gv[gv.length-1];o.push("Gövde sonu CRC: "+(cc===gg?"DOĞRU":"eşleşmedi (gövde biçimi farklı olabilir)"))}
+  return o.join("\n");
+}
+function mHex(a){return a.map(function(x){return ("0"+x.toString(16)).slice(-2)}).join(" ")}
+function mAsc(a){return a.map(function(x){return x>=32&&x<127?String.fromCharCode(x):"."}).join("")}
+async function mGonder(ad,bytes){
+  if(!W||mesgul)return;mesgul=true;
+  var cik=$("mCikti");
+  ["mKml","mAnl","mOku","mAkt"].forEach(function(i){$(i).disabled=true});
+  try{
+    await susTemizle();
+    cik.textContent=ad+" gönderiliyor…";
+    await yaz(bytes);
+    var al=[],son=Date.now(),bas=Date.now();
+    while(Date.now()-bas<6000){
+      if(rxq.length){al=al.concat(rxq.splice(0,rxq.length));son=Date.now()}
+      else if(al.length&&Date.now()-son>700)break;
+      await sleep(20);
+    }
+    log("RX",al);
+    var bl=saat(new Date())+"  "+ad+"  TX: "+mHex(bytes)+"\n"+(al.length?"RX ("+al.length+" bayt):\n"+mHex(al)+"\nASCII: "+mAsc(al):"RX: cevap gelmedi (baud, kablo ve cihazın açık olduğunu kontrol et)");
+    if(al.length){try{bl+="\n"+mAnaliz(al)}catch(e2){}}
+    mGun.push(bl);cik.textContent=bl;
+  }catch(e){cik.textContent="Hata: "+e.message}
+  finally{mesgul=false;["mKml","mAnl","mOku","mAkt"].forEach(function(i){$(i).disabled=!W})}
+}
+function mKmd(c){return [2,c.charCodeAt(0),c.charCodeAt(1),c.charCodeAt(2),13,13,13]}
+$("mKml").addEventListener("click",function(){mGonder("KML",mKmd("KML"))});
+$("mAnl").addEventListener("click",function(){mGonder("ANL",mKmd("ANL"))});
+$("mOku").addEventListener("click",function(){mGonder("OKU",mKmd("OKU"))});
+$("mAkt").addEventListener("click",function(){
+  var a=Math.max(0,Math.floor(+$("mTar").value||0)),b=Math.max(0,Math.floor(+$("mAdet").value||0));
+  var t="AKT"+("00000000"+a).slice(-8)+("0000"+b).slice(-4),k=[2];for(var i=0;i<t.length;i++)k.push(t.charCodeAt(i));k.push(13);
+  mGonder("AKT",k)});
+$("mKopya").addEventListener("click",function(){try{navigator.clipboard.writeText(mGun.join("\n\n"))}catch(e){}});
+$("mIndir").addEventListener("click",function(){if(!mGun.length)return;indir(new Blob([mGun.join("\r\n\r\n")],{type:"text/plain;charset=utf-8"}),dosyaAdi("txt","mlog-yanit"))});
+$("mTemiz").addEventListener("click",function(){mGun=[];$("mCikti").textContent="Temizlendi."});
+function sekmeGec(m){
+  $("tabLim").style.display=m?"none":"";$("tabMlog").style.display=m?"":"none";
+  $("sLim").className=m?"":"on";$("sMlog").className=m?"on":"";
+}
+$("sLim").addEventListener("click",function(){sekmeGec(false)});
+$("sMlog").addEventListener("click",function(){sekmeGec(true)});
+
 $("gYeni").addEventListener("click",function(){
   var v=$("gT0").value.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);
   if(!v){alert("İlk kayıt zamanını gün ve saat olarak gir.");return}
@@ -464,6 +659,7 @@ $("gYeni").addEventListener("click",function(){
 $("gUydur").addEventListener("click",function(){if(G)goster(oner())});
 $("gX").addEventListener("click",function(){if(G&&G.r.rec.length)xlsx(G.r.rec,true,ekAd())});
 $("gT").addEventListener("click",function(){if(G&&G.r.rec.length)gecmisTxt()});
+$("gB2").addEventListener("click",function(){if(!G||!G.pas)return;G.pas.forEach(function(x,i){setTimeout(function(){indir(new Blob([x.img.slice(0,x.L)],{type:"application/octet-stream"}),dosyaAdi("bin",ekAd()+"-cekim"+(i+1)))},i*900)})});
 $("gB").addEventListener("click",function(){if(G)indir(new Blob([G.img.slice(0,G.L)],{type:"application/octet-stream"}),dosyaAdi("bin",ekAd()))});
 
 /* ---- ayarlar ---- */

@@ -2,6 +2,7 @@
 
 ## Bu pakette yapılanlar
 
+- Limnigraf (`limnigraf.html`) Sürüm 1.5: geçmiş veri çekmede cihazın günlük özet blokları artık kayıt sayılmıyor (her 28 kayıtta bir çıkan bozuk satırlar giderildi). Doğrulamalı çekim (iki kez çekip karşılaştırma), Limnigraf (OEL) ve M-LOG / MCD500 sekmeleri eklendi. M-LOG / MCD500 sekmesi yalnızca okuma komutu gönderir ve ham yanıtı kaydeder; veri tablosu henüz yok.
 - ADCP: **Ping testi** ekranı. Cihaza yalnızca başlat (`CS`) ve durdur (`===`) gider, ayar gönderilmez; 60 saniyede kendiliğinden durur, cihazın durduğu doğrulanır.
 - İstasyon kartına enlem ve boylam alanları eklendi.
 - İstasyon konumu, İstasyonlar sayfasındaki etkileşimli haritadan seçilebilir; cihaz konumu izni verilirse mevcut GPS konumu koordinat olarak alınabilir.
