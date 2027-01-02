@@ -219,10 +219,10 @@ var D = {
   close: function () { this.testEnd(); clearTimeout(this.wtm); this.wait = null; if (this.sim) { clearInterval(this.tim); this.sim = null; } else { if (this.st === 'ping') yolla('==='); N.disconnect(); } this.lost = false; banner(''); this.set('off'); },
   /* ping testi: cihaza yalniz CS (baslat) ve === (durdur) gider, hic ayar gonderilmez */
   pt: null,
-  testStart: function () { var me = this; if (this.st !== 'idle' || L) return; clearTimeout(this.wtm); this.wait = null; this.str = null; this.last = null; logBin = 0; this.lastData = Date.now(); this.pt = { n: 0, t0: Date.now(), dur: 0 }; this.set('ping');
+  testStart: function () { var me = this; if (this.st !== 'idle' || L) return; clearTimeout(this.wtm); this.wait = null; this.str = null; this.last = null; logBin = 0; this.lastData = Date.now(); this.pt = { n: 0, t0: Date.now(), dur: 0 }; $('#toast').classList.remove('s'); this.set('ping');
     if (this.sim) this.tim = setInterval(function () { me.data(me.sim.next()); }, 275); else yolla('CS\r');
     this.pt.tim = setInterval(function () { if (!me.pt) return; if (!me.pt.dur && Date.now() - me.pt.t0 > 60000) me.testStop(); else testSheet(); }, 500); testSheet(); },
-  testStop: function () { var me = this, p = this.pt || (this.pt = { n: 0, t0: Date.now(), dur: 0 }); if (p.dur === 1 || this.st !== 'ping') return; p.dur = 1; testSheet();
+  testStop: function () { $('#toast').classList.remove('s'); var me = this, p = this.pt || (this.pt = { n: 0, t0: Date.now(), dur: 0 }); if (p.dur === 1 || this.st !== 'ping') return; p.dur = 1; testSheet();
     function son(ok) { if (me.pt !== p) return; clearInterval(p.tim); p.dur = ok ? 2 : 3; if (ok) { me.str = null; me.set('idle'); } testSheet(); }
     if (this.sim) { clearInterval(this.tim); return son(true); } this.wake(function () { son(true); }, function () { son(false); }); },
   testEnd: function () { if (this.pt) clearInterval(this.pt.tim); this.pt = null; },
